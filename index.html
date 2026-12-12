@@ -989,6 +989,18 @@ body.turned #pop .pbox{transform:rotate(90deg);max-width:min(360px,calc(100vh - 
 #game.turned #diguRoot .sol-tools{padding:2px!important;border-radius:13px!important}
 #game.turned #diguRoot .sol-tools .sb{width:34px!important;height:34px!important;border-radius:11px!important}
 #game.turned #diguRoot .sol-tools .sb svg{width:19px!important;height:19px!important}
+
+/* ===== Modern chat button sideways (3.8) ===== */
+.dg-area.wide .dg-me .dg-chatb{margin:0!important;align-self:stretch!important;width:100%;height:42px!important;justify-content:center;gap:8px!important;padding:0 12px!important;border-radius:14px!important;
+  border:1px solid rgba(255,255,255,.1)!important;background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.03))!important;color:#fff!important;font:700 12px Outfit,system-ui,sans-serif!important;letter-spacing:.06em;text-transform:uppercase;box-shadow:0 6px 16px rgba(0,0,0,.18)}
+.dg-area.wide .dg-me .dg-chatb svg{width:18px!important;height:18px!important;color:#f6d77d}
+.dg-area.wide .dg-me .dg-chatb span{display:inline!important}
+.dg-area.wide .dg-me .dg-chatb:active{background:rgba(255,255,255,.14)!important}
+.dg-area.wide .dg-me .dg-chatb.unread{border-color:rgba(243,201,92,.7)!important;background:linear-gradient(180deg,rgba(243,201,92,.2),rgba(243,201,92,.06))!important;animation:dgChatGlow 1.4s ease-in-out infinite alternate}
+@keyframes dgChatGlow{to{box-shadow:0 0 0 1px rgba(243,201,92,.3),0 0 20px rgba(243,201,92,.35)}}
+.dg-area.wide .dg-me .dg-chatb .dg-badge{top:-7px!important;right:-7px!important;min-width:20px;height:20px;border-radius:999px;display:grid;place-items:center;font:800 11px/1 Outfit,system-ui,sans-serif;background:#e0564a;color:#fff;box-shadow:0 0 0 2px #0c3a42}
+@media (prefers-reduced-motion:reduce){.dg-area.wide .dg-me .dg-chatb.unread{animation:none}}
+@media (max-height:420px){.dg-area.wide .dg-me .dg-chatb{height:36px!important}}
 </style>
 </head>
 <body>
