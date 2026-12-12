@@ -15,7 +15,7 @@ import hashlib, json, os, re
 MIN_APK = 1
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FILES = ["index.html", "app.js", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "brand/card-back.jpg", "whatsnew.json"]
+FILES = ["index.html", "app.js", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "whatsnew.json"]
 for d in ("lib", "fonts"):
     for name in sorted(os.listdir(os.path.join(ROOT, d))):
         if not name.startswith("LICENSE"):
