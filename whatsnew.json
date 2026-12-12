@@ -1,4 +1,9 @@
 {
+ "3.7": {
+  "items": [
+   "Sideways, the top bar is slimmer: the title, round and score on one line, leaving more room for the table."
+  ]
+ },
  "3.6": {
   "items": [
    "Sideways, your cards show each group in its own colour, the card you pick lifts with a gold glow, and a card taken from the discard pile says NEW."

@@ -967,6 +967,28 @@ body.turned #pop .pbox{transform:rotate(90deg);max-width:min(360px,calc(100vh - 
 .dg-area.wide .dg-hand .sol-card.took{outline:0!important}
 .dg-new{display:none}
 .dg-area.wide .dg-new{display:block;position:absolute;top:-9px;left:50%;transform:translateX(-50%);z-index:2;font:800 8.5px/1 Outfit,system-ui,sans-serif;font-style:normal;letter-spacing:.1em;text-transform:uppercase;padding:3px 6px;border-radius:999px;background:linear-gradient(180deg,#f6d77d,#e3b24c);color:#2b1d12;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+
+/* ===== Modern top bar sideways (3.7): slim, one line ===== */
+@media (orientation:landscape) and (max-height:560px){
+#diguRoot .sol-top{padding-top:calc(6px + env(safe-area-inset-top,0px))!important;padding-bottom:6px!important;gap:10px!important;margin:0 8px;border-radius:0 0 18px 18px;background:linear-gradient(180deg,rgba(0,0,0,.22),rgba(0,0,0,.08));border:1px solid rgba(255,255,255,.05);border-top:0}
+#diguRoot .sol-top>.sb{width:36px!important;height:36px!important;border-radius:12px!important}
+#diguRoot .sol-title{flex-direction:row!important;align-items:center!important;gap:10px!important}
+#diguRoot .sol-title>b{font-size:18px!important}
+#diguRoot .sol-pill{padding:4px 10px!important;font-size:11px!important}
+#diguRoot .sol-pills .dg-round{display:inline-flex!important}
+#diguRoot .sol-tools{padding:2px!important;border-radius:13px!important}
+#diguRoot .sol-tools .sb{width:34px!important;height:34px!important;border-radius:11px!important}
+#diguRoot .sol-tools .sb svg{width:19px!important;height:19px!important}
+}
+#game.turned #diguRoot .sol-top{padding-top:calc(6px + env(safe-area-inset-top,0px))!important;padding-bottom:6px!important;gap:10px!important;margin:0 8px;border-radius:0 0 18px 18px;background:linear-gradient(180deg,rgba(0,0,0,.22),rgba(0,0,0,.08));border:1px solid rgba(255,255,255,.05);border-top:0}
+#game.turned #diguRoot .sol-top>.sb{width:36px!important;height:36px!important;border-radius:12px!important}
+#game.turned #diguRoot .sol-title{flex-direction:row!important;align-items:center!important;gap:10px!important}
+#game.turned #diguRoot .sol-title>b{font-size:18px!important}
+#game.turned #diguRoot .sol-pill{padding:4px 10px!important;font-size:11px!important}
+#game.turned #diguRoot .sol-pills .dg-round{display:inline-flex!important}
+#game.turned #diguRoot .sol-tools{padding:2px!important;border-radius:13px!important}
+#game.turned #diguRoot .sol-tools .sb{width:34px!important;height:34px!important;border-radius:11px!important}
+#game.turned #diguRoot .sol-tools .sb svg{width:19px!important;height:19px!important}
 </style>
 </head>
 <body>
