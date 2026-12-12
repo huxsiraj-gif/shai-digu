@@ -1,4 +1,10 @@
 {
+ "2.2": {
+  "items": [
+   "A new table lobby: the code on a gold card with Share, seats with Host and Ready badges, and a bar that fills as friends join.",
+   "Tap an empty seat to invite a friend."
+  ]
+ },
  "2.1": {
   "items": [
    "A new Friends screen: your code up top with Share, a quick Add box, and tabs for Friends, Players and Requests.",
