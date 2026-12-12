@@ -665,6 +665,32 @@ body.turned #toast.show{transform:translate(-50%,-50%) rotate(90deg)}
 #game.turned .dg-o-create>.df-head{grid-column:1/-1}#game.turned .dg-o-create>.dc-opts{grid-column:2;grid-row:2/span 3}
 #game.turned .dg-o-create>.dc-me,#game.turned .dg-o-create>.dm-card:not(.dc-opts),#game.turned .dg-o-create>.dc-note,#game.turned .dg-o-create>.dg-mbtn{grid-column:1}
 
+
+/* ===== Modern Join (2.5) ===== */
+.dg-online>div.dg-o-join{max-width:400px!important;padding:16px 14px 14px!important;border-radius:26px!important;text-align:start;display:flex!important;flex-direction:column;gap:12px;
+  background:linear-gradient(180deg,rgba(14,58,66,.97),rgba(7,36,42,.97))!important;border:1px solid rgba(255,255,255,.08)!important;box-shadow:0 24px 60px rgba(0,0,0,.5)!important}
+.dg-o-join .dg-jl{gap:12px}
+.dj-codebox{display:flex;flex-direction:column;gap:10px;padding:12px 14px;border-radius:18px;background:linear-gradient(135deg,rgba(243,201,92,.12),rgba(243,201,92,.03));border:1px solid rgba(243,201,92,.22)}
+.dj-paste{display:flex;align-items:center;gap:6px;border:0;background:rgba(255,255,255,.08);color:#f6d77d;font:700 12px Outfit,system-ui,sans-serif;padding:6px 12px;border-radius:999px;cursor:pointer}
+.dj-paste svg{width:14px;height:14px}
+.dj-code{gap:6px;align-items:center}.dj-code i{width:10px;flex:none}
+.dj-code span{max-width:44px;border-radius:12px;border:1.5px solid rgba(255,255,255,.14);background:rgba(0,0,0,.28);font:800 24px Outfit,system-ui,sans-serif;color:#f6d77d}
+.dj-code span.in{border-color:rgba(243,201,92,.45)}.dj-code span.at{border-color:#f3c95c;box-shadow:0 0 0 3px rgba(243,201,92,.2)}
+.dj-hint{font:500 12px Outfit,system-ui,sans-serif;color:rgba(244,241,232,.55);text-align:center}
+.dg-o-join .dg-mbtn{min-height:56px;border-radius:16px!important;width:100%}
+.dg-o-join .dg-mbtn:disabled{background:rgba(255,255,255,.07)!important;color:rgba(244,241,232,.6)!important;border:1px solid rgba(255,255,255,.1)!important;box-shadow:none!important}
+.dj-pad{gap:8px}.dj-pad>span{display:block}
+.dj-pad button{min-height:52px;border-radius:16px;border:0;background:rgba(255,255,255,.07);font:700 22px Outfit,system-ui,sans-serif;color:#fff}
+.dj-pad button:active{background:rgba(243,201,92,.3)}.dj-pad .dj-del{background:transparent;color:rgba(244,241,232,.75)}.dj-pad .dj-del svg{width:24px;height:24px}
+@media (orientation:landscape) and (max-height:560px){
+  .dg-online>div.dg-o-join{max-width:680px!important;display:grid!important;grid-template-columns:1fr 1fr;column-gap:14px;row-gap:10px;align-items:start}
+  .dg-o-join>.df-head{grid-column:1/-1}.dg-o-join>.dg-jl{grid-column:1}.dg-o-join>.dj-pad{grid-column:2}
+  .dg-o-join .dj-pad button{min-height:44px}.dg-o-join .dj-hint{display:none}
+}
+#game.turned .dg-online>div.dg-o-join{max-width:680px!important;display:grid!important;grid-template-columns:1fr 1fr;column-gap:14px;row-gap:10px;align-items:start}
+#game.turned .dg-o-join>.df-head{grid-column:1/-1}#game.turned .dg-o-join>.dg-jl{grid-column:1}#game.turned .dg-o-join>.dj-pad{grid-column:2}
+#game.turned .dg-o-join .dj-pad button{min-height:44px}#game.turned .dg-o-join .dj-hint{display:none}
+
 /* Update popups: "Update available" and "What's new" */
 #pop{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:16px;background:rgba(4,22,27,.62);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 #pop.hidden{display:none}
