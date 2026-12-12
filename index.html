@@ -462,6 +462,59 @@ body.turned #toast.show{transform:translate(-50%,-50%) rotate(90deg)}
 .dg-area:not(.wide) .dg-ctrl .dg-btn svg{width:20px;height:20px}
 .dg-area:not(.wide) .dg-ctrl .dg-digu{flex:1.35 1 0;min-width:0;min-height:54px;border-radius:16px}
 
+
+/* ===== Modern menu (2.0) ===== */
+.dg-menu>div.dg-menubox{max-width:384px!important;padding:18px 16px 12px!important;border-radius:26px!important;gap:12px;text-align:start;
+  background:linear-gradient(180deg,rgba(14,58,66,.97),rgba(7,36,42,.97))!important;border:1px solid rgba(255,255,255,.08)!important;box-shadow:0 24px 60px rgba(0,0,0,.5)!important}
+.dm-head{display:flex;align-items:center;gap:12px}
+.dm-logo svg{width:46px;height:38px;display:block;filter:drop-shadow(0 4px 8px rgba(0,0,0,.3))}
+.dm-brand{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.dm-brand b{font:800 22px/1 Outfit,system-ui,sans-serif;letter-spacing:.01em;background:linear-gradient(180deg,#fbe7a6,#f3c95c 60%,#d9a640);-webkit-background-clip:text;background-clip:text;color:transparent;width:max-content}
+.dm-brand small{font:500 12.5px Outfit,system-ui,sans-serif;color:rgba(244,241,232,.65)}
+.dm-me{border:0;background:none;padding:2px;border-radius:50%;line-height:0}.dm-me .dg-av{width:42px;height:42px;box-shadow:0 0 0 2px rgba(243,201,92,.7)}
+.dm-card{display:flex;flex-direction:column;gap:12px;padding:14px;border-radius:20px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07)}
+.dm-seats{display:grid;grid-template-columns:repeat(4,1fr);justify-items:center}
+.dm-seats>div{display:flex;flex-direction:column;align-items:center;gap:5px}.dm-seats .dg-av{width:46px;height:46px}
+.dm-seats small{font:600 11.5px Outfit,system-ui,sans-serif;color:rgba(244,241,232,.8);max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dm-line{display:flex;align-items:center;justify-content:space-between;gap:10px}.dm-line>span{font:600 13px Outfit,system-ui,sans-serif;color:rgba(244,241,232,.75)}
+.dg-rounds.dm-seg{flex:none;display:flex;gap:2px;padding:3px;border-radius:12px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.06)}
+.dg-rounds.dm-seg button{flex:none;min-width:38px;min-height:34px;border:0;border-radius:9px;background:transparent;color:rgba(244,241,232,.8);font:700 14px Outfit,system-ui,sans-serif}
+.dg-rounds.dm-seg button[aria-checked=true]{background:linear-gradient(180deg,#f6d77d,#e3b24c);color:#2b1d12;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.dm-card .dg-mbtn{border-radius:16px!important;min-height:56px}
+.dm-sec{display:flex;align-items:center;justify-content:space-between}
+.dm-sec>span{font:700 15px Outfit,system-ui,sans-serif;color:#fff}
+.dm-sec em{display:flex;align-items:center;gap:6px;font:600 12px Outfit,system-ui,sans-serif;font-style:normal;color:rgba(244,241,232,.55)}
+.dm-sec em i{width:7px;height:7px;border-radius:50%;background:rgba(244,241,232,.35)}.dm-sec em.on{color:#9be3b0}.dm-sec em.on i{background:#4cd07d;box-shadow:0 0 0 3px rgba(76,208,125,.22)}
+.dm-friends .dg-onl{margin:0;background:rgba(0,0,0,.18)}.dm-friends .dg-onn{display:none}
+.dm-tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dm-tile{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:12px;border-radius:16px;border:1px solid rgba(255,255,255,.09);background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02));color:#fff;text-align:start;cursor:pointer}
+.dm-tile svg{width:22px;height:22px;padding:7px;box-sizing:content-box;border-radius:11px;background:rgba(243,201,92,.16);color:#f6d77d;margin-bottom:4px}
+.dm-tile b{font:700 14px Outfit,system-ui,sans-serif}.dm-tile small{font:500 11.5px Outfit,system-ui,sans-serif;color:rgba(244,241,232,.6)}
+.dm-tile:active,.dm-row:active{background:rgba(255,255,255,.12)}
+.dm-row{display:flex;align-items:center;gap:12px;width:100%;padding:12px 12px;border-radius:16px;border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.04);color:#fff;font:700 14px Outfit,system-ui,sans-serif;cursor:pointer}
+.dm-row>svg:first-child{width:20px;height:20px;color:#f6d77d}.dm-row span{flex:1;text-align:start}.dm-row>svg:last-child{width:18px;height:18px;opacity:.5}
+.dm-row .dg-badge{position:static}
+.dm-foot{display:flex;justify-content:center;gap:6px}
+.dm-foot button{display:flex;align-items:center;gap:7px;border:0;background:none;color:rgba(244,241,232,.75);font:600 13px Outfit,system-ui,sans-serif;padding:10px 14px;border-radius:12px;min-height:44px}
+.dm-foot button svg{width:18px;height:18px}.dm-foot button:active{background:rgba(255,255,255,.08)}
+.dg-menubox .dg-about{margin-top:-6px}
+/* sideways: play on the left, friends on the right */
+@media (orientation:landscape) and (max-height:560px){
+  .dg-menu>div.dg-menubox{max-width:680px!important;grid-template-columns:1fr 1fr;row-gap:10px}
+  .dg-menubox>.dm-head,.dg-menubox>.dm-foot,.dg-menubox>.dg-about,.dg-menubox>.dg-inv{grid-column:1/-1}
+  .dg-menu>div.dg-menubox{grid-auto-flow:row dense;align-items:start}
+  .dg-menubox>.dm-head,.dg-menubox>.dg-inv{grid-column:1/-1}
+  .dg-menubox>.dm-play{grid-column:1;grid-row:span 3}.dg-menubox>.dm-friends,.dg-menubox>.dm-foot,.dg-menubox>.dg-about{grid-column:2!important;grid-row:auto}
+  .dm-foot button{min-height:38px;padding:6px 12px}.dm-brand small{display:none}
+  .dm-card{gap:9px;padding:12px}.dm-seats .dg-av{width:38px;height:38px}
+}
+#game.turned .dg-menu>div.dg-menubox{max-width:680px!important;grid-template-columns:1fr 1fr;row-gap:10px}
+#game.turned .dg-menubox>.dm-head,#game.turned .dg-menubox>.dm-foot,#game.turned .dg-menubox>.dg-about,#game.turned .dg-menubox>.dg-inv{grid-column:1/-1}
+#game.turned .dg-menu>div.dg-menubox{grid-auto-flow:row dense;align-items:start}
+#game.turned .dg-menubox>.dm-play{grid-column:1;grid-row:span 3}#game.turned .dg-menubox>.dm-friends,#game.turned .dg-menubox>.dm-foot,#game.turned .dg-menubox>.dg-about{grid-column:2!important;grid-row:auto}
+#game.turned .dm-foot button{min-height:38px;padding:6px 12px}#game.turned .dm-brand small{display:none}
+#game.turned .dm-card{gap:9px;padding:12px}#game.turned .dm-seats .dg-av{width:38px;height:38px}
+
 /* Update popups: "Update available" and "What's new" */
 #pop{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:16px;background:rgba(4,22,27,.62);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 #pop.hidden{display:none}
