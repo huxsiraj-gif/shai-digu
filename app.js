@@ -1,6 +1,6 @@
 /* Shai Digu: a small host around the game (lib/digu.js).
    It gives the game a toast, full screen (Android app), sideways play, updates and offline use. */
-const APP_VER = "1.0";
+const APP_VER = "1.1";
 const GAME = { g: "Digu", src: "lib/digu.js", build: 19 }; // g is the game's global name (window.Digu); build must match lib/digu.js
 // The Digu server (Supabase edge function "digu"). The address and publishable key are public by design:
 // the tables are only read and written by the function itself.
@@ -60,18 +60,36 @@ async function loadGame(){
 }
 const opts = {
   toast,
-  close: () => window.Digu.show(root, opts), // "Leave" goes back to the game's menu: the game is the whole app
+  close: leave, // "Leave": the game is saved, then the Android app closes (the website shows a "saved" screen)
   turn: () => setGameTurn(!gameWantTurn()), wantTurn: gameWantTurn, turned: gameTurned,
   canFull: canFullscreen, isFull: () => fsOn, full: () => setFullscreen(!fsOn),
   sb: { url: SB_URL, key: SB_KEY },
 };
+// The load screen stays at least a moment, so its cards can fan out, then fades into the game.
+const shownAt = performance.now();
+function hideSplash(){
+  const sp = $("#splash"); if (!sp) return;
+  setTimeout(() => sp.classList.add("out"), Math.max(0, 1400 - (performance.now() - shownAt)));
+}
+// Leave: save the game; the Android app closes, the website shows the logo with "Your game is saved" and Play.
+function leave(){
+  window.Digu?.hide();
+  if (appBridge?.exit) { try { appBridge.exit(); return; } catch {} }
+  const sp = $("#splash"); sp.classList.add("bye"); sp.classList.remove("out");
+  sp.querySelector(".play").focus();
+}
+$("#splash .play").onclick = () => { $("#splash").classList.add("out"); setTimeout(() => $("#splash").classList.remove("bye"), 500); window.Digu.show(root, opts); };
 async function start(){
   if (canFullscreen() && pref("full", "on") === "on") setFullscreen(true);
   if (gameWantTurn()) await setGameTurn(true); else applyGameTurn();
   try { await loadGame(); }
-  catch { root.innerHTML = `<p style="padding:24px">Couldn't load the game. Check your internet and try again.</p>`; return; }
-  root.innerHTML = "";
+  catch {
+    $("#splash .dots")?.remove();
+    $("#splash")?.insertAdjacentHTML("beforeend", `<p class="err">Couldn't load the game. Check your internet and try again.</p>`);
+    return;
+  }
   window.Digu.show(root, opts);
+  hideSplash();
 }
 // Remember full screen as the player leaves it.
 root.addEventListener("click", e => { if (e.target.closest("[data-dg=full]")) setTimeout(() => setPref("full", fsOn ? "on" : "off"), 0); }, true);

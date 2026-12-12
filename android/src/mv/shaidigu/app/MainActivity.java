@@ -42,12 +42,20 @@ public class MainActivity extends Activity {
     private String pendingJs = "";      // update notices that arrived before the page was ready
     private long lastCheck = 0;
 
-    /** What the game can ask of the phone: full screen and a short buzz. */
+    /** What the game can ask of the phone: full screen, a short buzz and closing the app. */
     public class Bridge {
         @JavascriptInterface
         public void setFullscreen(final boolean on) {
             runOnUiThread(new Runnable() {
                 public void run() { fullscreen = on; applySystemBars(); }
+            });
+        }
+
+        /** "Leave" in the game: the game is already saved, so the app closes. */
+        @JavascriptInterface
+        public void exit() {
+            runOnUiThread(new Runnable() {
+                public void run() { finish(); }
             });
         }
 
