@@ -2,8 +2,8 @@
 // This server holds the deck and every hand; each phone is sent only its own cards.
 // Players are guests: a name and a private seat key kept on their phone (only its SHA-256 is stored).
 // The digu_tables table is locked (RLS on, no policies): only this function, with the service key, reads or writes it.
-//   POST { a: "create", name, n: 2|3|4, rounds: 3|5|7|10|0 }   → { code, seat, key, view }
-//   POST { a: "join", code, name }                              → { code, seat, key, view }
+//   POST { a: "create", name, n: 2|3|4, rounds: 3|5|7|10|0, av? }   → { code, seat, key, view }
+//   POST { a: "join", code, name, av? }                              → { code, seat, key, view }
 //   POST { a: "state"|"ready"|"start"|"draw"|"throw"|"digu"|"next"|"again"|"leave", code, key, ... } → { view }
 //   POST { a: "chat", code, key, text } → { view }   (table chat: the last 40 messages travel in the view)
 // Friends (a guest profile: an id, a private key kept on the phone, a name and a short friend code):
@@ -78,7 +78,7 @@ function bestThrow(hand11: number[], keep: number | null, avoid: number[]) {
 }
 
 // ---------- Table state ----------
-type Seat = { name: string; h: string; bot: boolean; ready: boolean; seen: number; left?: boolean; pid?: string } | null;
+type Seat = { name: string; h: string; bot: boolean; ready: boolean; seen: number; left?: boolean; pid?: string; av?: number } | null;
 type S = {
   n: number; rounds: number; round: number; status: "lobby" | "play" | "closed"; created: number;
   seats: Seat[]; score: number[]; hands: number[][]; disc: number[]; stock: number[];
@@ -91,6 +91,8 @@ const side = (_s: S, p: number) => p;   // every player plays for themselves
 const hostOf = (s: S) => Math.max(0, s.seats.findIndex(x => x && !x.bot && !x.left));
 const sides = (s: S) => s.n;
 const clean = (v: unknown) => String(v ?? "").replace(/[\u0000-\u001f<>]/g, "").replace(/\s+/g, " ").trim().slice(0, 16);
+// The picture a player picked on their phone (a number; the phones draw the faces)
+const avOf = (v: unknown) => { const n = Number(v); return Number.isInteger(n) && n >= 0 && n < 32 ? { av: n } : {}; };
 const rnd = (n: number) => crypto.getRandomValues(new Uint32Array(1))[0] % n;
 async function sha(t: string) { const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)); return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, "0")).join(""); }
 const CHAT_MAX = 40, CHAT_LEN = 120;
@@ -166,7 +168,7 @@ function view(s: S, code: string, v: number, me: number) {
   const now = Date.now();
   return {
     code, v, n: s.n, rounds: s.rounds, round: s.round, status: s.status, you: me, host: hostOf(s),
-    seats: s.seats.map((x, i) => x ? { name: x.name, bot: x.bot, ready: x.bot || x.ready || i === hostOf(s), online: x.bot || now - x.seen < ONLINE_MS, left: !!x.left, count: s.hands[i]?.length ?? 0, side: side(s, i) } : null),
+    seats: s.seats.map((x, i) => x ? { name: x.name, av: x.bot ? null : x.av ?? null, bot: x.bot, ready: x.bot || x.ready || i === hostOf(s), online: x.bot || now - x.seen < ONLINE_MS, left: !!x.left, count: s.hands[i]?.length ?? 0, side: side(s, i) } : null),
     score: s.score, hand: s.hands[me] ?? [], top: s.disc.length ? s.disc[s.disc.length - 1] : null, stock: s.stock.length,
     turn: s.turn, phase: s.phase, took: s.turn === me ? s.took : null, msg: s.msg, ev: s.ev, over: s.over,
     chat: (s.chat || []).map(m => ({ i: m.i, p: m.p, name: m.name, t: m.t })),
@@ -299,7 +301,7 @@ Deno.serve(async req => {
       const key = newKey(), h = await sha(key), now = Date.now();
       const s: S = { n, rounds, round: 0, status: "lobby", created: now, seats: Array(n).fill(null), score: Array(n).fill(0), hands: [], disc: [], stock: [], turn: 0, phase: "draw", took: null, picked: [], last: now, over: null, msg: "", ev: 0 };
       const pr = await player(b.pid, b.pkey);
-      s.seats[0] = { name, h, bot: false, ready: true, seen: now, ...(pr ? { pid: pr.id } : {}) };
+      s.seats[0] = { name, h, bot: false, ready: true, seen: now, ...avOf(b.av), ...(pr ? { pid: pr.id } : {}) };
       for (let i = 0; i < 8; i++) {
         const code = String(100000 + rnd(900000));
         const { error } = await db.from("digu_tables").insert({ code, v: 0, state: s });
@@ -320,7 +322,7 @@ Deno.serve(async req => {
         const key = newKey();
         const pr = await player(b.pid, b.pkey);
         if (pr && s.seats.some(x => x?.pid === pr.id)) throw new Oops("You're already at this table");
-        s.seats[free] = { name, h: await sha(key), bot: false, ready: false, seen: now, ...(pr ? { pid: pr.id } : {}) };
+        s.seats[free] = { name, h: await sha(key), bot: false, ready: false, seen: now, ...avOf(b.av), ...(pr ? { pid: pr.id } : {}) };
         const nv = await write(code, row.v, s); if (nv == null) continue;
         return json({ code, seat: free, key, view: view(s, code, nv, free) });
       }

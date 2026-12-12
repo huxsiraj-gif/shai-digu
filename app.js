@@ -1,7 +1,7 @@
 /* Shai Digu: a small host around the game (lib/digu.js).
    It gives the game a toast, full screen (Android app), sideways play, updates and offline use. */
-const APP_VER = "1.4";
-const GAME = { g: "Digu", src: "lib/digu.js", build: 22 }; // g is the game's global name (window.Digu); build must match lib/digu.js
+const APP_VER = "1.5";
+const GAME = { g: "Digu", src: "lib/digu.js", build: 24 }; // g is the game's global name (window.Digu); build must match lib/digu.js
 // The Digu server (Supabase edge function "digu"). The address and publishable key are public by design:
 // the tables are only read and written by the function itself.
 const SB_URL = "https://kxwuhibzlhdfaytufksu.supabase.co", SB_KEY = "sb_publishable_ac1NB_PiDL6bAqJlCjlyyg_A-ijh2SL";
@@ -11,6 +11,9 @@ const pref = (k, d) => { try { const v = localStorage.getItem("sd-" + k); return
 const setPref = (k, v) => { try { v == null ? localStorage.removeItem("sd-" + k) : localStorage.setItem("sd-" + k, JSON.stringify(v)); } catch {} };
 let toastT; function toast(msg){ const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 2600); }
 
+// Someone who played before this version kept no "seenVer" yet: a saved name, profile or game shows they did.
+// (Read now, before the game saves a fresh deal.)
+const playedBefore = (() => { try { return !!(localStorage.getItem("ss-digu") || localStorage.getItem("ss-digu-me") || localStorage.getItem("ss-digu-name")); } catch { return false; } })();
 const inAndroidApp = / ShaiDiguApp\//.test(navigator.userAgent);
 const appBridge = window.ShaiDiguApp;
 
@@ -23,28 +26,41 @@ const canFullscreen = () => !!appBridge;
 
 /* ----- Sideways play ----- */
 // The phone's screen is turned where it allows that; otherwise the table is turned on the screen.
+// The menu and the screens over the table (name, friends, tables, updates) always stay upright:
+// sideways only applies while you play.
 const game = $("#game"), root = $("#diguRoot");
-let gameTurnLocked = false;
+let gameTurnLocked = false, turnOn = false, canLock = true;
 const gameWantTurn = () => pref("turn", "") === "1";
 const gameTurned = () => game.classList.contains("turned");
+const uprightNow = () => !!root.querySelector(".dg-menu:not(.hidden), .dg-online:not(.hidden)") || !$("#splash")?.classList.contains("out") || !$("#pop").classList.contains("hidden");
 function applyGameTurn(){
-  const on = gameWantTurn() && !gameTurnLocked && innerHeight > innerWidth;
+  const on = turnOn && !gameTurnLocked && innerHeight > innerWidth;
   game.classList.toggle("turned", on); document.body.classList.toggle("turned", on);
   game.style.setProperty("--tw", innerHeight + "px"); game.style.setProperty("--th", innerWidth + "px");
 }
-async function setGameTurn(want){
-  setPref("turn", want ? "1" : "");
-  if (want && screen.orientation?.lock) {
-    try {
-      await Promise.race([screen.orientation.lock("landscape"), new Promise((_, no) => setTimeout(no, 900))]);
-      await new Promise(r => setTimeout(r, 500));
-      gameTurnLocked = innerWidth > innerHeight;
-      if (!gameTurnLocked) try { screen.orientation.unlock(); } catch {}
-    } catch { gameTurnLocked = false; }
-  } else if (!want && gameTurnLocked) { try { screen.orientation.unlock(); } catch {} gameTurnLocked = false; }
-  applyGameTurn(); window.Digu?.render();
-  if (want && gameTurned()) toast("Turn your phone sideways to play");
+let turning = Promise.resolve();
+function turnTo(on, hint){
+  turning = turning.then(async () => {
+    if (on === turnOn) return;
+    turnOn = on;
+    if (on && canLock && screen.orientation?.lock) {
+      try {
+        await Promise.race([screen.orientation.lock("landscape"), new Promise((_, no) => setTimeout(no, 900))]);
+        await new Promise(r => setTimeout(r, 500));
+        gameTurnLocked = innerWidth > innerHeight;
+        if (!gameTurnLocked) try { screen.orientation.unlock(); } catch {}
+      } catch { gameTurnLocked = false; }
+      if (!gameTurnLocked) canLock = false; // this phone can't turn its screen: turn the table from now on, at once
+    } else if (!on && gameTurnLocked) { try { screen.orientation.unlock(); } catch {} gameTurnLocked = false; }
+    applyGameTurn(); window.Digu?.render();
+    if (on && hint && gameTurned()) toast("Turn your phone sideways to play");
+  });
+  return turning;
 }
+const syncTurn = () => turnTo(gameWantTurn() && !uprightNow());
+async function setGameTurn(want){ setPref("turn", want ? "1" : ""); await turnTo(want && !uprightNow(), true); }
+// Follow the menu and other screens opening and closing.
+let syncT; new MutationObserver(() => { clearTimeout(syncT); syncT = setTimeout(syncTurn, 60); }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ["class"] });
 
 /* ----- The game ----- */
 // The app version goes on the address, so a browser never mixes a new page with an old cached script.
@@ -72,6 +88,7 @@ function apkVer(){ try { if (appBridge?.version) return appBridge.version(); } c
 // Refresh (tap the name "Shai Digu"): look for a newer version now and reload. The Android app downloads it first (Updater.java).
 async function refresh(){
   toast("Checking for updates…");
+  upAt = 0;
   if (appBridge?.refresh) { try { appBridge.refresh(); return; } catch {} }
   try {
     const j = await (await fetch("version.json?t=" + Date.now(), { cache: "no-store" })).json();
@@ -95,7 +112,7 @@ function leave(){
 $("#splash .play").onclick = () => { $("#splash").classList.add("out"); setTimeout(() => $("#splash").classList.remove("bye"), 500); window.Digu.show(root, opts); };
 async function start(){
   if (canFullscreen() && pref("full", "on") === "on") setFullscreen(true);
-  if (gameWantTurn()) await setGameTurn(true); else applyGameTurn();
+  applyGameTurn(); // upright to start: the load screen and the menu come first
   try { await loadGame(); }
   catch {
     $("#splash .dots")?.remove();
@@ -104,6 +121,7 @@ async function start(){
   }
   window.Digu.show(root, opts);
   hideSplash();
+  setTimeout(async () => { if (!(await showWhatsNew())) checkUpdate(true); }, 3200); // after the load screen
 }
 // Remember full screen as the player leaves it.
 root.addEventListener("click", e => { if (e.target.closest("[data-dg=full]")) setTimeout(() => setPref("full", fsOn ? "on" : "off"), 0); }, true);
@@ -113,33 +131,80 @@ addEventListener("pagehide", () => window.Digu?.hide());
 addEventListener("pageshow", e => { if (e.persisted && window.Digu?.build === GAME.build) window.Digu.show(root, opts); });
 
 /* ----- Updates ----- */
-// Website: a page left open notices a newer version.json and offers to restart into it.
-// Android app: it downloads new versions itself (Updater.java) and calls __appUpdated / __apkUpdate.
+// Every time the game opens or comes back to the screen it looks for a newer version.json on the website.
+// A newer version pops up with what's new and "Update now". After an update, "What's new" shows once.
+// The Android app also downloads new versions by itself (Updater.java) and then calls __appUpdated.
+// A new Android app (APK) is only needed when a release changes the Android code; the popup says so.
+const SITE = inAndroidApp ? "https://huxsiraj-gif.github.io/shai-digu/" : "";
 const newerVer = (a, b) => { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number);
   for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
-function showUpdate(text, label, action){
-  const bar = $("#updBar"); bar.querySelector("span").textContent = text;
-  $("#updGo").textContent = label; $("#updGo").onclick = action;
-  bar.classList.remove("hidden");
+const escT = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+// The notes for every version after `from` up to `to`, newest first.
+const notesBetween = (all, from, to) => Object.keys(all || {}).filter(v => newerVer(v, from) && !newerVer(v, to)).sort((x, y) => newerVer(x, y) ? -1 : 1)
+  .flatMap(v => (all[v].items || []));
+function popup({ kick, title, items = [], go, goText, later = "Later" }){
+  const el = $("#pop");
+  el.querySelector(".pk").textContent = kick; el.querySelector("h3").textContent = title;
+  el.querySelector("ul").innerHTML = items.slice(0, 6).map(t => `<li>${escT(t)}</li>`).join("");
+  el.querySelector("ul").classList.toggle("hidden", !items.length);
+  const g = el.querySelector(".pgo"), l = el.querySelector(".plater");
+  g.textContent = goText; g.onclick = () => { close(); go?.(); };
+  l.textContent = later; l.classList.toggle("hidden", !later); l.onclick = close;
+  function close(){ el.classList.add("hidden"); }
+  el.classList.remove("hidden"); g.focus();
 }
-$("#updClose").onclick = () => $("#updBar").classList.add("hidden");
-window.__appUpdated = v => showUpdate(`Shai Digu v${v} is ready.`, "Restart", () => location.reload());
-window.__apkUpdate = (url, v) => {
-  if (pref("apkNotice", "") === v) return; // shown once per version
-  setPref("apkNotice", v);
-  showUpdate("A new Android app is available.", "Download", () => { const a = document.createElement("a"); a.href = url; a.target = "_blank"; a.rel = "noopener"; document.body.appendChild(a); a.click(); a.remove(); $("#updBar").classList.add("hidden"); });
-};
-let webCheckAt = 0;
-async function checkWebUpdate(){
-  if (inAndroidApp || !navigator.onLine || Date.now() - webCheckAt < 10 * 60 * 1000) return;
-  webCheckAt = Date.now();
+function updateNow(){
+  toast("Updating…");
+  if (appBridge?.refresh) { try { appBridge.refresh(); return; } catch {} }
+  navigator.serviceWorker?.getRegistration().then(r => r?.update()).catch(() => {}).finally(() => setTimeout(() => location.reload(), 400));
+}
+let upAt = 0, upShown = "";
+async function checkUpdate(force){
+  if (!navigator.onLine || (!force && Date.now() - upAt < 2 * 60 * 1000)) return;
+  upAt = Date.now();
   try {
-    const j = await (await fetch("version.json?t=" + Date.now(), { cache: "no-store" })).json();
-    if (newerVer(j.version, APP_VER)) showUpdate(`Shai Digu v${j.version} is available.`, "Update", () => location.reload());
+    const [j, w] = await Promise.all([
+      fetch(SITE + "version.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json()),
+      fetch(SITE + "whatsnew.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json()).catch(() => ({}))]);
+    if (!newerVer(j.version, APP_VER) || upShown === j.version) return;
+    upShown = j.version;
+    const items = notesBetween(w, APP_VER, j.version);
+    // An app older than this release's minApk can't run it: only a new Android app helps.
+    const needApk = inAndroidApp && j.minApk > apkCode();
+    popup(needApk
+      ? { kick: "Update available", title: `Shai Digu ${j.version} needs the new Android app`, items, goText: "Download", go: () => downloadApk(j.apkUrl) }
+      : { kick: "Update available", title: `Shai Digu ${j.version} is ready`, items, goText: "Update now", go: updateNow });
   } catch {}
 }
-checkWebUpdate();
-document.addEventListener("visibilitychange", () => { if (!document.hidden) checkWebUpdate(); });
+// The installed Android app's versionCode (1.0 → 1, 1.1 → 2, 1.2 → 3, …)
+function apkCode(){ const v = apkVer(); return { "1.0": 1, "1.1": 2, "1.2": 3 }[v] || (v ? 3 + Math.round((parseFloat(v) - 1.2) * 10) : 0); }
+function downloadApk(url){ const a = document.createElement("a"); a.href = url; a.target = "_blank"; a.rel = "noopener"; document.body.appendChild(a); a.click(); a.remove(); }
+// Called by the Android app once it has downloaded a new version by itself.
+window.__appUpdated = v => { upShown = v; fetch("whatsnew.json?t=" + Date.now()).then(r => r.json()).catch(() => ({})).then(w =>
+  popup({ kick: "Update ready", title: `Shai Digu ${v} is ready`, items: notesBetween(w, APP_VER, v), goText: "Restart now", go: () => location.reload() })); };
+// Called by the Android app when a newer APK exists: shown once per APK, and only if a release since this app needs it.
+window.__apkUpdate = async (url, v) => {
+  if (pref("apkNotice", "") === v) return;
+  let w = {}; try { w = await (await fetch(SITE + "whatsnew.json?t=" + Date.now(), { cache: "no-store" })).json(); } catch {}
+  const since = Object.keys(w).filter(x => newerVer(x, apkVer() || "1.0") && w[x].apk);
+  if (!since.length) return; // nothing in the Android app itself has changed for this phone
+  setPref("apkNotice", v);
+  popup({ kick: "New Android app", title: "Install the new Android app", items: since.sort((x, y) => newerVer(x, y) ? -1 : 1).flatMap(x => w[x].items).slice(0, 4),
+    goText: "Download", go: () => downloadApk(url) });
+};
+// After an update: what's new, once.
+async function showWhatsNew(){
+  let seen = pref("seenVer", null);
+  // Players from before 1.5 have no record yet: a saved game or profile means they've played an older version.
+  if (!seen && playedBefore) seen = "1.4";
+  setPref("seenVer", APP_VER);
+  if (!seen || !newerVer(APP_VER, seen)) return false;
+  let w = {}; try { w = await (await fetch("whatsnew.json?v=" + APP_VER)).json(); } catch {}
+  const items = notesBetween(w, seen, APP_VER); if (!items.length) return false;
+  popup({ kick: "Updated", title: `What's new in Shai Digu ${APP_VER}`, items, goText: "Let's play", later: "" });
+  return true;
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden) checkUpdate(); });
 
 start();
 // The Android app carries its own files, so only the website needs the offline service worker.

@@ -1,0 +1,36 @@
+{
+ "1.5": {
+  "items": [
+   "Pick your own picture when you set your name, or later in your profile. Friends see it at the table.",
+   "Your name is saved: Create table and Join use it without asking again.",
+   "The menu always opens upright; sideways is just for playing.",
+   "Updates pop up when they're ready, with what's new."
+  ]
+ },
+ "1.4": {
+  "items": [
+   "Shai Digu asks for your name the first time it opens, so friends can find you straight away."
+  ]
+ },
+ "1.3": {
+  "items": [
+   "Tap the name “Shai Digu” to check for updates and reload.",
+   "The menu shows the version."
+  ]
+ },
+ "1.2": {
+  "items": [
+   "The back arrow while playing saves your game and leaves.",
+   "The sideways menu fits on the screen.",
+   "The load screen stays a little longer."
+  ],
+  "apk": true
+ },
+ "1.1": {
+  "items": [
+   "A load screen with the Shai Digu logo.",
+   "Leave game is back in the menu."
+  ],
+  "apk": true
+ }
+}
