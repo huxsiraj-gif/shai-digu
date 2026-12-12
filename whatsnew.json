@@ -1,4 +1,10 @@
 {
+ "3.23": {
+  "items": [
+   "Throwing fixed at friends tables: a slow connection can no longer freeze your moves. If the server doesn't answer within 12 seconds you're told to try again, and the next tap works.",
+   "Tapping the card you just took from the discard pile now tells you to throw a different card (the rules don't allow throwing it straight back)."
+  ]
+ },
  "3.22": {
   "items": [
    "Taking and throwing fixed: a card is only picked once it's time to throw. Before that, a tap just reminds you to take a card first.",
