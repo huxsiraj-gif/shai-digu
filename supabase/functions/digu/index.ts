@@ -94,7 +94,8 @@ const clean = (v: unknown) => String(v ?? "").replace(/[\u0000-\u001f<>]/g, "").
 const rnd = (n: number) => crypto.getRandomValues(new Uint32Array(1))[0] % n;
 async function sha(t: string) { const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)); return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, "0")).join(""); }
 const CHAT_MAX = 40, CHAT_LEN = 120;
-const chatText = (v: unknown) => String(v ?? "").replace(/[\u0000-\u001f\u007f<>]/g, "").replace(/\s+/g, " ").trim().slice(0, CHAT_LEN);
+// "<" and ">" are kept (as in "<3"): phones always show chat as plain text, never as HTML.
+const chatText = (v: unknown) => String(v ?? "").replace(/[\u0000-\u001f\u007f]/g, "").replace(/\s+/g, " ").trim().slice(0, CHAT_LEN);
 const newKey = () => [...crypto.getRandomValues(new Uint8Array(24))].map(b => b.toString(16).padStart(2, "0")).join("");
 
 function deal(s: S) {
