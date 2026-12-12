@@ -1,7 +1,7 @@
 /* Shai Digu: a small host around the game (lib/digu.js).
    It gives the game a toast, full screen (Android app), sideways play, updates and offline use. */
-const APP_VER = "3.13";
-const GAME = { g: "Digu", src: "lib/digu.js", build: 46 }; // g is the game's global name (window.Digu); build must match lib/digu.js
+const APP_VER = "3.14";
+const GAME = { g: "Digu", src: "lib/digu.js", build: 48 }; // g is the game's global name (window.Digu); build must match lib/digu.js
 // The Digu server (Supabase edge function "digu"). The address and publishable key are public by design:
 // the tables are only read and written by the function itself.
 const SB_URL = "https://kxwuhibzlhdfaytufksu.supabase.co", SB_KEY = "sb_publishable_ac1NB_PiDL6bAqJlCjlyyg_A-ijh2SL";
@@ -80,6 +80,7 @@ const opts = {
   turn: () => setGameTurn(!gameWantTurn()), wantTurn: gameWantTurn, turned: gameTurned,
   canFull: canFullscreen, isFull: () => fsOn, full: () => setFullscreen(!fsOn),
   sb: { url: SB_URL, key: SB_KEY },
+  credit: [{ text: "Hussain Siraj" }, { text: "huxsiraj@gmail.com", href: "mailto:huxsiraj@gmail.com" }, { text: "7652298", href: "tel:7652298" }], // the footer under the version
   about: () => `Version ${APP_VER}` + (inAndroidApp ? ` · Android app ${apkVer() || "1.0"}` : " · website"),
   refresh,
 };

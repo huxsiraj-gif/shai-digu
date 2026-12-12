@@ -1,4 +1,11 @@
 {
+ "3.14": {
+  "items": [
+   "A new main page: your record on a card, and big buttons for Play, Create table and Join with code.",
+   "Friends table: the host can choose whether the computer fills empty seats, or wait until the table is full.",
+   "Contact details at the bottom of the menu."
+  ]
+ },
  "3.13": {
   "items": [
    "New points, as in the traditional rules: calling Digu now gives +100.",
