@@ -1031,64 +1031,6 @@ body:not(.turned) #toast.show{transform:translateX(-50%)}
 .dg-credit b{font-weight:700;color:#f6d77d}.dg-credit a{color:rgba(244,241,232,.75);text-decoration:none;border-bottom:1px dotted rgba(243,201,92,.45)}
 .dg-credit i{font-style:normal;opacity:.4}
 
-/* ===== Main page (3.14): your record, big stacked buttons, no avatar row ===== */
-.dg-menubox .hm-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-direction:row-reverse}
-.hm-brand{display:flex;align-items:center;gap:10px;min-width:0}
-.hm-brand .dm-logo{width:46px;height:40px;flex:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))}
-.hm-brand>span:last-child{display:flex;flex-direction:column;min-width:0}
-.hm-brand b{font:800 22px/1.05 Outfit,system-ui,sans-serif;color:#f6d77d;letter-spacing:.01em}
-.hm-brand small{font:600 10px/1.3 Outfit,system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:rgba(244,241,232,.55)}
-.hm-me{display:flex;align-items:center;gap:8px;padding:4px 12px 4px 4px;border-radius:999px;border:1px solid rgba(255,255,255,.12);background:rgba(0,0,0,.22);color:#f4f1e8;text-align:start;max-width:52%}
-.hm-me .dg-av{width:38px;height:38px;flex:none}
-.hm-me>span{display:flex;flex-direction:column;min-width:0}
-.hm-me b{font:700 14px/1.15 Outfit,system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hm-me small{font:600 10px/1.2 Outfit,system-ui,sans-serif;color:rgba(244,241,232,.6);white-space:nowrap}
-/* the record card: cream, like a playing card */
-.hm-rec{background:linear-gradient(180deg,#fdf8ec,#f1e6cc);color:#123e45;border-radius:20px;padding:12px 14px 12px;box-shadow:0 12px 26px rgba(0,0,0,.3),inset 0 1px 0 #fff}
-.hm-rech{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
-.hm-rech span{font:800 11px/1 Outfit,system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#b0413e}
-.hm-rech em{font:700 10px/1 Outfit,system-ui,sans-serif;font-style:normal;color:#fff;background:#1f6f66;padding:5px 9px;border-radius:999px;letter-spacing:.04em}
-.hm-stats{display:grid;grid-template-columns:repeat(4,1fr)}
-.hm-stats>div{display:flex;flex-direction:column;align-items:center;gap:2px;border-left:1px solid rgba(18,62,69,.12)}.hm-stats>div:first-child{border:0}
-.hm-stats b{font:800 24px/1.05 Outfit,system-ui,sans-serif;color:#0f3a41}
-.hm-stats small{font:700 10px/1.2 Outfit,system-ui,sans-serif;color:rgba(18,62,69,.6);letter-spacing:.03em}
-/* big buttons */
-.hm-acts{display:flex;flex-direction:column;gap:9px}
-.hm-btn{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:62px;padding:10px 18px;border-radius:18px;text-align:start;border:1px solid transparent;font-family:Outfit,system-ui,sans-serif}
-.hm-btn>span{display:flex;flex-direction:column;gap:2px;min-width:0}
-.hm-btn b{font:800 18px/1.1 Outfit,system-ui,sans-serif;letter-spacing:.01em}
-.hm-btn small{font:600 12px/1.25 Outfit,system-ui,sans-serif;opacity:.75}
-.hm-btn svg{width:22px;height:22px;flex:none}
-.hm-btn.gold{background:linear-gradient(180deg,#f8dc85,#dcaa40);color:#2b1d12;box-shadow:0 12px 24px rgba(220,170,64,.28),inset 0 1px 0 rgba(255,255,255,.55)}
-.hm-btn.gold svg{fill:#2b1d12;stroke:none}
-.hm-btn.cream{background:linear-gradient(180deg,#fdf8ec,#efe3c6);color:#123e45;box-shadow:0 10px 22px rgba(0,0,0,.25),inset 0 1px 0 #fff}
-.hm-btn.cream small{color:#1f6f66;opacity:1}
-.hm-btn.line{background:rgba(0,0,0,.18);color:#f4f1e8;border-color:rgba(243,201,92,.45)}
-.hm-btn.line svg{color:#f3c95c}
-.hm-play{display:flex;flex-direction:column;gap:7px}
-.hm-play.sub .hm-btn{min-height:52px}
-.hm-rounds{padding:0 4px}
-.hm-rounds>span{font:700 12px Outfit,system-ui,sans-serif;color:rgba(244,241,232,.65)}
-/* small tiles */
-.hm-tiles{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.hm-tile{position:relative;display:flex;align-items:center;gap:10px;padding:10px 12px;min-height:58px;border-radius:16px;border:1px solid rgba(255,255,255,.1);background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));color:#f4f1e8;text-align:start}
-.hm-tile>svg{width:34px;height:34px;padding:7px;border-radius:11px;background:rgba(243,201,92,.14);color:#f3c95c;flex:none}
-.hm-tile>span{display:flex;flex-direction:column;gap:2px;min-width:0}
-.hm-tile b{font:700 14px/1.1 Outfit,system-ui,sans-serif}
-.hm-tile small{display:flex;align-items:center;gap:5px;font:600 11px/1.2 Outfit,system-ui,sans-serif;color:rgba(244,241,232,.6);white-space:nowrap}
-.hm-tile small i{display:none;width:7px;height:7px;border-radius:50%;background:#4ade80;box-shadow:0 0 0 3px rgba(74,222,128,.18)}
-.hm-tile small.on i{display:inline-block}.hm-tile small.on{color:#86efac}
-.hm-tile .dg-badge{position:absolute;right:-5px;top:-6px}
-/* sideways: you and your record on the left, the buttons on the right */
-@media (orientation:landscape) and (max-height:560px){
-  .dg-menu>div.dg-menubox{max-width:760px!important;grid-template-columns:1fr 1fr!important}
-  .dg-menubox>.hm-top,.dg-menubox>.hm-rec,.dg-menubox>.hm-tiles,.dg-menubox>.dg-onl,.dg-menubox>.dm-foot,.dg-menubox>.dg-about,.dg-menubox>.dg-inv{grid-column:1!important;grid-row:auto!important}
-  .dg-menubox>.hm-acts{grid-column:2!important;grid-row:1/span 6!important}
-  .hm-btn{min-height:54px}.hm-play.sub .hm-btn{min-height:46px}
-}
-#game.turned .dg-menu>div.dg-menubox{max-width:760px!important;grid-template-columns:1fr 1fr!important}
-#game.turned .dg-menubox>.hm-top,#game.turned .dg-menubox>.hm-rec,#game.turned .dg-menubox>.hm-tiles,#game.turned .dg-menubox>.dg-onl,#game.turned .dg-menubox>.dm-foot,#game.turned .dg-menubox>.dg-about,#game.turned .dg-menubox>.dg-inv{grid-column:1!important;grid-row:auto!important}
-#game.turned .dg-menubox>.hm-acts{grid-column:2!important;grid-row:1/span 6!important}
 /* Lobby: the host's "fill empty seats" switch */
 .dl-fill{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:10px 14px;border-radius:16px;border:1px solid rgba(255,255,255,.1);background:rgba(0,0,0,.18);color:#f4f1e8;text-align:start}
 .dl-fill>span{display:flex;flex-direction:column;gap:2px}
@@ -1097,8 +1039,62 @@ body:not(.turned) #toast.show{transform:translateX(-50%)}
 .dl-fill>i::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.35);transition:transform .2s}
 .dl-fill[aria-checked="true"]>i{background:linear-gradient(180deg,#f8dc85,#dcaa40)}
 .dl-fill[aria-checked="true"]>i::after{transform:translateX(20px)}
-.hm-brand{flex:1}.hm-brand b{white-space:nowrap;font-size:21px}.hm-brand small{letter-spacing:.1em}
-.hm-me{max-width:48%}.hm-me small{overflow:hidden;text-overflow:ellipsis}
+
+/* ===== Main page (3.15): a card table. Felt with a fanned hand for Play, friends actions as playing cards ===== */
+.sx-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sx-brand{display:flex;align-items:center;gap:10px}
+.sx-brand .dm-logo{width:42px;height:36px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))}
+.sx-brand b{font:800 22px/1 Outfit,system-ui,sans-serif;color:#f6d77d;letter-spacing:.02em}
+.sx-me{width:46px;height:46px;padding:0;border-radius:50%;border:2px solid rgba(243,201,92,.6);background:none;box-shadow:0 0 0 4px rgba(243,201,92,.12)}
+.sx-me .dg-av{width:100%;height:100%}
+.sx-suit{font-style:normal;font-family:Georgia,"Times New Roman",serif;color:#1c2430;line-height:1}.sx-suit.red{color:#c8352e}
+/* the felt: an oval table with a soft spotlight */
+.sx-felt{position:relative;display:flex;flex-direction:column;align-items:center;gap:9px;padding:20px 16px 14px;border-radius:120px/44px;
+  background:radial-gradient(120% 90% at 50% 0%,#2f8f6a 0%,#17644c 45%,#0d4436 100%);border:3px solid #6b4a2b;
+  box-shadow:inset 0 0 0 2px rgba(243,201,92,.35),inset 0 10px 30px rgba(0,0,0,.35),0 14px 30px rgba(0,0,0,.4)}
+.sx-fan{position:relative;height:62px;width:120px;margin-bottom:2px}
+.sx-fan i{position:absolute;left:50%;bottom:0;width:40px;height:56px;margin-left:-20px;border-radius:7px;background:linear-gradient(180deg,#fff,#f3ead6);box-shadow:0 6px 12px rgba(0,0,0,.35);display:grid;place-items:center;font-size:20px;transform-origin:50% 120%}
+.sx-fan i:nth-child(1){transform:rotate(-18deg) translateX(-6px)}.sx-fan i:nth-child(3){transform:rotate(18deg) translateX(6px)}.sx-fan i:nth-child(2){z-index:1;transform:translateY(-4px)}
+.sx-kick{font:700 11px/1 Outfit,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:rgba(244,241,232,.75)}
+.sx-play{display:flex;align-items:center;justify-content:center;gap:10px;min-width:210px;height:56px;padding:0 30px;border-radius:999px;border:0;
+  background:linear-gradient(180deg,#f8dc85,#d9a73c);color:#2b1d12;font:800 20px/1 Outfit,system-ui,sans-serif;letter-spacing:.04em;box-shadow:0 8px 0 #9c7424,0 14px 24px rgba(0,0,0,.35)}
+.sx-play svg{width:20px;height:20px;fill:#2b1d12;stroke:none}
+.sx-play:active{transform:translateY(4px)!important;box-shadow:0 4px 0 #9c7424,0 8px 16px rgba(0,0,0,.35)}
+.sx-play.alt{height:46px;min-width:180px;font-size:16px;background:rgba(0,0,0,.25);color:#f6d77d;box-shadow:inset 0 0 0 1px rgba(243,201,92,.5)}.sx-play.alt svg{fill:#f6d77d}
+.sx-rounds{margin-top:6px;background:rgba(0,0,0,.25)!important}
+.sx-hint{font:600 10px/1 Outfit,system-ui,sans-serif;color:rgba(244,241,232,.5);letter-spacing:.06em}
+.sx-new{border:0;background:none;color:#f6d77d;font:700 12px Outfit,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px;padding:4px 8px}
+/* friends actions: three playing cards */
+.sx-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.sx-card{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;aspect-ratio:5/6;padding:10px 6px;border-radius:14px;border:0;
+  background:linear-gradient(180deg,#fffdf6,#f1e7cf);color:#123e45;box-shadow:0 10px 20px rgba(0,0,0,.3),inset 0 0 0 1px rgba(18,62,69,.08),inset 0 0 0 5px #fffdf6,inset 0 0 0 6px rgba(201,162,58,.45)}
+.sx-card>svg{width:30px;height:30px;color:#1f6f66;margin-bottom:2px}
+.sx-card b{font:800 15px/1.1 Outfit,system-ui,sans-serif}
+.sx-card small{display:flex;align-items:center;gap:4px;font:600 11px/1.2 Outfit,system-ui,sans-serif;color:rgba(18,62,69,.6)}
+.sx-ix{position:absolute;left:9px;top:7px;font-size:14px}.sx-ix.bot{left:auto;top:auto;right:9px;bottom:7px;transform:rotate(180deg)}
+.sx-on{width:7px;height:7px;border-radius:50%;background:#22a35a}
+.sx-card .dg-badge{position:absolute;right:-6px;top:-6px}
+/* your record: a slim strip */
+.sx-rec{display:grid;grid-template-columns:repeat(4,1fr);border-radius:16px;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.08)}
+.sx-rec>span{display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 2px;border-left:1px solid rgba(255,255,255,.07)}.sx-rec>span:first-child{border:0}
+.sx-rec .sx-suit{font-size:12px;color:rgba(244,241,232,.55)}.sx-rec .sx-suit.red{color:#e8746c}
+.sx-rec b{font:800 17px/1.1 Outfit,system-ui,sans-serif;color:#f4f1e8}
+.sx-rec small{font:600 10px/1.2 Outfit,system-ui,sans-serif;color:rgba(244,241,232,.55)}
+/* sideways: the felt on the left, everything else on the right */
+@media (orientation:landscape) and (max-height:560px){
+  .dg-menu>div.dg-menubox{max-width:780px!important;grid-template-columns:1fr 1fr!important}
+  .dg-menubox>.sx-top,.dg-menubox>.dg-inv{grid-column:1/-1!important}
+  .dg-menubox>.sx-felt{grid-column:1!important;grid-row:span 5!important;align-self:stretch;justify-content:center;border-radius:110px/60px}
+  .dg-menubox>.sx-cards,.dg-menubox>.dg-onl,.dg-menubox>.sx-rec,.dg-menubox>.dm-foot,.dg-menubox>.dg-about{grid-column:2!important;grid-row:auto!important}
+  .sx-card{aspect-ratio:auto;min-height:96px}
+}
+#game.turned .dg-menu>div.dg-menubox{max-width:780px!important;grid-template-columns:1fr 1fr!important}
+#game.turned .dg-menubox>.sx-top,#game.turned .dg-menubox>.dg-inv{grid-column:1/-1!important}
+#game.turned .dg-menubox>.sx-felt{grid-column:1!important;grid-row:span 5!important;align-self:stretch;justify-content:center;border-radius:110px/60px}
+#game.turned .dg-menubox>.sx-cards,#game.turned .dg-menubox>.dg-onl,#game.turned .dg-menubox>.sx-rec,#game.turned .dg-menubox>.dm-foot,#game.turned .dg-menubox>.dg-about{grid-column:2!important;grid-row:auto!important}
+@media (orientation:landscape) and (max-height:560px){.sx-card .sx-ix.bot{display:none}}
+#game.turned .sx-card .sx-ix.bot{display:none}
+.sx-card{padding:14px 10px}
 </style>
 </head>
 <body>

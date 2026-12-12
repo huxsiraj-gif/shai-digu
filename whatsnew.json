@@ -1,4 +1,10 @@
 {
+ "3.15": {
+  "items": [
+   "A new main page of our own: a card table with a fanned hand and a big Play button.",
+   "Create, Join and Friends are now playing cards, with your record underneath."
+  ]
+ },
  "3.14": {
   "items": [
    "A new main page: your record on a card, and big buttons for Play, Create table and Join with code.",
