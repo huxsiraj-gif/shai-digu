@@ -1,4 +1,11 @@
 {
+ "3.20": {
+  "items": [
+   "Arrange your cards yourself: press a card and slide it left or right. Your order is kept (the sort button shows Mine).",
+   "New cards you take go on the right. Tap the sort button to go back to Groups, Suit or Number.",
+   "On narrow phones the score at the top no longer gets cut off."
+  ]
+ },
  "3.19": {
   "items": [
    "Reopening the app takes you straight back to your friends table.",

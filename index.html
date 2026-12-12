@@ -1128,6 +1128,16 @@ body:not(.turned) #toast.show{transform:translateX(-50%)}
 @media (orientation:landscape) and (max-height:560px){.dg-o-solo>.dl-fr,.dg-o-solo>.dl-or,.dg-o-solo>.dl-none{grid-column:2}}
 @media (orientation:landscape) and (max-height:560px){.dg-o-solo .dl-frh,.dg-o-solo>.dl-or{display:none}.dg-o-solo .dl-fr{padding:8px 10px;gap:5px}.dg-o-solo .dl-fr .dg-frow{padding:6px 8px}.dg-o-solo .dl-shuffle{padding:6px 12px}}
 #game.turned .dg-o-solo .dl-frh,#game.turned .dg-o-solo>.dl-or{display:none}
+
+/* Drag to arrange your hand (3.20) */
+.dg-hand{touch-action:pan-y}
+.dg-hand .sol-card{transition:transform .15s ease,margin .12s ease}
+.dg-hand .sol-card.drag{transition:none;z-index:30;transform:translate(var(--dx,0px),-24px) rotate(0deg)!important;box-shadow:0 0 0 2.5px #f3c95c,0 18px 30px rgba(0,0,0,.5)!important;cursor:grabbing}
+.dg-hand .sol-card.gap{margin-left:calc(var(--hw)*var(--ov,-.44) + var(--hw)*.5)!important}
+.dg-hand .sol-card.gap:first-child{margin-left:calc(var(--hw)*.5)!important}
+/* top bar on narrow phones: the score never gets cut off */
+@media (max-width:420px){#diguRoot .sol-title>b{font-size:19px}#diguRoot .dg-score{font-size:11px;padding-left:8px;padding-right:8px;white-space:nowrap}#diguRoot .sol-title{min-width:0;flex:1 1 auto}}
+@media (max-width:420px){#diguRoot .sol-top .sb[data-dg=help]{display:none}}
 </style>
 </head>
 <body>
