@@ -1,6 +1,6 @@
 // Shai Digu's offline copy. The website shares its address (huxsiraj-gif.github.io) with other apps,
 // so this only ever touches caches whose names start with "shai-digu".
-const CACHE = "shai-digu-v44";
+const CACHE = "shai-digu-v45";
 const SHELL = ["./", "./index.html", "./app.js", "./lib/digu.js", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./whatsnew.json", "./fonts/Outfit-600.woff2", "./fonts/Outfit-700.woff2", "./fonts/Barlow-600.woff2", "./fonts/Barlow-700.woff2"];
 self.addEventListener("install", e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())));
 self.addEventListener("activate", e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("shai-digu") && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
