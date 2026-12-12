@@ -1,0 +1,60 @@
+{
+ "version": "1.0",
+ "apk": 1,
+ "minApk": 1,
+ "apkUrl": "https://huxsiraj-gif.github.io/shai-digu/shai-digu.apk",
+ "files": {
+  "index.html": {
+   "sha256": "0156c4916e94decc306a13dc01d82fdfb5b9c31fec2bcc5b13d3d231739d898c",
+   "size": 48521
+  },
+  "app.js": {
+   "sha256": "60aada968e17f7f2cc42ea7c2de040d03d3f11a932c385487a0e31fe62256623",
+   "size": 6978
+  },
+  "manifest.webmanifest": {
+   "sha256": "ac6b83399eee0edfe022e846919174a4d82fcbe43b21b063dfb200f5c6645ae1",
+   "size": 848
+  },
+  "icon.svg": {
+   "sha256": "c196384bdebc0b7e2b70c653e12e7b2199696b949ecaa3978b17d93e22675c79",
+   "size": 1892
+  },
+  "icon-192.png": {
+   "sha256": "5c00cedeb1f9a170d545a96fcba672a39b2c221d44cba7887a3741d2e8c7143c",
+   "size": 42546
+  },
+  "icon-512.png": {
+   "sha256": "34e3e7360f803839ecff547dc64ced2e1d2df4883e33f2946b4170555360c474",
+   "size": 269422
+  },
+  "apple-touch-icon.png": {
+   "sha256": "916d14f7791013c0394e7108eddd1d152a700937f128c1b62ac69699e8665671",
+   "size": 32137
+  },
+  "brand/card-back.jpg": {
+   "sha256": "0535f7e7ffc6392414874bdaee73e396fe617bb9efaccd850966b859eebdf5e1",
+   "size": 16926
+  },
+  "lib/digu.js": {
+   "sha256": "405a039877d4ba0d2082c92df7493683aeccbcfd82c81bdcb4984aa486ec7048",
+   "size": 67172
+  },
+  "fonts/Barlow-600.woff2": {
+   "sha256": "4b52ddd4836b592df0e4832b8286956883cdc651b015126bdd18f184b7f90cc3",
+   "size": 22772
+  },
+  "fonts/Barlow-700.woff2": {
+   "sha256": "2d797dd8b35dcb3413e1af9d7052b3f4f8c341a147cdcb01f4f06af80db53289",
+   "size": 22788
+  },
+  "fonts/Outfit-600.woff2": {
+   "sha256": "8cfe15c2c6de6ef8efff3eedbd52a383ac9ef23d6c23f6cd9f9b838f5f37dc36",
+   "size": 14140
+  },
+  "fonts/Outfit-700.woff2": {
+   "sha256": "5d5e3734089a74707292ce8a3e186def34cd63e33879f9ac3689a8d8da9d0706",
+   "size": 14060
+  }
+ }
+}
