@@ -12,6 +12,7 @@
 //   POST { a: "me"|"add"|"answer"|"unfriend"|"invite"|"dismiss", pid, pkey, people?, ... } → { me, friends, requests, sent, invites, people? }
 //   (people: everyone with a profile seen in the last 30 days who isn't linked to you yet, newest first)
 //   POST { a: "invites", pid, pkey } → { invites }   (the Android app's background check; doesn't mark you online)
+//   POST { a: "push", pid, pkey, token } → { ok }   (the Android app's Firebase push address, for instant invite notifications)
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "apikey, authorization, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS" };
@@ -191,6 +192,36 @@ async function write(code: string, v: number, s: S) {
 }
 class Oops extends Error {}
 
+// ---------- Instant invite notifications (Firebase Cloud Messaging, HTTP v1) ----------
+// The Firebase service account key is the FCM_SERVICE_ACCOUNT secret of this function (never in the repository).
+let fcmAuth: { token: string; exp: number } | null = null;
+const b64u = (b: Uint8Array | string) => btoa(typeof b === "string" ? b : String.fromCharCode(...b)).replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_");
+async function fcmToken(sa: { client_email: string; private_key: string }) {
+  if (fcmAuth && fcmAuth.exp > Date.now() + 60000) return fcmAuth.token;
+  const now = Math.floor(Date.now() / 1000);
+  const head = b64u(JSON.stringify({ alg: "RS256", typ: "JWT" }));
+  const claim = b64u(JSON.stringify({ iss: sa.client_email, scope: "https://www.googleapis.com/auth/firebase.messaging", aud: "https://oauth2.googleapis.com/token", iat: now, exp: now + 3600 }));
+  const pem = sa.private_key.replace(/-----[^-]+-----/g, "").replace(/\s+/g, "");
+  const der = Uint8Array.from(atob(pem), c => c.charCodeAt(0));
+  const key = await crypto.subtle.importKey("pkcs8", der, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["sign"]);
+  const sig = new Uint8Array(await crypto.subtle.sign("RSASSA-PKCS1-v1_5", key, new TextEncoder().encode(head + "." + claim)));
+  const r = await fetch("https://oauth2.googleapis.com/token", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: "grant_type=" + encodeURIComponent("urn:ietf:params:oauth:grant-type:jwt-bearer") + "&assertion=" + head + "." + claim + "." + b64u(sig) });
+  const j = await r.json(); if (!j.access_token) throw new Error("FCM auth failed");
+  fcmAuth = { token: j.access_token, exp: Date.now() + (j.expires_in || 3600) * 1000 };
+  return fcmAuth.token;
+}
+async function pushInvite(toId: string, data: Record<string, string>) {
+  const raw = Deno.env.get("FCM_SERVICE_ACCOUNT"); if (!raw) return;
+  const { data: p } = await db.from("digu_players").select("push").eq("id", toId).maybeSingle();
+  if (!p?.push) return;
+  const sa = JSON.parse(raw);
+  const r = await fetch(`https://fcm.googleapis.com/v1/projects/${sa.project_id}/messages:send`, {
+    method: "POST", headers: { Authorization: "Bearer " + await fcmToken(sa), "Content-Type": "application/json" },
+    body: JSON.stringify({ message: { token: p.push, data, android: { priority: "HIGH", ttl: "1200s" } } }) });
+  if (r.status === 404 || r.status === 400) { const t = await r.text(); if (/UNREGISTERED|INVALID_ARGUMENT|not a valid FCM/.test(t)) await db.from("digu_players").update({ push: null }).eq("id", toId); }
+}
+
 // ---------- Players and friends ----------
 const TAGC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // no 0/O or 1/I
 const newTag = () => Array.from({ length: 6 }, () => TAGC[rnd(TAGC.length)]).join("");
@@ -250,6 +281,12 @@ async function friendAction(a: string, b: Record<string, unknown>) {
     throw new Error("Couldn't make your profile, try again");
   }
   const me = await needPlayer(b);
+  if (a === "push") { // the Android app's Firebase push address for this player
+    const token = String(b.token || "").slice(0, 400); if (!/^[\w:.\-]{20,}$/.test(token)) throw new Oops("Bad push token");
+    await db.from("digu_players").update({ push: null }).eq("push", token).neq("id", me.id); // one phone, one player
+    await db.from("digu_players").update({ push: token }).eq("id", me.id);
+    return { ok: true };
+  }
   if (a === "invites") { // the Android app's background check while the game is closed: fresh invites only, and it doesn't mark you as online
     const now = Date.now(), out = [];
     const { data: inv } = await db.from("digu_invites").select("id,from_id,code,created_at").eq("to_id", me.id);
@@ -288,7 +325,9 @@ async function friendAction(a: string, b: Record<string, unknown>) {
     const t = await read(code);
     if (!t || t.state.status !== "lobby" || !t.state.seats.some(x => x?.pid === me.id)) throw new Oops("Invite from your table's lobby");
     await db.from("digu_invites").delete().eq("to_id", fid).eq("from_id", me.id);
-    await db.from("digu_invites").insert({ id: crypto.randomUUID(), to_id: fid, from_id: me.id, code });
+    const iid = crypto.randomUUID();
+    await db.from("digu_invites").insert({ id: iid, to_id: fid, from_id: me.id, code });
+    await pushInvite(fid, { type: "invite", id: iid, code, from: me.name }).catch(() => {}); // instant notification, if their phone has one
   }
   else if (a === "dismiss") await db.from("digu_invites").delete().eq("id", String(b.id || "")).eq("to_id", me.id);
   else if (a !== "me") throw new Oops("Unknown request");
@@ -315,7 +354,7 @@ Deno.serve(async req => {
   try { b = await req.json(); } catch { return json({ error: "Bad request" }, 400); }
   const a = String(b.a || "");
   try {
-    if (["profile", "me", "add", "answer", "unfriend", "invite", "dismiss", "invites"].includes(a)) return json(await friendAction(a, b));
+    if (["profile", "me", "add", "answer", "unfriend", "invite", "dismiss", "invites", "push"].includes(a)) return json(await friendAction(a, b));
     if (a === "create") {
       const name = clean(b.name); if (!name) throw new Oops("Type your name first");
       const n = [2, 3, 4].includes(Number(b.n)) ? Number(b.n) : 4, rounds = [3, 5, 7, 10, 0].includes(Number(b.rounds)) ? Number(b.rounds) : 5;

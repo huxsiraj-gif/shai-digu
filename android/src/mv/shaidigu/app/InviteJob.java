@@ -89,7 +89,7 @@ public class InviteJob extends JobService {
         if (changed) p.edit().putStringSet("told", told).apply();
     }
 
-    private static void notify(Context ctx, int id, String from) throws Exception {
+    static void notify(Context ctx, int id, String from) throws Exception {
         NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
         if (nm == null) return;
         Intent open = new Intent(ctx, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
@@ -113,7 +113,7 @@ public class InviteJob extends JobService {
         nm.notify(id, b.build());
     }
 
-    private static String post(String json) throws Exception {
+    static String post(String json) throws Exception {
         HttpURLConnection c = (HttpURLConnection) new URL(URL_DIGU).openConnection();
         c.setConnectTimeout(15000); c.setReadTimeout(20000);
         c.setRequestMethod("POST"); c.setDoOutput(true);

@@ -6,7 +6,7 @@ The Android app compares each file's SHA-256 with what it has and downloads only
 Run it before every release (android/build.sh runs it), then commit version.json.
 
   version  - APP_VER in app.js
-  apk      - versionCode of the newest Android app (android/AndroidManifest.xml)
+  apk      - versionCode of the newest Android app (android/build.gradle)
   minApk   - the oldest Android app that can run this web version. Raise it to the new versionCode
              only when a release needs new Android code (for example a new bridge function).
 """
@@ -23,7 +23,7 @@ for d in ("lib", "fonts"):
 
 js = open(os.path.join(ROOT, "app.js"), encoding="utf-8").read()
 version = re.search(r'const APP_VER = "([\d.]+)"', js).group(1)
-apk = int(re.search(r'android:versionCode="(\d+)"', open(os.path.join(ROOT, "android/AndroidManifest.xml")).read()).group(1))
+apk = int(re.search(r"versionCode (\d+)", open(os.path.join(ROOT, "android/build.gradle")).read()).group(1))
 
 files = {}
 for f in FILES:

@@ -69,6 +69,7 @@ public class MainActivity extends Activity {
             boolean same = pid.equals(p.getString("pid", "")) && pkey.equals(p.getString("pkey", ""));
             if (!same) p.edit().putString("pid", pid).putString("pkey", pkey).apply();
             InviteJob.schedule(MainActivity.this);
+            PushService.register(MainActivity.this);
             runOnUiThread(new Runnable() { public void run() { askNotifications(); } });
         }
 
