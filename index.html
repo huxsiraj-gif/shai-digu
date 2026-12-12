@@ -1095,6 +1095,26 @@ body:not(.turned) #toast.show{transform:translateX(-50%)}
 @media (orientation:landscape) and (max-height:560px){.sx-card .sx-ix.bot{display:none}}
 #game.turned .sx-card .sx-ix.bot{display:none}
 .sx-card{padding:14px 10px}
+
+/* Play's waiting room (3.17) */
+.dg-o-solo .dl-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.dl-shuffle{align-self:center;display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:999px;border:1px solid rgba(243,201,92,.4);background:rgba(0,0,0,.18);color:#f6d77d;font:700 12px Outfit,system-ui,sans-serif}
+.dl-shuffle svg{width:15px;height:15px}
+.dl-rounds{padding:2px 2px}.dl-rounds>span{font:700 13px Outfit,system-ui,sans-serif;color:rgba(244,241,232,.75)}
+.dl-warn{display:flex;align-items:center;gap:8px;margin:0;padding:9px 12px;border-radius:14px;background:rgba(224,86,74,.12);border:1px solid rgba(224,86,74,.3);color:#ffb4ab;font:600 12px/1.35 Outfit,system-ui,sans-serif}
+.dl-warn svg{width:17px;height:17px;flex:none}
+.dg-o-solo .dg-lseat .dg-av{box-shadow:0 0 0 3px rgba(74,222,128,.25)}
+@media (orientation:landscape) and (max-height:560px){
+  .dg-online>div.dg-o-solo{display:grid;grid-template-columns:1.25fr 1fr;column-gap:14px;row-gap:9px;align-items:start}
+  .dg-o-solo>.dl-head{grid-column:1/-1}.dg-o-solo>.dg-lseats{grid-column:1;grid-row:2/span 5}
+  .dg-o-solo>:not(.dl-head):not(.dg-lseats){grid-column:2}
+  .dg-o-solo .dg-lseats.n4{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+#game.turned .dg-online>div.dg-o-solo{display:grid;grid-template-columns:1.25fr 1fr;column-gap:14px;row-gap:9px;align-items:start}
+#game.turned .dg-o-solo>.dl-head{grid-column:1/-1}#game.turned .dg-o-solo>.dg-lseats{grid-column:1;grid-row:2/span 5}
+#game.turned .dg-o-solo>:not(.dl-head):not(.dg-lseats){grid-column:2}
+#game.turned .dg-o-solo .dg-lseats.n4{grid-template-columns:repeat(2,minmax(0,1fr))}
+.dg-o-solo .dl-head{justify-content:flex-start!important}.dg-o-solo .dl-head .dg-x{position:static!important;flex:none;margin:0}
 </style>
 </head>
 <body>
