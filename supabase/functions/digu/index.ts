@@ -111,7 +111,7 @@ function deal(s: S) {
   s.round++;
   s.hands = s.seats.map(() => deck.splice(0, 10));
   s.disc = [deck.pop()!]; s.stock = deck;
-  s.turn = (s.round - 1) % s.n; s.phase = "draw"; s.took = null; s.over = null; s.picked = s.seats.map(() => []);
+  s.turn = (((s as any).first || 0) + s.round - 1) % s.n; s.phase = "draw"; s.took = null; s.over = null; s.picked = s.seats.map(() => []); // who starts round 1 is random; then it moves round the table
   s.msg = `${s.seats[s.turn]!.name} starts round ${s.round}`; s.last = Date.now(); s.ev++;
 }
 function refill(s: S) {
@@ -407,7 +407,7 @@ Deno.serve(async req => {
         if (s.seats.some((x, i) => x && !x.bot && i && !x.ready)) throw new Oops("Wait until everyone is ready");
         const used = new Set(s.seats.filter(Boolean).map(x => x!.name)); let k = 0; const pool = BOT_NAMES.slice().sort(() => Math.random() - .5);
         s.seats = s.seats.map(x => { if (x) return x; while (used.has(pool[k])) k++; const nm = pool[k++] || "Bot"; used.add(nm); return { name: nm, h: "", bot: true, ready: true, seen: now }; });
-        s.status = "play"; deal(s); changed = true;
+        s.status = "play"; (s as any).first = rnd(s.n); deal(s); changed = true;
       }
       else if (a === "chat") {
         const t = chatText(b.text); if (!t) throw new Oops("Type a message first");
@@ -440,7 +440,7 @@ Deno.serve(async req => {
       else if (a === "again") {
         if (!host) throw new Oops("Waiting for the host");
         if (!s.over?.final) throw new Oops("Not now");
-        s.round = 0; s.score = s.score.map(() => 0); (s as any).digus = Array(s.n).fill(0); s.statsDone = false; deal(s); changed = true;
+        s.round = 0; s.score = s.score.map(() => 0); (s as any).digus = Array(s.n).fill(0); s.statsDone = false; (s as any).first = rnd(s.n); deal(s); changed = true;
       }
       else if (a === "leave") {
         if (s.status === "lobby") { if (host) s.status = "closed"; else s.seats[me] = null; }

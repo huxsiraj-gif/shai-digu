@@ -1,4 +1,11 @@
 {
+ "3.22": {
+  "items": [
+   "Taking and throwing fixed: a card is only picked once it's time to throw. Before that, a tap just reminds you to take a card first.",
+   "Tap a card to pick it, tap it again (or Throw) to throw it.",
+   "Who starts is random for each new game, then it moves round the table each round. The waiting room shows who starts."
+  ]
+ },
  "3.21": {
   "items": [
    "25 seconds a turn: a timer fills the avatar of whoever's turn it is, with the seconds left. Run out and your turn is missed (a card you took goes back).",
