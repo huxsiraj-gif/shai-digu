@@ -1,4 +1,11 @@
 {
+ "3.12": {
+  "items": [
+   "A polished look everywhere: messages show as a teal pill at the top, so they never cover your cards.",
+   "Buttons respond when you press them.",
+   "Sideways, the menu fits on one screen."
+  ]
+ },
  "3.11": {
   "items": [
    "Points fixed: when someone calls Digu, your cards are grouped the best way, so you only lose the fewest points possible."
