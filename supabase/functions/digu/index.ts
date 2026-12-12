@@ -43,11 +43,11 @@ function melds(hand: number[]) {
   }
   return out;
 }
-function cover(hand: number[]) {
+function cover(hand: number[], byCards = false) { // byCards: fewest cards left instead (how the computer players judge a hand)
   const ms = melds(hand); let best = { used: [] as number[][], left: hand.slice(), pts: hand.reduce((a, id) => a + value(id), 0) };
   (function go(i: number, used: number[][], taken: Set<number>) {
     const left = hand.filter(id => !taken.has(id)), pts = left.reduce((a, id) => a + value(id), 0);
-    if (left.length < best.left.length || (left.length === best.left.length && pts < best.pts)) best = { used: used.slice(), left, pts };
+    if (byCards ? left.length < best.left.length || (left.length === best.left.length && pts < best.pts) : pts < best.pts || (pts === best.pts && left.length < best.left.length)) best = { used: used.slice(), left, pts };
     if (used.length >= 3) return;
     for (let k = i; k < ms.length; k++) {
       if (ms[k].some(id => taken.has(id))) continue;
@@ -60,7 +60,7 @@ function cover(hand: number[]) {
 }
 const isDigu = (hand: number[]) => hand.length === 10 && cover(hand).left.length === 0;
 function worth(hand: number[]) {
-  const c = cover(hand); let near = 0; const left = c.left.map(card);
+  const c = cover(hand, true); let near = 0; const left = c.left.map(card);
   for (let a = 0; a < left.length; a++) for (let b = a + 1; b < left.length; b++) {
     const x = left[a], y = left[b];
     if (x.r === y.r) near += 3;

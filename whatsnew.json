@@ -1,4 +1,9 @@
 {
+ "3.11": {
+  "items": [
+   "Points fixed: when someone calls Digu, your cards are grouped the best way, so you only lose the fewest points possible."
+  ]
+ },
  "3.10": {
   "apk": true,
   "items": [
