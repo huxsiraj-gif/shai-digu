@@ -1,4 +1,9 @@
 {
+ "2.7": {
+  "items": [
+   "New end-of-round and match-over screens: the winning cards, a ranked list with pictures, this round's points in green or red, and gold, silver and bronze places."
+  ]
+ },
  "2.6": {
   "items": [
    "A new How to play guide: example groups, three numbered steps, scoring at a glance, and the computer players' faces."
