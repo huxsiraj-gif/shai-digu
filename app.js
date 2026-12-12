@@ -1,6 +1,6 @@
 /* Shai Digu: a small host around the game (lib/digu.js).
    It gives the game a toast, full screen (Android app), sideways play, updates and offline use. */
-const APP_VER = "1.7";
+const APP_VER = "1.8";
 const GAME = { g: "Digu", src: "lib/digu.js", build: 26 }; // g is the game's global name (window.Digu); build must match lib/digu.js
 // The Digu server (Supabase edge function "digu"). The address and publishable key are public by design:
 // the tables are only read and written by the function itself.
@@ -205,6 +205,18 @@ async function showWhatsNew(){
   return true;
 }
 document.addEventListener("visibilitychange", () => { if (!document.hidden) checkUpdate(); });
+
+// Android app 1.3+: give it your friends profile so it can check for invites while the game is closed.
+let profSent = null;
+function syncProfile(){
+  if (!appBridge?.setProfile) return;
+  let me = null; try { me = JSON.parse(localStorage.getItem("ss-digu-me") || "null"); } catch {}
+  const k = me?.pid && me?.pkey ? me.pid + " " + me.pkey : "";
+  if (k === profSent) return; profSent = k;
+  try { appBridge.setProfile(me?.pid || "", me?.pkey || ""); } catch {}
+}
+setInterval(syncProfile, 5000);
+document.addEventListener("visibilitychange", syncProfile);
 
 start();
 // The Android app carries its own files, so only the website needs the offline service worker.

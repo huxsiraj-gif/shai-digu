@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Vibrator;
 import android.view.View;
@@ -60,6 +61,17 @@ public class MainActivity extends Activity {
             });
         }
 
+        /** The player's friends profile, so the app can check for invites while the game is closed. */
+        @JavascriptInterface
+        public void setProfile(String pid, String pkey) {
+            android.content.SharedPreferences p = getSharedPreferences(InviteJob.PREFS, MODE_PRIVATE);
+            if (pid == null || pid.isEmpty()) { p.edit().remove("pid").remove("pkey").apply(); InviteJob.cancel(MainActivity.this); return; }
+            boolean same = pid.equals(p.getString("pid", "")) && pkey.equals(p.getString("pkey", ""));
+            if (!same) p.edit().putString("pid", pid).putString("pkey", pkey).apply();
+            InviteJob.schedule(MainActivity.this);
+            runOnUiThread(new Runnable() { public void run() { askNotifications(); } });
+        }
+
         /** The app's version, shown in the game's menu. */
         @JavascriptInterface
         public String version() { return versionName; }
@@ -87,6 +99,17 @@ public class MainActivity extends Activity {
                 v.vibrate(Math.max(10, Math.min(ms, 600)));
             } catch (Exception ignored) { }
         }
+    }
+
+    /** Android 13+: ask once whether the game may show invite notifications. */
+    private void askNotifications() {
+        if (Build.VERSION.SDK_INT < 33) return;
+        String perm = "android.permission.POST_NOTIFICATIONS";
+        if (checkSelfPermission(perm) == android.content.pm.PackageManager.PERMISSION_GRANTED) return;
+        android.content.SharedPreferences p = getSharedPreferences(InviteJob.PREFS, MODE_PRIVATE);
+        if (p.getBoolean("asked", false)) return;
+        p.edit().putBoolean("asked", true).apply();
+        requestPermissions(new String[] { perm }, 7);
     }
 
     private void applySystemBars() {
@@ -233,8 +256,13 @@ public class MainActivity extends Activity {
     }
 
     @Override
-    protected void onPause() { super.onPause(); web.onPause(); }
+    protected void onPause() { super.onPause(); InviteJob.appInFront = false; web.onPause(); }
 
     @Override
-    protected void onResume() { super.onResume(); web.onResume(); checkForUpdate(); }
+    protected void onResume() {
+        super.onResume(); InviteJob.appInFront = true; web.onResume(); checkForUpdate();
+        // Opened from an invite notification (or anyway): clear the shown invites, the game shows its own popup
+        android.app.NotificationManager nm = (android.app.NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+        if (nm != null) nm.cancelAll();
+    }
 }

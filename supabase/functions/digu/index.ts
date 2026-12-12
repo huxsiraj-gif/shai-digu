@@ -11,6 +11,7 @@
 //   POST { a: "profile", ... , av? } also saves the picture the player picked
 //   POST { a: "me"|"add"|"answer"|"unfriend"|"invite"|"dismiss", pid, pkey, people?, ... } → { me, friends, requests, sent, invites, people? }
 //   (people: everyone with a profile seen in the last 30 days who isn't linked to you yet, newest first)
+//   POST { a: "invites", pid, pkey } → { invites }   (the Android app's background check; doesn't mark you online)
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "apikey, authorization, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS" };
@@ -249,6 +250,17 @@ async function friendAction(a: string, b: Record<string, unknown>) {
     throw new Error("Couldn't make your profile, try again");
   }
   const me = await needPlayer(b);
+  if (a === "invites") { // the Android app's background check while the game is closed: fresh invites only, and it doesn't mark you as online
+    const now = Date.now(), out = [];
+    const { data: inv } = await db.from("digu_invites").select("id,from_id,code,created_at").eq("to_id", me.id);
+    for (const x of (inv || []) as any[]) {
+      if (now - Date.parse(x.created_at) >= 20 * 60000) continue;
+      const t = await read(x.code); if (!t || t.state.status !== "lobby" || !t.state.seats.some(z => !z)) continue;
+      const { data: f } = await db.from("digu_players").select("name").eq("id", x.from_id).maybeSingle();
+      out.push({ id: x.id, code: x.code, from: f?.name || "A friend" });
+    }
+    return { invites: out };
+  }
   await db.from("digu_players").update({ seen: new Date().toISOString() }).eq("id", me.id);
   if (a === "add") {
     const tag = String(b.tag || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
@@ -303,7 +315,7 @@ Deno.serve(async req => {
   try { b = await req.json(); } catch { return json({ error: "Bad request" }, 400); }
   const a = String(b.a || "");
   try {
-    if (["profile", "me", "add", "answer", "unfriend", "invite", "dismiss"].includes(a)) return json(await friendAction(a, b));
+    if (["profile", "me", "add", "answer", "unfriend", "invite", "dismiss", "invites"].includes(a)) return json(await friendAction(a, b));
     if (a === "create") {
       const name = clean(b.name); if (!name) throw new Oops("Type your name first");
       const n = [2, 3, 4].includes(Number(b.n)) ? Number(b.n) : 4, rounds = [3, 5, 7, 10, 0].includes(Number(b.rounds)) ? Number(b.rounds) : 5;

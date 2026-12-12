@@ -1,4 +1,11 @@
 {
+ "1.8": {
+  "items": [
+   "Invites now reach you as a notification even when the game is closed (with the new Android app).",
+   "Your phone checks for invites about every 15 minutes in the background."
+  ],
+  "apk": true
+ },
  "1.7": {
   "items": [
    "Invite a friend who's online straight from the menu or Friends: a table is made for you and the invite is sent.",
