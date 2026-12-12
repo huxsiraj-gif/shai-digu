@@ -1,4 +1,12 @@
 {
+ "3.19": {
+  "items": [
+   "Reopening the app takes you straight back to your friends table.",
+   "After a match, Main menu takes you home (it used to close the app).",
+   "A game you haven't played yet no longer shows as Continue.",
+   "Back moves smoothly between the waiting room and the menu, and invites to your own table are hidden."
+  ]
+ },
  "3.18": {
   "items": [
    "Play's waiting room shows friends who are online, with an Invite button to play together.",
