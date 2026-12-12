@@ -896,6 +896,26 @@ body.turned #pop .pbox{transform:rotate(90deg);max-width:min(360px,calc(100vh - 
 }
 /* your hand fits above the bottom edge */
 .dg-area.wide .dg-hand{padding:14px 4px calc(14px + env(safe-area-inset-bottom,0px))!important;align-self:end}
+
+/* ===== Modern "you" chip, sideways (3.3) ===== */
+.dg-who b em{font-style:normal}
+.dg-area.wide .dg-me .dg-seat.me{display:grid!important;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"av who" "st st";align-items:center;column-gap:10px!important;row-gap:8px!important;padding:10px!important;width:100%;
+  border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.09);box-shadow:0 8px 20px rgba(0,0,0,.2)}
+.dg-area.wide .dg-me .dg-seat.me.on{border-color:rgba(243,201,92,.6);background:linear-gradient(180deg,rgba(243,201,92,.16),rgba(243,201,92,.03))}
+.dg-area.wide .dg-me .dg-seat.me>.dg-av{grid-area:av;width:44px!important;height:44px!important}
+.dg-area.wide .dg-me .dg-seat.me.on>.dg-av{box-shadow:0 0 0 2.5px #f3c95c,0 0 14px rgba(243,201,92,.45)}
+.dg-area.wide .dg-me .dg-you{display:none}
+.dg-area.wide .dg-me .dg-who{display:contents!important}
+.dg-area.wide .dg-me .dg-who b{grid-area:who;display:flex;flex-direction:column;gap:2px;font:600 11.5px/1 Outfit,system-ui,sans-serif!important;color:rgba(244,241,232,.65);min-width:0}
+.dg-area.wide .dg-me .dg-who b em{font:800 20px/1 Outfit,system-ui,sans-serif;color:#fff}
+.dg-area.wide .dg-me .dg-st{grid-area:st;display:flex;align-items:center;justify-content:center;gap:6px;height:26px;border-radius:999px;font:800 10.5px/1 Outfit,system-ui,sans-serif!important;letter-spacing:.1em;text-transform:uppercase;opacity:1!important;
+  background:rgba(0,0,0,.22);color:rgba(244,241,232,.6)}
+.dg-area.wide .dg-me .dg-st::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.7}
+.dg-area.wide .dg-me .dg-seat.me.on .dg-st{background:linear-gradient(180deg,#f6d77d,#e3b24c);color:#2b1d12;box-shadow:0 0 16px rgba(243,201,92,.35);animation:dgStPulse 1.4s ease-in-out infinite alternate}
+.dg-area.wide .dg-me .dg-seat.me.on .dg-st::before{opacity:1}
+@keyframes dgStPulse{to{box-shadow:0 0 22px rgba(243,201,92,.6)}}
+@media (prefers-reduced-motion:reduce){.dg-area.wide .dg-me .dg-seat.me.on .dg-st{animation:none}}
+@media (max-height:420px){.dg-area.wide .dg-me .dg-seat.me{padding:8px!important;row-gap:6px!important}.dg-area.wide .dg-me .dg-seat.me>.dg-av{width:38px!important;height:38px!important}.dg-area.wide .dg-me .dg-who b em{font-size:18px}}
 </style>
 </head>
 <body>
