@@ -1138,6 +1138,41 @@ body:not(.turned) #toast.show{transform:translateX(-50%)}
 /* top bar on narrow phones: the score never gets cut off */
 @media (max-width:420px){#diguRoot .sol-title>b{font-size:19px}#diguRoot .dg-score{font-size:11px;padding-left:8px;padding-right:8px;white-space:nowrap}#diguRoot .sol-title{min-width:0;flex:1 1 auto}}
 @media (max-width:420px){#diguRoot .sol-top .sb[data-dg=help]{display:none}}
+
+/* Your turn, unmistakable (3.21) */
+.dg-opps .dg-seat.mine{border-color:rgba(243,201,92,.35)}
+.dg-opps .dg-seat.mine>b{color:#f6d77d}
+.dg-opps .dg-seat.mine.on{background:linear-gradient(180deg,rgba(243,201,92,.28),rgba(243,201,92,.08));border-color:#f3c95c;box-shadow:0 0 0 2px rgba(243,201,92,.5),0 0 24px rgba(243,201,92,.35)}
+.dg-area.wide .dg-opps .dg-seat.mine{display:none}
+.dg-ytbar{display:flex;align-items:center;gap:12px;align-self:center;padding:8px 18px 8px 8px;border-radius:999px;background:linear-gradient(180deg,#f8dc85,#d9a73c);color:#2b1d12;
+  box-shadow:0 0 0 3px rgba(243,201,92,.25),0 10px 24px rgba(0,0,0,.35);animation:dgYt 1.6s ease-in-out infinite}
+.dg-ytbar.hidden{display:none}
+.dg-ytbar>span:last-child{display:flex;flex-direction:column;gap:1px}
+.dg-ytbar b{font:800 18px/1 Outfit,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.dg-ytbar small{font:700 11px/1.2 Outfit,system-ui,sans-serif;opacity:.75}
+.dg-tl{--t:1;position:relative;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;flex:none;
+  background:conic-gradient(#2b1d12 calc(var(--t)*360deg),rgba(43,29,18,.18) 0)}
+.dg-tl::before{content:"";position:absolute;inset:4px;border-radius:50%;background:#fbe7a8}
+.dg-tl b{position:relative;font:800 17px/1 Outfit,system-ui,sans-serif;letter-spacing:0}
+.dg-tl.low{background:conic-gradient(#c8352e calc(var(--t)*360deg),rgba(200,53,46,.2) 0)}.dg-tl.low b{color:#c8352e}
+@keyframes dgYt{50%{box-shadow:0 0 0 7px rgba(243,201,92,.12),0 10px 24px rgba(0,0,0,.35)}}
+@media (prefers-reduced-motion:reduce){.dg-ytbar{animation:none}}
+.dg-area.my .dg-info .dg-msg{display:none}
+.dg-area.my .dg-hand{border-radius:28px 28px 0 0;background:radial-gradient(80% 100% at 50% 100%,rgba(243,201,92,.22),transparent 70%);box-shadow:inset 0 3px 0 rgba(243,201,92,.55)}
+.dg-area.wide.my .dg-hand{border-radius:28px}
+.dg-area.wide .dg-opps>.dg-seat.mine{display:none!important}
+
+/* seconds left, on the avatar of whoever's turn it is */
+.dg-av .dg-secs{position:absolute;right:-7px;top:-7px;z-index:2;min-width:22px;height:22px;padding:0 5px;border-radius:999px;display:grid;place-items:center;
+  background:#f3c95c;color:#2b1d12;font:800 12px/1 Outfit,system-ui,sans-serif;font-style:normal;box-shadow:0 0 0 2px #0c3a42,0 3px 8px rgba(0,0,0,.4)}
+.dg-av.low .dg-secs{background:#e0564a;color:#fff;animation:dgSec 1s ease-in-out infinite}
+@keyframes dgSec{50%{transform:scale(1.15)}}
+@media (prefers-reduced-motion:reduce){.dg-av.low .dg-secs{animation:none}}
+
+.dg-av .dg-sweep{position:absolute;inset:0;z-index:1;border-radius:50%;pointer-events:none;
+  background:conic-gradient(from 0deg,transparent calc(var(--t,1)*360deg),rgba(4,24,28,.62) 0)}
+.dg-av.low .dg-sweep{background:conic-gradient(from 0deg,transparent calc(var(--t,1)*360deg),rgba(120,20,16,.6) 0)}
+.dg-av .dg-n,.dg-av .dg-you{z-index:2}
 </style>
 </head>
 <body>

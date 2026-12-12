@@ -1,4 +1,10 @@
 {
+ "3.21": {
+  "items": [
+   "25 seconds a turn: a timer fills the avatar of whoever's turn it is, with the seconds left. Run out and your turn is missed (a card you took goes back).",
+   "You're now in the row of players at the top, and your turn is easy to see: a gold YOUR TURN bar with a countdown, and a glow round your hand."
+  ]
+ },
  "3.20": {
   "items": [
    "Arrange your cards yourself: press a card and slide it left or right. Your order is kept (the sort button shows Mine).",
