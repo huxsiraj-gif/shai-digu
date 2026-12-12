@@ -126,7 +126,7 @@ function endRound(s: S, w: number, thrown?: number) {
   const rows = s.hands.map((h, p) => { const c = cover(h, false, p !== w); return { p, left: p === w ? 0 : c.pts, groups: c.used, rest: c.left }; });
   const delta = Array(sides(s)).fill(0);
   if (w >= 0) {
-    const ws = side(s, w); delta[ws] = BONUS;
+    const ws = side(s, w); delta[ws] = BONUS + s.hands[w].reduce((a, id) => a + value(id), 0); // the winner gets 100 plus the points of their own ten cards
     rows.forEach(r => { const sd = side(s, r.p); if (sd !== ws) delta[sd] -= r.left; });
   }
   delta.forEach((d, i) => s.score[i] = (s.score[i] || 0) + d);

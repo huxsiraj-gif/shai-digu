@@ -1,4 +1,10 @@
 {
+ "3.24": {
+  "items": [
+   "Points fixed: the player who calls Digu gets 100 plus the points of their own 10 cards. The results show it, for example Digu · 100 + 62.",
+   "Everyone else still loses the points left in their hand."
+  ]
+ },
  "3.23": {
   "items": [
    "Throwing fixed at friends tables: a slow connection can no longer freeze your moves. If the server doesn't answer within 12 seconds you're told to try again, and the next tap works.",
