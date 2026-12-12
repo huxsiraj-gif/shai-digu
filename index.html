@@ -637,6 +637,34 @@ body.turned #toast.show{transform:translate(-50%,-50%) rotate(90deg)}
 #game.turned .dg-o-profile .dp-pick .dg-avpick{grid-template-columns:repeat(8,1fr)}#game.turned .dg-o-profile .dp-pick .dg-avpick .dg-av{width:38px;height:38px}
 #game.turned .dg-o-profile .dp-stats{gap:6px}#game.turned .dg-o-profile .dp-stats .dg-tile{padding:6px 2px}#game.turned .dg-o-profile .dp-stats .dg-tile b{font-size:17px}
 
+
+/* ===== Modern Create table (2.4) ===== */
+.dg-online>div.dg-o-create{max-width:400px!important;padding:16px 14px 14px!important;border-radius:26px!important;text-align:start;display:flex!important;flex-direction:column;gap:12px;
+  background:linear-gradient(180deg,rgba(14,58,66,.97),rgba(7,36,42,.97))!important;border:1px solid rgba(255,255,255,.08)!important;box-shadow:0 24px 60px rgba(0,0,0,.5)!important}
+.dc-me{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:18px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07)}
+.dc-me .dg-av{width:44px;height:44px;box-shadow:0 0 0 2px rgba(243,201,92,.7)}
+.dc-me>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.dc-me small{font:600 11.5px Outfit,system-ui,sans-serif;color:rgba(244,241,232,.6)}
+.dc-me b{font:700 16px Outfit,system-ui,sans-serif;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dc-me .dg-sbtn{height:34px;border-radius:999px;padding:0 14px}
+.dc-opts .dm-sec em{font:500 12px Outfit,system-ui,sans-serif;font-style:normal;color:rgba(244,241,232,.5)}
+.dc-players{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.dc-players button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:12px 4px 10px;border-radius:16px;border:1px solid rgba(255,255,255,.09);background:rgba(0,0,0,.2);color:#fff;cursor:pointer;transition:background .15s,border-color .15s}
+.dc-players b{font:800 24px/1 Outfit,system-ui,sans-serif}.dc-players small{font:600 11px Outfit,system-ui,sans-serif;color:rgba(244,241,232,.6)}
+.dc-dots{display:flex;gap:4px;height:12px;align-items:center;margin-bottom:4px}.dc-dots i{width:10px;height:10px;border-radius:50%;background:rgba(244,241,232,.35)}
+.dc-players button[aria-checked=true]{border-color:rgba(243,201,92,.8);background:linear-gradient(180deg,rgba(243,201,92,.2),rgba(243,201,92,.06));box-shadow:0 0 0 1px rgba(243,201,92,.35)}
+.dc-players button[aria-checked=true] .dc-dots i{background:#f3c95c}.dc-players button[aria-checked=true] small{color:#f6d77d}
+.sol-win p.dc-note,.dc-note{display:flex;align-items:center;gap:10px;margin:0;padding:0 4px;font:500 12.5px/1.4 Outfit,system-ui,sans-serif;color:rgba(244,241,232,.65)}
+.dc-note svg{flex:none;width:18px;height:18px;color:#f6d77d}
+.dg-o-create .dg-mbtn{min-height:58px;border-radius:16px!important;width:100%}
+@media (orientation:landscape) and (max-height:560px){
+  .dg-online>div.dg-o-create{max-width:680px!important;display:grid!important;grid-template-columns:1fr 1.25fr;column-gap:12px;row-gap:10px;align-items:start}
+  .dg-o-create>.df-head{grid-column:1/-1}.dg-o-create>.dc-opts{grid-column:2;grid-row:2/span 3}
+  .dg-o-create>.dc-me,.dg-o-create>.dm-card:not(.dc-opts),.dg-o-create>.dc-note,.dg-o-create>.dg-mbtn{grid-column:1}
+}
+#game.turned .dg-online>div.dg-o-create{max-width:680px!important;display:grid!important;grid-template-columns:1fr 1.25fr;column-gap:12px;row-gap:10px;align-items:start}
+#game.turned .dg-o-create>.df-head{grid-column:1/-1}#game.turned .dg-o-create>.dc-opts{grid-column:2;grid-row:2/span 3}
+#game.turned .dg-o-create>.dc-me,#game.turned .dg-o-create>.dm-card:not(.dc-opts),#game.turned .dg-o-create>.dc-note,#game.turned .dg-o-create>.dg-mbtn{grid-column:1}
+
 /* Update popups: "Update available" and "What's new" */
 #pop{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:16px;background:rgba(4,22,27,.62);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 #pop.hidden{display:none}

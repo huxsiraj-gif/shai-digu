@@ -1,4 +1,9 @@
 {
+ "2.4": {
+  "items": [
+   "A new Create table screen: who you're playing as, big tiles for 2, 3 or 4 players, and the rounds selector."
+  ]
+ },
  "2.3": {
   "items": [
    "A new profile: your picture big with a gold ring, your friend code to share, a picture picker, and your stats in clean tiles.",
