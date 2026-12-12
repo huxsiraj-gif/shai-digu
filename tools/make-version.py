@@ -31,7 +31,7 @@ for f in FILES:
     files[f] = {"sha256": hashlib.sha256(data).hexdigest(), "size": len(data)}
 
 out = {"version": version, "apk": apk, "minApk": MIN_APK,
-       "apkUrl": "https://huxsiraj-gif.github.io/shai-digu/shai-digu.apk", "files": files}
+       "apkUrl": f"https://huxsiraj-gif.github.io/shai-digu/shai-digu.apk?v={apk}", "files": files}  # ?v= so phones never reopen an older download
 with open(os.path.join(ROOT, "version.json"), "w") as fh:
     json.dump(out, fh, indent=1)
 print(f"version.json: v{version}, apk {apk}, minApk {MIN_APK}, {len(files)} files")
