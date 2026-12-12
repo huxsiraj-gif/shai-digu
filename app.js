@@ -1,7 +1,7 @@
 /* Shai Digu: a small host around the game (lib/digu.js).
    It gives the game a toast, full screen (Android app), sideways play, updates and offline use. */
-const APP_VER = "1.2";
-const GAME = { g: "Digu", src: "lib/digu.js", build: 20 }; // g is the game's global name (window.Digu); build must match lib/digu.js
+const APP_VER = "1.3";
+const GAME = { g: "Digu", src: "lib/digu.js", build: 21 }; // g is the game's global name (window.Digu); build must match lib/digu.js
 // The Digu server (Supabase edge function "digu"). The address and publishable key are public by design:
 // the tables are only read and written by the function itself.
 const SB_URL = "https://kxwuhibzlhdfaytufksu.supabase.co", SB_KEY = "sb_publishable_ac1NB_PiDL6bAqJlCjlyyg_A-ijh2SL";
@@ -69,7 +69,7 @@ const opts = {
 };
 // The Android app's version (its bridge says, or the app name in its user agent).
 function apkVer(){ try { if (appBridge?.version) return appBridge.version(); } catch {} return appBridge?.exit ? "1.1" : "1.0"; }
-// Refresh: look for a newer version now and reload. The Android app downloads it first (Updater.java).
+// Refresh (tap the name "Shai Digu"): look for a newer version now and reload. The Android app downloads it first (Updater.java).
 async function refresh(){
   toast("Checking for updates…");
   if (appBridge?.refresh) { try { appBridge.refresh(); return; } catch {} }
