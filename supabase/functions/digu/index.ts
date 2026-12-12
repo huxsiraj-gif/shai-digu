@@ -8,7 +8,9 @@
 //   POST { a: "chat", code, key, text } → { view }   (table chat: the last 40 messages travel in the view)
 // Friends (a guest profile: an id, a private key kept on the phone, a name and a short friend code):
 //   POST { a: "profile", name, pid?, pkey? } → { pid, pkey?, tag, name }
-//   POST { a: "me"|"add"|"answer"|"unfriend"|"invite"|"dismiss", pid, pkey, ... } → { me, friends, requests, sent, invites }
+//   POST { a: "profile", ... , av? } also saves the picture the player picked
+//   POST { a: "me"|"add"|"answer"|"unfriend"|"invite"|"dismiss", pid, pkey, people?, ... } → { me, friends, requests, sent, invites, people? }
+//   (people: everyone with a profile seen in the last 30 days who isn't linked to you yet, newest first)
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "apikey, authorization, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS" };
@@ -200,18 +202,18 @@ async function player(pid: unknown, pkey: unknown) {
 }
 async function needPlayer(b: Record<string, unknown>) { const p = await player(b.pid, b.pkey); if (!p) throw new Oops("Your profile wasn't found — set your name again"); return p; }
 const pair = (x: string, y: string) => x < y ? { a: x, b: y } : { a: y, b: x };
-async function friendsOf(me: { id: string; name: string; tag: string; stats: Record<string, number> }) {
+async function friendsOf(me: { id: string; name: string; tag: string; stats: Record<string, number> }, withPeople = false) {
   const [{ data: fa }, { data: fb }] = await Promise.all([
     db.from("digu_friends").select("a,b,status,by_id").eq("a", me.id),
     db.from("digu_friends").select("a,b,status,by_id").eq("b", me.id)]);
   const links = [...(fa || []), ...(fb || [])] as { a: string; b: string; status: string; by_id: string }[];
   const ids = links.map(l => l.a === me.id ? l.b : l.a);
-  const people: Record<string, { id: string; name: string; tag: string; seen: string }> = {};
-  if (ids.length) { const { data } = await db.from("digu_players").select("id,name,tag,seen").in("id", ids); (data || []).forEach((x: any) => people[x.id] = x); }
+  const people: Record<string, { id: string; name: string; tag: string; seen: string; av: number | null }> = {};
+  if (ids.length) { const { data } = await db.from("digu_players").select("id,name,tag,seen,av").in("id", ids); (data || []).forEach((x: any) => people[x.id] = x); }
   const now = Date.now(), out = { friends: [] as unknown[], requests: [] as unknown[], sent: [] as unknown[] };
   for (const l of links) {
     const o = people[l.a === me.id ? l.b : l.a]; if (!o) continue;
-    const row = { id: o.id, name: o.name, tag: o.tag, online: now - Date.parse(o.seen) < ONLINE_P, seen: o.seen };
+    const row = { id: o.id, name: o.name, tag: o.tag, av: o.av ?? null, online: now - Date.parse(o.seen) < ONLINE_P, seen: o.seen };
     if (l.status === "accepted") out.friends.push(row); else if (l.by_id === me.id) out.sent.push(row); else out.requests.push(row);
   }
   (out.friends as { online: boolean; name: string }[]).sort((x, y) => Number(y.online) - Number(x.online) || x.name.localeCompare(y.name));
@@ -223,17 +225,25 @@ async function friendsOf(me: { id: string; name: string; tag: string; stats: Rec
     if (!t || t.state.status !== "lobby" || !t.state.seats.some(z => !z)) { await db.from("digu_invites").delete().eq("id", x.id); continue; }
     invites.push({ id: x.id, code: x.code, from: people[x.from_id]?.name || "A friend", n: t.state.n, rounds: t.state.rounds, at: x.created_at });
   }
-  return { me: { pid: me.id, name: me.name, tag: me.tag, stats: me.stats || {} }, ...out, invites };
+  let all: unknown[] | undefined;
+  if (withPeople) {
+    const linked = new Set(ids);
+    const { data } = await db.from("digu_players").select("id,name,tag,seen,av").neq("id", me.id)
+      .gt("seen", new Date(now - 30 * 86400000).toISOString()).order("seen", { ascending: false }).limit(80);
+    all = (data || []).filter((x: any) => !linked.has(x.id)).slice(0, 60)
+      .map((x: any) => ({ id: x.id, name: x.name, tag: x.tag, av: x.av ?? null, online: now - Date.parse(x.seen) < ONLINE_P, seen: x.seen }));
+  }
+  return { me: { pid: me.id, name: me.name, tag: me.tag, stats: me.stats || {} }, ...out, invites, ...(all ? { people: all } : {}) };
 }
 async function friendAction(a: string, b: Record<string, unknown>) {
   if (a === "profile") {
     const name = clean(b.name); if (!name) throw new Oops("Type your name first");
     const p = b.pid ? await player(b.pid, b.pkey) : null;
-    if (p) { await db.from("digu_players").update({ name, seen: new Date().toISOString() }).eq("id", p.id); return { pid: p.id, tag: p.tag, name }; }
+    if (p) { await db.from("digu_players").update({ name, seen: new Date().toISOString(), ...avOf(b.av) }).eq("id", p.id); return { pid: p.id, tag: p.tag, name }; }
     const key = newKey(), id = crypto.randomUUID();
     for (let i = 0; i < 8; i++) {
       const tag = newTag();
-      const { error } = await db.from("digu_players").insert({ id, h: await sha(key), name, tag, stats: {} });
+      const { error } = await db.from("digu_players").insert({ id, h: await sha(key), name, tag, stats: {}, ...avOf(b.av) });
       if (!error) return { pid: id, pkey: key, tag, name };
     }
     throw new Error("Couldn't make your profile, try again");
@@ -270,7 +280,7 @@ async function friendAction(a: string, b: Record<string, unknown>) {
   }
   else if (a === "dismiss") await db.from("digu_invites").delete().eq("id", String(b.id || "")).eq("to_id", me.id);
   else if (a !== "me") throw new Oops("Unknown request");
-  return friendsOf(me);
+  return friendsOf(me, !!b.people);
 }
 // When a match ends: matches, wins and Digu calls for each person at the table who has a profile
 async function recordMatch(s: S) {

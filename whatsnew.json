@@ -1,4 +1,12 @@
 {
+ "1.6": {
+  "items": [
+   "See who's online now in the menu.",
+   "Friends lists every player: tap Add friend to send a request.",
+   "Nobody online? Play against the computer from Friends.",
+   "Your picture shows in friends lists too."
+  ]
+ },
  "1.5": {
   "items": [
    "Pick your own picture when you set your name, or later in your profile. Friends see it at the table.",
