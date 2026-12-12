@@ -1,4 +1,9 @@
 {
+ "3.29": {
+  "items": [
+   "Rounds always end now: when the pack runs out, the discard pile is shuffled into a new pack once. If that runs out too, the round is a draw and nobody scores."
+  ]
+ },
  "3.28": {
   "items": [
    "Taking from the pack is now easy to see: the card you take goes on the right of your hand with a green glow and a NEW tag, and a message says which card it was.",
