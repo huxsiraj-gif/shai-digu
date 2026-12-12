@@ -108,7 +108,7 @@ class Updater {
             if (parent != null && !parent.exists() && !parent.mkdirs()) throw new IOException("no space");
             File old = new File(liveDir(), name);
             if (have != null && have.has(name) && sha.equals(have.getJSONObject(name).optString("sha256")) && old.isFile()) copy(new FileInputStream(old), dest);
-            else download(BASE + name + "?v=" + version, dest);
+            else download(BASE + name + "?v=" + version + "&t=" + System.currentTimeMillis(), dest); // a fresh copy, never one cached mid-publish
             if (!sha.equals(sha256(dest))) throw new IOException("checksum mismatch: " + name);
         }
         write(new File(next, "version.json"), remote.toString());

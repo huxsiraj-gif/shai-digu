@@ -1,6 +1,6 @@
 /* Shai Digu: a small host around the game (lib/digu.js).
    It gives the game a toast, full screen (Android app), sideways play, updates and offline use. */
-const APP_VER = "3.9";
+const APP_VER = "3.10";
 const GAME = { g: "Digu", src: "lib/digu.js", build: 44 }; // g is the game's global name (window.Digu); build must match lib/digu.js
 // The Digu server (Supabase edge function "digu"). The address and publishable key are public by design:
 // the tables are only read and written by the function itself.
@@ -139,6 +139,7 @@ addEventListener("pageshow", e => { if (e.persisted && window.Digu?.build === GA
 const SITE = inAndroidApp ? "https://huxsiraj-gif.github.io/shai-digu/" : "";
 const newerVer = (a, b) => { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number);
   for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
+{ const t = pref("updTry", null); if (t && !newerVer(t.v, APP_VER)) setPref("updTry", null); } // that update worked
 const escT = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 // The notes for every version after `from` up to `to`, newest first.
 const notesBetween = (all, from, to) => Object.keys(all || {}).filter(v => newerVer(v, from) && !newerVer(v, to)).sort((x, y) => newerVer(x, y) ? -1 : 1)
@@ -159,8 +160,9 @@ function popup({ kick, title, items = [], go, goText, later = "Later" }){
   function close(){ el.classList.add("hidden"); }
   el.classList.remove("hidden"); g.focus();
 }
-function updateNow(){
+function updateNow(target){
   toast("Updating…");
+  if (target) setPref("updTry", { v: target, at: Date.now() });
   if (appBridge?.refresh) { try { appBridge.refresh(); return; } catch {} }
   navigator.serviceWorker?.getRegistration().then(r => r?.update()).catch(() => {}).finally(() => setTimeout(() => location.reload(), 400));
 }
@@ -173,13 +175,16 @@ async function checkUpdate(force){
       fetch(SITE + "version.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json()),
       fetch(SITE + "whatsnew.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json()).catch(() => ({}))]);
     if (!newerVer(j.version, APP_VER) || upShown === j.version) return;
+    // Just tried this update and it didn't take (usually the website was still publishing): say so, and ask again later.
+    const tried = pref("updTry", null);
+    if (tried?.v === j.version && Date.now() - tried.at < 3 * 60 * 1000) { upShown = j.version; setPref("updTry", null); toast("The update isn't ready yet. Try again in a few minutes."); setTimeout(() => { upShown = ""; }, 3 * 60 * 1000); return; }
     upShown = j.version;
     const items = notesBetween(w, APP_VER, j.version);
     // An app older than this release's minApk can't run it: only a new Android app helps.
     const needApk = inAndroidApp && j.minApk > apkCode();
     popup(needApk
       ? { kick: "Update available", title: `Shai Digu ${j.version} needs the new Android app`, items, goText: "Download", go: () => downloadApk(j.apkUrl) }
-      : { kick: "Update available", title: `Shai Digu ${j.version} is ready`, items, goText: "Update now", go: updateNow });
+      : { kick: "Update available", title: `Shai Digu ${j.version} is ready`, items, goText: "Update now", go: () => updateNow(j.version) });
   } catch {}
 }
 // The installed Android app's versionCode (1.0 → 1, 1.1 → 2, 1.2 → 3, …)

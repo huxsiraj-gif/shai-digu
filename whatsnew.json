@@ -1,4 +1,11 @@
 {
+ "3.10": {
+  "apk": true,
+  "items": [
+   "Updating is more reliable: it no longer gets stuck asking you to update again.",
+   "If an update isn't ready yet, you're told to try again in a few minutes."
+  ]
+ },
  "3.9": {
   "apk": true,
   "items": [
