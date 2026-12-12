@@ -256,6 +256,13 @@ public class MainActivity extends Activity {
         web.saveState(out);
     }
 
+    /** Back button: the page closes what's open or goes to its main menu; at the menu the app goes to the background (the game is kept). */
+    @Override
+    public void onBackPressed() {
+        if (web == null || !pageLoaded) { moveTaskToBack(true); return; }
+        web.evaluateJavascript("(window.shaiBack && window.shaiBack()) ? 1 : 0", v -> { if (!"1".equals(v)) moveTaskToBack(true); });
+    }
+
     @Override
     protected void onPause() { super.onPause(); InviteJob.appInFront = false; web.onPause(); }
 

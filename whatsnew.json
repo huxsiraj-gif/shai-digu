@@ -1,4 +1,11 @@
 {
+ "3.9": {
+  "apk": true,
+  "items": [
+   "The phone's Back button no longer closes the game: it closes what's open and takes you to the main menu.",
+   "At the main menu, Back puts the game in the background, so it opens right where you left it."
+  ]
+ },
  "3.8": {
   "items": [
    "Sideways at a friends table, the chat button sits under your chip, with a red count and a gold glow when there are new messages."
