@@ -1177,6 +1177,13 @@ body:not(.turned) #toast.show{transform:translateX(-50%)}
 /* Standing up you're in the players row, so no second "you" by the buttons; the top bar shows the round (points are in the row) */
 .dg-area:not(.wide) .dg-me .dg-seat{display:none}
 @media (max-width:520px){#diguRoot .sol-pills .dg-score{display:none}#diguRoot .sol-pills .dg-round{display:inline-flex!important}}
+
+/* the card you just took: on the right, lifted, with a gold glow and a New tag you can see */
+.dg-hand .sol-card.fresh{--lift:16px;box-shadow:0 0 0 2.5px #4ade80,0 0 18px rgba(74,222,128,.45),0 12px 22px rgba(0,0,0,.45)!important}
+.dg-hand .sol-card.fresh.sel{box-shadow:0 0 0 2.5px #f3c95c,0 0 18px rgba(243,201,92,.5),0 12px 22px rgba(0,0,0,.45)!important}
+.dg-hand .sol-card .dg-new{left:50%!important;right:auto!important;top:-11px!important;transform:translateX(-50%)!important;z-index:3}
+#diguRoot .dg-hand .sol-card .dg-new{display:block;position:absolute;font:800 9.5px/1 Outfit,system-ui,sans-serif;font-style:normal;letter-spacing:.1em;text-transform:uppercase;padding:4px 7px;border-radius:999px;background:linear-gradient(180deg,#86efac,#22c55e);color:#05301a;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+#diguRoot .dg-hand .sol-card .dg-new{top:auto!important;bottom:9%!important}
 </style>
 </head>
 <body>

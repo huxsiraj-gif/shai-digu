@@ -1,4 +1,10 @@
 {
+ "3.28": {
+  "items": [
+   "Taking from the pack is now easy to see: the card you take goes on the right of your hand with a green glow and a NEW tag, and a message says which card it was.",
+   "You can take a card from the pack or the discard pile, whichever you like."
+  ]
+ },
  "3.27": {
   "items": [
    "Computer players slow down so you can follow every move: a moment to take a card, a moment more to throw (about 3 seconds a turn), against the computer and at friends tables."
