@@ -951,6 +951,22 @@ body.turned #pop .pbox{transform:rotate(90deg);max-width:min(360px,calc(100vh - 
 @keyframes dgTake{to{box-shadow:0 0 0 2.5px rgba(243,201,92,1),0 0 34px rgba(243,201,92,.7)}}
 @media (prefers-reduced-motion:reduce){.dg-area.wide .dg-slot.can{animation:none}}
 @media (max-height:380px){.dg-area.wide .dg-mid{padding:8px 12px 6px;gap:12px!important}.dg-area.wide .dg-pile{gap:5px!important}}
+
+/* ===== Modern hand sideways (3.6) ===== */
+.dg-area.wide .dg-hand{position:relative}
+.dg-area.wide .dg-hand::before{content:"";position:absolute;left:8%;right:8%;bottom:calc(6px + env(safe-area-inset-bottom,0px));height:calc(var(--hw)*.9);border-radius:50%/40%;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 100%,rgba(0,0,0,.35),rgba(0,0,0,0) 70%);z-index:0}
+.dg-area.wide .dg-hand .sol-card{z-index:1;background:linear-gradient(165deg,#fff 0%,#fbf7ee 60%,#f1e9d8 100%);box-shadow:-3px 4px 10px rgba(0,0,0,.28),0 1px 2px rgba(0,0,0,.2)}
+/* groups: a coloured bar along the bottom instead of a dot */
+.dg-area.wide .dg-hand .sol-card.in::after{left:14%!important;right:14%!important;bottom:5%!important;width:auto!important;height:4px!important;margin:0!important;border-radius:999px!important;box-shadow:none!important;background:#4cd07d!important}
+.dg-area.wide .dg-hand .sol-card.in.g1::after{background:#5aa9e6!important}
+.dg-area.wide .dg-hand .sol-card.in.g2::after{background:#b98af0!important}
+/* the card you picked to throw */
+.dg-area.wide .dg-hand .sol-card.sel{--lift:26px;box-shadow:0 0 0 2.5px #f3c95c,0 0 22px rgba(243,201,92,.55),0 14px 26px rgba(0,0,0,.45)!important}
+/* the card you just took */
+.dg-area.wide .dg-hand .sol-card.took{outline:0!important}
+.dg-new{display:none}
+.dg-area.wide .dg-new{display:block;position:absolute;top:-9px;left:50%;transform:translateX(-50%);z-index:2;font:800 8.5px/1 Outfit,system-ui,sans-serif;font-style:normal;letter-spacing:.1em;text-transform:uppercase;padding:3px 6px;border-radius:999px;background:linear-gradient(180deg,#f6d77d,#e3b24c);color:#2b1d12;box-shadow:0 2px 6px rgba(0,0,0,.3)}
 </style>
 </head>
 <body>
