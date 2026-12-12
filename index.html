@@ -937,6 +937,20 @@ body.turned #pop .pbox{transform:rotate(90deg);max-width:min(360px,calc(100vh - 
 @media (prefers-reduced-motion:reduce){.dg-area.wide .dg-play{animation:none}}
 .dg-area.wide .dg-opps .dg-seat.away{opacity:.6}
 @media (max-height:380px){.dg-area.wide .dg-opps .dg-seat{min-width:0;padding:6px 12px 6px 6px!important}.dg-area.wide .dg-opps .dg-seat>.dg-av{width:36px!important;height:36px!important}}
+
+/* ===== Modern piles sideways (3.5) ===== */
+.dg-pile small em{font-style:normal}.dg-pile small b{font:inherit}
+.dg-area.wide .dg-mid{align-self:center;gap:16px!important;padding:12px 16px 9px;border-radius:22px;background:radial-gradient(120% 100% at 50% 0%,rgba(255,255,255,.06),rgba(0,0,0,.22));border:1px solid rgba(255,255,255,.07);box-shadow:inset 0 2px 14px rgba(0,0,0,.28)}
+.dg-area.wide .dg-pile{gap:8px!important}
+.dg-area.wide .dg-pile small{display:flex;align-items:center;gap:5px;height:22px;box-sizing:border-box;font:700 10px/1 Outfit,system-ui,sans-serif!important;letter-spacing:.1em;text-transform:uppercase;opacity:1!important;color:rgba(244,241,232,.7);padding:4px 9px;border-radius:999px;background:rgba(255,255,255,.07)}
+.dg-area.wide .dg-pile small em{display:none}
+.dg-area.wide .dg-pile small b{font:800 10.5px/1 Outfit,system-ui,sans-serif!important;padding:2px 6px;border-radius:999px;background:rgba(243,201,92,.2);color:#f6d77d;letter-spacing:0}
+.dg-area.wide .dg-slot{border-radius:calc(var(--pw)*.12)}
+.dg-area.wide .dg-slot .sol-card:last-child,.dg-area.wide .dg-slot>.sol-card.dg-c{box-shadow:0 10px 22px rgba(0,0,0,.4),0 2px 4px rgba(0,0,0,.25)}
+.dg-area.wide .dg-slot.can{box-shadow:0 0 0 2.5px rgba(243,201,92,.95),0 0 22px rgba(243,201,92,.45);animation:dgTake 1.2s ease-in-out infinite alternate}
+@keyframes dgTake{to{box-shadow:0 0 0 2.5px rgba(243,201,92,1),0 0 34px rgba(243,201,92,.7)}}
+@media (prefers-reduced-motion:reduce){.dg-area.wide .dg-slot.can{animation:none}}
+@media (max-height:380px){.dg-area.wide .dg-mid{padding:8px 12px 6px;gap:12px!important}.dg-area.wide .dg-pile{gap:5px!important}}
 </style>
 </head>
 <body>
