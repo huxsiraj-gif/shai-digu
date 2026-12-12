@@ -19,7 +19,7 @@ const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...CORS, "Content-Type": "application/json; charset=utf-8" } });
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 
-const BONUS = 50, BOT_MS = 900, AWAY_MS = 45000, ONLINE_MS = 12000;
+const BONUS = 100, BOT_MS = 900, AWAY_MS = 45000, ONLINE_MS = 12000;
 const BOT_NAMES = ["Maain", "Humaid", "Layaan", "Nanna", "Onbe", "Shai", "Sahaa"];
 const SUITS = ["♠", "♥", "♦", "♣"], RANKS = ["", "A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
 
@@ -27,7 +27,7 @@ const SUITS = ["♠", "♥", "♦", "♣"], RANKS = ["", "A", "2", "3", "4", "5"
 type Card = { id: number; s: number; r: number };
 const card = (id: number): Card => ({ id, s: Math.floor(id / 13), r: id % 13 + 1 });
 const cname = (id: number) => { const c = card(id); return RANKS[c.r] + SUITS[c.s]; };
-const value = (id: number) => { const r = id % 13 + 1; return r > 10 ? 10 : r; };
+const value = (id: number) => { const r = id % 13 + 1; return r === 1 ? 15 : r > 10 ? 10 : r; }; // Ace 15, J Q K 10, others face value
 function melds(hand: number[]) {
   const out: number[][] = [], cs = hand.map(card);
   for (let r = 1; r <= 13; r++) {
@@ -43,8 +43,9 @@ function melds(hand: number[]) {
   }
   return out;
 }
-function cover(hand: number[], byCards = false) { // byCards: fewest cards left instead (how the computer players judge a hand)
-  const ms = melds(hand); let best = { used: [] as number[][], left: hand.slice(), pts: hand.reduce((a, id) => a + value(id), 0) };
+// threes: only groups of three count (a loser's hand: a group of four doesn't save its cards)
+function cover(hand: number[], byCards = false, threes = false) { // byCards: fewest cards left instead (how the computer players judge a hand)
+  const ms = melds(hand).filter(m => !threes || m.length === 3); let best = { used: [] as number[][], left: hand.slice(), pts: hand.reduce((a, id) => a + value(id), 0) };
   (function go(i: number, used: number[][], taken: Set<number>) {
     const left = hand.filter(id => !taken.has(id)), pts = left.reduce((a, id) => a + value(id), 0);
     if (byCards ? left.length < best.left.length || (left.length === best.left.length && pts < best.pts) : pts < best.pts || (pts === best.pts && left.length < best.left.length)) best = { used: used.slice(), left, pts };
@@ -122,7 +123,7 @@ function refill(s: S) {
 }
 function endRound(s: S, w: number, thrown?: number) {
   if (w >= 0 && thrown != null) { const h = s.hands[w]; h.splice(h.indexOf(thrown), 1); s.disc.push(thrown); }
-  const rows = s.hands.map((h, p) => { const c = cover(h); return { p, left: p === w ? 0 : c.pts, groups: c.used, rest: c.left }; });
+  const rows = s.hands.map((h, p) => { const c = cover(h, false, p !== w); return { p, left: p === w ? 0 : c.pts, groups: c.used, rest: c.left }; });
   const delta = Array(sides(s)).fill(0);
   if (w >= 0) {
     const ws = side(s, w); delta[ws] = BONUS;

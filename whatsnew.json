@@ -1,4 +1,11 @@
 {
+ "3.13": {
+  "items": [
+   "New points, as in the traditional rules: calling Digu now gives +100.",
+   "Ace now counts 15 points (J Q K 10, others face value).",
+   "When someone calls Digu, only groups of three keep your cards safe. In a group of four, one card still counts against you."
+  ]
+ },
  "3.12": {
   "items": [
    "A polished look everywhere: messages show as a teal pill at the top, so they never cover your cards.",
