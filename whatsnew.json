@@ -1,4 +1,10 @@
 {
+ "1.7": {
+  "items": [
+   "Invite a friend who's online straight from the menu or Friends: a table is made for you and the invite is sent.",
+   "When a friend invites you, a popup asks you to join."
+  ]
+ },
  "1.6": {
   "items": [
    "See who's online now in the menu.",
