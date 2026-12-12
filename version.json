@@ -1,15 +1,15 @@
 {
- "version": "3.15",
+ "version": "3.16",
  "apk": 6,
  "minApk": 1,
  "apkUrl": "https://huxsiraj-gif.github.io/shai-digu/shai-digu.apk?v=6",
  "files": {
   "index.html": {
-   "sha256": "d3487f6816ee04ad0472b65033d01384dbcaa59604f03a311b11bd5d3988285b",
-   "size": 132381
+   "sha256": "a28d40b9b1c56724f1b861fb876369fb7c0554b420785db47b374a39ee834263",
+   "size": 133917
   },
   "app.js": {
-   "sha256": "a865a7f215442ffd78a55f1626b80ce7307bb50d46eae30d0260183c9be4e345",
+   "sha256": "4bcc666330e8d6c30d1892d4347985511f3e5c4552a25cfc50cb1dd02fd9bd83",
    "size": 16203
   },
   "manifest.webmanifest": {
@@ -32,13 +32,9 @@
    "sha256": "916d14f7791013c0394e7108eddd1d152a700937f128c1b62ac69699e8665671",
    "size": 32137
   },
-  "brand/card-back.jpg": {
-   "sha256": "0535f7e7ffc6392414874bdaee73e396fe617bb9efaccd850966b859eebdf5e1",
-   "size": 16926
-  },
   "whatsnew.json": {
-   "sha256": "334eedecb6cf387b9138ae12c6b9aecf889f18ea259d04366bc4f046777c2adc",
-   "size": 6663
+   "sha256": "a8e8e29373969fbcd42a0b12cf8b918f5b82e29b9d92bf04efb416c4ea2037b6",
+   "size": 6771
   },
   "lib/digu.js": {
    "sha256": "b1bd7fdadb0d0febba54d86230f5a14eef007938249757f46beaa45232e33fbd",
