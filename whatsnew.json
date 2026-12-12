@@ -1,4 +1,10 @@
 {
+ "2.1": {
+  "items": [
+   "A new Friends screen: your code up top with Share, a quick Add box, and tabs for Friends, Players and Requests.",
+   "Search players by name."
+  ]
+ },
  "2.0": {
   "items": [
    "A new, modern menu: your picture at the top, a rounds selector, and clear tiles to create or join a table.",

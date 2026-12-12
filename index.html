@@ -515,6 +515,48 @@ body.turned #toast.show{transform:translate(-50%,-50%) rotate(90deg)}
 #game.turned .dm-foot button{min-height:38px;padding:6px 12px}#game.turned .dm-brand small{display:none}
 #game.turned .dm-card{gap:9px;padding:12px}#game.turned .dm-seats .dg-av{width:38px;height:38px}
 
+
+/* ===== Modern Friends screen (2.1) ===== */
+.dg-online>div.dg-o-friends{max-width:400px!important;padding:16px 14px 14px!important;border-radius:26px!important;text-align:start;display:flex;flex-direction:column;gap:12px;
+  background:linear-gradient(180deg,rgba(14,58,66,.97),rgba(7,36,42,.97))!important;border:1px solid rgba(255,255,255,.08)!important;box-shadow:0 24px 60px rgba(0,0,0,.5)!important}
+.df-head{display:flex;align-items:center;gap:12px}
+.df-head .dg-x{position:static!important;width:40px;height:40px;flex:none;border-radius:13px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1)}
+.df-head h3{flex:1;margin:0!important;font:800 22px/1 Outfit,system-ui,sans-serif!important;color:#fff}
+.df-head>.dg-av{width:40px;height:40px;box-shadow:0 0 0 2px rgba(243,201,92,.7)}
+.df-code{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:18px;background:linear-gradient(135deg,rgba(243,201,92,.16),rgba(243,201,92,.04));border:1px solid rgba(243,201,92,.25)}
+.df-code small{display:block;font:600 11.5px Outfit,system-ui,sans-serif;color:rgba(244,241,232,.65);margin-bottom:3px}
+.df-code b{font:800 22px/1 Outfit,system-ui,sans-serif;letter-spacing:.16em;color:#f6d77d}
+.df-code .dg-sbtn{display:flex;align-items:center;gap:6px}.df-code .dg-sbtn svg{width:15px;height:15px}
+.df-add{position:relative}.df-add .dg-ftag{height:48px;border-radius:999px;padding:0 96px 0 18px;font-size:15px;letter-spacing:.12em;text-align:start;background:rgba(0,0,0,.25);border-color:rgba(255,255,255,.1)}
+.df-add .dg-ftag::placeholder{letter-spacing:0;font-weight:600;opacity:.5}
+.df-add .btn{position:absolute;right:4px;top:4px;height:40px!important;min-width:76px;border-radius:999px!important}
+.df-tabs{display:flex;gap:3px;padding:3px;border-radius:14px;background:rgba(0,0,0,.26);border:1px solid rgba(255,255,255,.06)}
+.df-tabs button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;min-height:38px;border:0;border-radius:11px;background:transparent;color:rgba(244,241,232,.7);font:700 13px Outfit,system-ui,sans-serif}
+.df-tabs button[aria-selected=true]{background:rgba(255,255,255,.12);color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.df-tabs i{font-style:normal;font:700 10.5px/1 Outfit,system-ui,sans-serif;padding:3px 6px;border-radius:999px;background:rgba(76,208,125,.2);color:#9be3b0}
+.df-tabs .df-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#4cd07d;margin-right:4px;vertical-align:1px}
+.df-tabs i.red{background:#e0564a;color:#fff}
+.df-pane{display:flex;flex-direction:column;gap:10px;min-height:120px}
+.df-pane .dg-flist{border-radius:18px;background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.07)}
+.df-pane .dg-frow{padding:10px 12px;gap:12px}.df-pane .dg-frow .dg-av{width:44px;height:44px}
+.df-pane .dg-sbtn{height:34px;border-radius:999px;padding:0 14px}.df-pane .dg-sbtn.ic{width:34px;padding:0;display:grid;place-items:center}
+.df-pane .dg-sbtn.go{border:0;background:linear-gradient(180deg,#f6d77d,#e3b24c);color:#2b1d12}
+.df-search{display:flex;align-items:center;gap:10px;height:44px;padding:0 14px;border-radius:999px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.1)}
+.df-search svg{width:18px;height:18px;opacity:.6;flex:none}.df-search input{flex:1;min-width:0;border:0;background:none;color:#fff;font:600 14px Outfit,system-ui,sans-serif;outline:none}
+.df-empty{display:flex;flex-direction:column;align-items:center;gap:4px;padding:22px 14px;text-align:center;border-radius:18px;border:1px dashed rgba(255,255,255,.14)}
+.df-empty b{font:700 15px Outfit,system-ui,sans-serif}.df-empty span{font-size:13px;color:rgba(244,241,232,.65);max-width:260px}
+.df-pane .dg-solo{margin:2px 0 0}
+.df-search input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
+@media (orientation:landscape) and (max-height:560px){
+  .dg-online>div.dg-o-friends{max-width:660px!important;display:grid!important;grid-template-columns:1fr 1fr;column-gap:12px;row-gap:10px}
+  .dg-o-friends>.df-head,.dg-o-friends>.df-tabs,.dg-o-friends>.df-pane{grid-column:1/-1}
+  .dg-o-friends .df-code{padding:8px 12px}.dg-o-friends .df-code b{font-size:18px}.dg-o-friends .df-add{align-self:center}
+}
+#game.turned .dg-online>div.dg-o-friends{max-width:660px!important;display:grid!important;grid-template-columns:1fr 1fr;column-gap:12px;row-gap:10px}
+#game.turned .dg-o-friends>.df-head,#game.turned .dg-o-friends>.df-tabs,#game.turned .dg-o-friends>.df-pane{grid-column:1/-1}
+#game.turned .dg-o-friends .df-code{padding:8px 12px}#game.turned .dg-o-friends .df-code b{font-size:18px}#game.turned .dg-o-friends .df-add{align-self:center}
+
+
 /* Update popups: "Update available" and "What's new" */
 #pop{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:16px;background:rgba(4,22,27,.62);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 #pop.hidden{display:none}
