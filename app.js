@@ -1,6 +1,6 @@
 /* Shai Digu: a small host around the game (lib/digu.js).
    It gives the game a toast, full screen (Android app), sideways play, updates and offline use. */
-const APP_VER = "2.9";
+const APP_VER = "3.0";
 const GAME = { g: "Digu", src: "lib/digu.js", build: 37 }; // g is the game's global name (window.Digu); build must match lib/digu.js
 // The Digu server (Supabase edge function "digu"). The address and publishable key are public by design:
 // the tables are only read and written by the function itself.
@@ -144,6 +144,11 @@ const notesBetween = (all, from, to) => Object.keys(all || {}).filter(v => newer
   .flatMap(v => (all[v].items || []));
 function popup({ kick, title, items = [], go, goText, later = "Later" }){
   const el = $("#pop");
+  // A round gold icon: a gift for what's new, a phone for a new Android app, a download arrow for an update
+  const ic = /^Updated/.test(kick) ? '<path d="M20 12v9H4v-9M2 7h20v5H2zM12 22V7M12 7H7.5a2.5 2.5 0 1 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 1 0 0-5C13 2 12 7 12 7z"/>'
+    : /Android/.test(kick) ? '<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/>'
+    : '<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>';
+  el.querySelector(".pic").innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ic}</svg>`;
   el.querySelector(".pk").textContent = kick; el.querySelector("h3").textContent = title;
   el.querySelector("ul").innerHTML = items.slice(0, 6).map(t => `<li>${escT(t)}</li>`).join("");
   el.querySelector("ul").classList.toggle("hidden", !items.length);

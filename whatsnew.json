@@ -1,4 +1,10 @@
 {
+ "3.0": {
+  "items": [
+   "Update popups have a fresh look: a gold icon, a tidy list of what's new with ticks, and one big button.",
+   "Every screen in Shai Digu now shares the same modern style."
+  ]
+ },
  "2.9": {
   "items": [
    "New confirm popups: a clear icon, the question in the middle, and one big button with Keep playing underneath."
