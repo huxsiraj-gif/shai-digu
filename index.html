@@ -795,6 +795,22 @@ body.turned #toast.show{transform:translate(-50%,-50%) rotate(90deg)}
 .dg-cin:focus{border-color:#f3c95c!important;box-shadow:0 0 0 3px rgba(243,201,92,.18)}
 .dg-cform .btn{position:absolute;right:5px;top:5px;width:40px!important;height:40px!important;background:linear-gradient(180deg,#f6d77d,#e3b24c)!important;color:#2b1d12!important}
 
+
+/* ===== Modern confirm popups (2.9) ===== */
+.dg-confirm>div.dg-cbox{max-width:340px!important;padding:22px 18px 10px!important;border-radius:26px!important;text-align:center!important;align-items:center;gap:8px!important;
+  background:linear-gradient(180deg,rgba(14,58,66,.98),rgba(7,36,42,.98))!important;border:1px solid rgba(255,255,255,.08)!important;box-shadow:0 24px 60px rgba(0,0,0,.55)!important;animation:popIn .3s cubic-bezier(.2,.9,.3,1.2)}
+.dk-ic{display:grid;place-items:center;width:58px;height:58px;border-radius:50%;margin-bottom:6px}
+.dk-ic svg{width:26px;height:26px}
+.dk-ic.warn{background:rgba(224,86,74,.24);color:#ff9d92;box-shadow:0 0 0 6px rgba(224,86,74,.07)}
+.dk-ic.go{background:rgba(243,201,92,.24);color:#f6d77d;box-shadow:0 0 0 6px rgba(243,201,92,.07)}
+.dg-cbox h3{font:800 20px/1.25 Outfit,system-ui,sans-serif!important;color:#fff!important}
+.sol-win .dg-cbox .dg-lead{text-align:center!important;margin:0 0 10px!important;font:500 13.5px/1.45 Outfit,system-ui,sans-serif;color:rgba(244,241,232,.72)}
+.sol-win .dg-cbox .btn.dk-ok{width:100%;min-height:52px;border-radius:16px;font:800 16px Outfit,system-ui,sans-serif;padding:0 20px}
+.sol-win .dg-cbox .btn.dg-danger.dk-ok{background:linear-gradient(180deg,#ee7768,#cc4a3c);color:#fff;box-shadow:0 8px 20px rgba(204,74,60,.3)}
+.sol-win .dg-cbox .btn.dg-go.dk-ok{background:linear-gradient(180deg,#f6d77d,#e3b24c);color:#2b1d12}
+.dk-no{width:100%;min-height:46px;border:0;border-radius:14px;background:none;color:rgba(244,241,232,.75);font:700 14px Outfit,system-ui,sans-serif;cursor:pointer}
+.dk-no:active{background:rgba(255,255,255,.08)}
+
 /* Update popups: "Update available" and "What's new" */
 #pop{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:16px;background:rgba(4,22,27,.62);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 #pop.hidden{display:none}

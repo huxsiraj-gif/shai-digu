@@ -1,4 +1,9 @@
 {
+ "2.9": {
+  "items": [
+   "New confirm popups: a clear icon, the question in the middle, and one big button with Keep playing underneath."
+  ]
+ },
  "2.8": {
   "items": [
    "A new table chat: the faces of everyone at the table, pictures next to messages, gold quick-reply chips and a send button inside the message box."
