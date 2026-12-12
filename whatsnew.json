@@ -1,4 +1,9 @@
 {
+ "3.27": {
+  "items": [
+   "Computer players slow down so you can follow every move: a moment to take a card, a moment more to throw (about 3 seconds a turn), against the computer and at friends tables."
+  ]
+ },
  "3.26": {
   "items": [
    "No more second \"You\" by the buttons: you're in the players row at the top.",
