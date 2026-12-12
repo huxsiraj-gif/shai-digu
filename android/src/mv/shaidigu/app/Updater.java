@@ -68,10 +68,14 @@ class Updater {
     }
 
     /** Checks the website in the background; tells the listener what it finds. */
-    void check(final Listener listener) {
+    void check(final Listener listener) { check(listener, null); }
+
+    /** The same, then runs after (on this background thread) whether or not anything was found. */
+    void check(final Listener listener, final Runnable after) {
         new Thread(new Runnable() {
             public void run() {
                 try { checkNow(listener); } catch (Exception ignored) { } // offline or interrupted: try again next time
+                if (after != null) after.run();
             }
         }).start();
     }

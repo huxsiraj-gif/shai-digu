@@ -1,7 +1,7 @@
 /* Shai Digu: a small host around the game (lib/digu.js).
    It gives the game a toast, full screen (Android app), sideways play, updates and offline use. */
-const APP_VER = "1.1";
-const GAME = { g: "Digu", src: "lib/digu.js", build: 19 }; // g is the game's global name (window.Digu); build must match lib/digu.js
+const APP_VER = "1.2";
+const GAME = { g: "Digu", src: "lib/digu.js", build: 20 }; // g is the game's global name (window.Digu); build must match lib/digu.js
 // The Digu server (Supabase edge function "digu"). The address and publishable key are public by design:
 // the tables are only read and written by the function itself.
 const SB_URL = "https://kxwuhibzlhdfaytufksu.supabase.co", SB_KEY = "sb_publishable_ac1NB_PiDL6bAqJlCjlyyg_A-ijh2SL";
@@ -64,12 +64,26 @@ const opts = {
   turn: () => setGameTurn(!gameWantTurn()), wantTurn: gameWantTurn, turned: gameTurned,
   canFull: canFullscreen, isFull: () => fsOn, full: () => setFullscreen(!fsOn),
   sb: { url: SB_URL, key: SB_KEY },
+  about: () => `Version ${APP_VER}` + (inAndroidApp ? ` · Android app ${apkVer() || "1.0"}` : " · website"),
+  refresh,
 };
+// The Android app's version (its bridge says, or the app name in its user agent).
+function apkVer(){ try { if (appBridge?.version) return appBridge.version(); } catch {} return appBridge?.exit ? "1.1" : "1.0"; }
+// Refresh: look for a newer version now and reload. The Android app downloads it first (Updater.java).
+async function refresh(){
+  toast("Checking for updates…");
+  if (appBridge?.refresh) { try { appBridge.refresh(); return; } catch {} }
+  try {
+    const j = await (await fetch("version.json?t=" + Date.now(), { cache: "no-store" })).json();
+    if (!inAndroidApp && newerVer(j.version, APP_VER)) { const r = await navigator.serviceWorker?.getRegistration(); await r?.update(); }
+  } catch {}
+  location.reload();
+}
 // The load screen stays at least a moment, so its cards can fan out, then fades into the game.
 const shownAt = performance.now();
 function hideSplash(){
   const sp = $("#splash"); if (!sp) return;
-  setTimeout(() => sp.classList.add("out"), Math.max(0, 1400 - (performance.now() - shownAt)));
+  setTimeout(() => sp.classList.add("out"), Math.max(0, 2800 - (performance.now() - shownAt)));
 }
 // Leave: save the game; the Android app closes, the website shows the logo with "Your game is saved" and Play.
 function leave(){

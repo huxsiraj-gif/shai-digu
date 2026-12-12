@@ -41,6 +41,7 @@ public class MainActivity extends Activity {
     private boolean pageLoaded = false;
     private String pendingJs = "";      // update notices that arrived before the page was ready
     private long lastCheck = 0;
+    private String versionName = "";
 
     /** What the game can ask of the phone: full screen, a short buzz and closing the app. */
     public class Bridge {
@@ -56,6 +57,24 @@ public class MainActivity extends Activity {
         public void exit() {
             runOnUiThread(new Runnable() {
                 public void run() { finish(); }
+            });
+        }
+
+        /** The app's version, shown in the game's menu. */
+        @JavascriptInterface
+        public String version() { return versionName; }
+
+        /** "Refresh" in the game: look for a new version now (downloading it), then reload the page. */
+        @JavascriptInterface
+        public void refresh() {
+            lastCheck = System.currentTimeMillis();
+            updater.check(new Updater.Listener() {
+                public void ready(String version) { }
+                public void apkAvailable(String url, String version) { tellPage("window.__apkUpdate && window.__apkUpdate(" + JSONObject.quote(url) + "," + JSONObject.quote(version) + ")"); }
+            }, new Runnable() {
+                public void run() {
+                    runOnUiThread(new Runnable() { public void run() { pageLoaded = false; web.reload(); } });
+                }
             });
         }
 
@@ -98,7 +117,10 @@ public class MainActivity extends Activity {
         applySystemBars();
 
         int apkVersion = 0;
-        try { apkVersion = getPackageManager().getPackageInfo(getPackageName(), 0).versionCode; } catch (Exception ignored) { }
+        try {
+            apkVersion = getPackageManager().getPackageInfo(getPackageName(), 0).versionCode;
+            versionName = getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+        } catch (Exception ignored) { }
         updater = new Updater(this, apkVersion);
         updater.tidy();
 
@@ -112,7 +134,7 @@ public class MainActivity extends Activity {
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
         s.setMediaPlaybackRequiresUserGesture(false); // the turn chime
-        s.setUserAgentString(s.getUserAgentString() + " ShaiDiguApp/1.0");
+        s.setUserAgentString(s.getUserAgentString() + " ShaiDiguApp/" + versionName);
         // Only the app's own pages are ever shown here (other links open in the browser).
         web.addJavascriptInterface(new Bridge(), "ShaiDiguApp");
 
