@@ -1,4 +1,10 @@
 {
+ "1.9": {
+  "items": [
+   "A cleaner, modern table: one compact tool bar, the title on one line, evenly spaced players and cards.",
+   "The buttons at the bottom line up with your picture."
+  ]
+ },
  "1.8": {
   "items": [
    "Invites now reach you as a notification even when the game is closed (with the new Android app).",
