@@ -916,6 +916,27 @@ body.turned #pop .pbox{transform:rotate(90deg);max-width:min(360px,calc(100vh - 
 @keyframes dgStPulse{to{box-shadow:0 0 22px rgba(243,201,92,.6)}}
 @media (prefers-reduced-motion:reduce){.dg-area.wide .dg-me .dg-seat.me.on .dg-st{animation:none}}
 @media (max-height:420px){.dg-area.wide .dg-me .dg-seat.me{padding:8px!important;row-gap:6px!important}.dg-area.wide .dg-me .dg-seat.me>.dg-av{width:38px!important;height:38px!important}.dg-area.wide .dg-me .dg-who b em{font-size:18px}}
+
+/* ===== Modern opponent seats (3.4) ===== */
+.dg-pts{font-style:normal}.dg-play{display:none}
+.dg-area.wide .dg-opps .dg-seat{position:relative;display:grid!important;grid-template-columns:auto minmax(0,1fr)!important;grid-template-rows:auto auto!important;column-gap:11px!important;row-gap:4px!important;align-items:center;
+  min-width:150px;padding:8px 14px 8px 8px!important;border-radius:18px!important;border:1px solid rgba(255,255,255,.09)!important;background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.025))!important;box-shadow:0 8px 20px rgba(0,0,0,.18)}
+.dg-area.wide .dg-opps .dg-seat>.dg-av{grid-row:1/3;width:42px!important;height:42px!important}
+.dg-area.wide .dg-opps .dg-seat>b{grid-column:2;align-self:end;margin:0!important;font:700 14px/1.1 Outfit,system-ui,sans-serif!important;color:#fff}
+.dg-area.wide .dg-opps .dg-seat>small{grid-column:2;align-self:start;display:flex;align-items:center;gap:5px;font:600 11px Outfit,system-ui,sans-serif!important;color:rgba(244,241,232,.55);opacity:1!important}
+.dg-area.wide .dg-pts{font:700 11px/1 Outfit,system-ui,sans-serif;padding:3px 7px;border-radius:999px;background:rgba(255,255,255,.08);color:rgba(244,241,232,.75)}
+.dg-area.wide .dg-pts.up{background:rgba(76,208,125,.16);color:#9be3b0}.dg-area.wide .dg-pts.down{background:rgba(224,86,74,.16);color:#ff9d92}
+/* cards in hand: a small white card with the count */
+.dg-area.wide .dg-opps .dg-n{right:-7px!important;bottom:-4px!important;left:auto!important;top:auto!important;transform:none!important;min-width:18px;height:22px;padding:0 3px!important;display:grid;place-items:center;border-radius:4px!important;
+  background:linear-gradient(160deg,#fff,#efe7d6)!important;color:#1c2430!important;font:800 10.5px/1 Outfit,system-ui,sans-serif!important;box-shadow:0 2px 5px rgba(0,0,0,.35),0 0 0 1px rgba(0,0,0,.08)!important;border:0!important}
+/* whose turn */
+.dg-area.wide .dg-opps .dg-seat.on{border-color:rgba(243,201,92,.75)!important;background:linear-gradient(180deg,rgba(243,201,92,.2),rgba(243,201,92,.05))!important;box-shadow:0 0 0 1px rgba(243,201,92,.25),0 8px 22px rgba(243,201,92,.15)}
+.dg-area.wide .dg-opps .dg-seat.on>b{color:#f6d77d!important}
+.dg-area.wide .dg-play{display:block;position:absolute;top:-8px;right:10px;font:800 9px/1 Outfit,system-ui,sans-serif;font-style:normal;letter-spacing:.1em;text-transform:uppercase;padding:4px 7px;border-radius:999px;background:linear-gradient(180deg,#f6d77d,#e3b24c);color:#2b1d12;box-shadow:0 3px 8px rgba(0,0,0,.3);animation:dgPlay 1.2s ease-in-out infinite alternate}
+@keyframes dgPlay{to{transform:translateY(-2px)}}
+@media (prefers-reduced-motion:reduce){.dg-area.wide .dg-play{animation:none}}
+.dg-area.wide .dg-opps .dg-seat.away{opacity:.6}
+@media (max-height:380px){.dg-area.wide .dg-opps .dg-seat{min-width:0;padding:6px 12px 6px 6px!important}.dg-area.wide .dg-opps .dg-seat>.dg-av{width:36px!important;height:36px!important}}
 </style>
 </head>
 <body>
