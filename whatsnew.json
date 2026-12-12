@@ -1,4 +1,10 @@
 {
+ "3.18": {
+  "items": [
+   "Play's waiting room shows friends who are online, with an Invite button to play together.",
+   "No friends online? You play the computer straight away."
+  ]
+ },
  "3.17": {
   "items": [
    "Play now opens a waiting room: see your three computer opponents, pick other opponents and the rounds, then tap Start game.",

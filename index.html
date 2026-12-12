@@ -1115,6 +1115,19 @@ body:not(.turned) #toast.show{transform:translateX(-50%)}
 #game.turned .dg-o-solo>:not(.dl-head):not(.dg-lseats){grid-column:2}
 #game.turned .dg-o-solo .dg-lseats.n4{grid-template-columns:repeat(2,minmax(0,1fr))}
 .dg-o-solo .dl-head{justify-content:flex-start!important}.dg-o-solo .dl-head .dg-x{position:static!important;flex:none;margin:0}
+
+/* Play's waiting room: friends online (3.18) */
+.dl-fr{display:flex;flex-direction:column;gap:7px;padding:11px 12px;border-radius:18px;background:rgba(74,222,128,.06);border:1px solid rgba(74,222,128,.22)}
+.dl-fr .dm-sec em.on{display:flex;align-items:center;gap:5px;font:700 11px Outfit,system-ui,sans-serif;font-style:normal;color:#86efac}
+.dl-fr .dm-sec em.on i{width:7px;height:7px;border-radius:50%;background:#4ade80}
+.dl-frh{font:600 11px/1.35 Outfit,system-ui,sans-serif;color:rgba(244,241,232,.55)}
+.dl-or{display:flex;align-items:center;gap:10px;color:rgba(244,241,232,.5);font:700 11px Outfit,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.dl-or::before,.dl-or::after{content:"";flex:1;height:1px;background:rgba(255,255,255,.12)}
+.dl-none{display:flex;align-items:center;gap:8px;margin:0;padding:8px 12px;border-radius:14px;background:rgba(0,0,0,.18);color:rgba(244,241,232,.65);font:600 12px/1.35 Outfit,system-ui,sans-serif}
+.dl-none svg{width:16px;height:16px;flex:none;color:#f3c95c}
+@media (orientation:landscape) and (max-height:560px){.dg-o-solo>.dl-fr,.dg-o-solo>.dl-or,.dg-o-solo>.dl-none{grid-column:2}}
+@media (orientation:landscape) and (max-height:560px){.dg-o-solo .dl-frh,.dg-o-solo>.dl-or{display:none}.dg-o-solo .dl-fr{padding:8px 10px;gap:5px}.dg-o-solo .dl-fr .dg-frow{padding:6px 8px}.dg-o-solo .dl-shuffle{padding:6px 12px}}
+#game.turned .dg-o-solo .dl-frh,#game.turned .dg-o-solo>.dl-or{display:none}
 </style>
 </head>
 <body>
