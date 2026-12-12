@@ -1173,6 +1173,10 @@ body:not(.turned) #toast.show{transform:translateX(-50%)}
   background:conic-gradient(from 0deg,transparent calc(var(--t,1)*360deg),rgba(4,24,28,.62) 0)}
 .dg-av.low .dg-sweep{background:conic-gradient(from 0deg,transparent calc(var(--t,1)*360deg),rgba(120,20,16,.6) 0)}
 .dg-av .dg-n,.dg-av .dg-you{z-index:2}
+
+/* Standing up you're in the players row, so no second "you" by the buttons; the top bar shows the round (points are in the row) */
+.dg-area:not(.wide) .dg-me .dg-seat{display:none}
+@media (max-width:520px){#diguRoot .sol-pills .dg-score{display:none}#diguRoot .sol-pills .dg-round{display:inline-flex!important}}
 </style>
 </head>
 <body>

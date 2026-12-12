@@ -1,4 +1,10 @@
 {
+ "3.26": {
+  "items": [
+   "No more second \"You\" by the buttons: you're in the players row at the top.",
+   "The top bar now shows the round (for example Round 2 of 5); everyone's points are in the players row."
+  ]
+ },
  "3.25": {
   "items": [
    "Results screen: the column for this round's points is now called Points (Round is the game number), next to Total."
