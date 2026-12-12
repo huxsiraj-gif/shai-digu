@@ -1,4 +1,9 @@
 {
+ "3.30": {
+  "items": [
+   "Reopening the app at a friends table is more reliable: a slow or busy moment no longer loses your seat. The game tries again, and Back to table stays on the main page until it gets through."
+  ]
+ },
  "3.29": {
   "items": [
    "Rounds always end now: when the pack runs out, the discard pile is shuffled into a new pack once. If that runs out too, the round is a draw and nobody scores."
