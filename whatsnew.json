@@ -1,4 +1,9 @@
 {
+ "3.1": {
+  "items": [
+   "A new load screen: a soft gold glow behind the cards, drifting card suits and a loading bar."
+  ]
+ },
  "3.0": {
   "items": [
    "Update popups have a fresh look: a gold icon, a tidy list of what's new with ticks, and one big button.",

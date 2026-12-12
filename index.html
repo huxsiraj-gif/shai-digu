@@ -840,10 +840,36 @@ body.turned #pop .pbox{transform:rotate(90deg);max-width:min(360px,calc(100vh - 
 #pop li::after{content:"";position:absolute;left:6.5px;top:14px;width:5px;height:8px;border:solid #2b1d12;border-width:0 2px 2px 0;transform:rotate(45deg)}
 #pop .pgo{min-height:52px;border-radius:16px;border:0}#pop .pgo:focus{outline:none;box-shadow:0 0 0 3px rgba(243,201,92,.3),0 8px 20px rgba(0,0,0,.3)}
 #pop .plater{width:100%;border-radius:14px;margin-top:2px}#pop .plater:active{background:rgba(255,255,255,.08)}
+
+/* ===== Modern splash (3.1) ===== */
+#splash{background:radial-gradient(90% 60% at 50% 42%,#1a7c8c 0%,#0f5463 35%,#0a3a45 68%,#05222a 100%)!important;gap:8px}
+#splash::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 90% at 50% 45%,transparent 55%,rgba(0,0,0,.45) 100%)}
+.sp-suits{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.sp-suits i{position:absolute;bottom:-60px;font:400 34px/1 system-ui,sans-serif;font-style:normal;color:rgba(255,255,255,.06);animation:spDrift 9s linear infinite}
+.sp-suits i:nth-child(2n){color:rgba(243,120,110,.08)}
+.sp-suits i:nth-child(1){left:8%;animation-delay:0s;font-size:30px}.sp-suits i:nth-child(2){left:22%;animation-delay:-3s;font-size:42px}
+.sp-suits i:nth-child(3){left:38%;animation-delay:-6s;font-size:26px}.sp-suits i:nth-child(4){left:55%;animation-delay:-1.5s;font-size:38px}
+.sp-suits i:nth-child(5){left:70%;animation-delay:-4.5s;font-size:30px}.sp-suits i:nth-child(6){left:84%;animation-delay:-7.5s;font-size:44px}
+.sp-suits i:nth-child(7){left:92%;animation-delay:-2.2s;font-size:24px}.sp-suits i:nth-child(8){left:2%;animation-delay:-5.2s;font-size:36px}
+@keyframes spDrift{from{transform:translateY(0) rotate(0)}to{transform:translateY(calc(-100vh - 120px)) rotate(200deg)}}
+.sp-glow{position:absolute;left:50%;top:calc(50% - 70px);width:min(80vw,340px);height:min(80vw,340px);transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,rgba(243,201,92,.28),rgba(243,201,92,.08) 45%,transparent 70%);animation:spBreathe 2.6s ease-in-out infinite alternate}
+@keyframes spBreathe{from{opacity:.65;transform:translate(-50%,-50%) scale(.92)}to{opacity:1;transform:translate(-50%,-50%) scale(1.04)}}
+#splash svg{position:relative;z-index:1}
+#splash h1{z-index:1;margin-top:22px!important;font-weight:800!important;letter-spacing:.03em!important;filter:drop-shadow(0 4px 14px rgba(0,0,0,.35))}
+#splash p{z-index:1;letter-spacing:.26em!important}
+#splash .sp-bar{display:block!important;position:relative;z-index:1;width:min(46vw,170px);height:4px;margin-top:30px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden;gap:0}
+#splash .sp-fill{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:inherit;background:linear-gradient(90deg,#f6d77d,#e3b24c);opacity:1!important;animation:spFill 2.6s cubic-bezier(.3,.6,.2,1) .3s forwards!important;box-shadow:0 0 12px rgba(243,201,92,.6)}
+@keyframes spFill{to{width:100%}}
+.sp-ver{position:absolute;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:1;font:600 11px Outfit,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:rgba(244,241,232,.38)}
+#splash.bye .sp-bar{display:none!important}
+#splash.bye .play{border-radius:16px!important;min-width:200px!important;min-height:54px!important;box-shadow:0 10px 26px rgba(0,0,0,.35),0 0 0 1px rgba(255,255,255,.15) inset!important}
+@media (prefers-reduced-motion:reduce){.sp-suits i,.sp-glow{animation:none!important}.sp-suits{display:none}#splash .sp-fill{animation:none!important;width:100%}}
 </style>
 </head>
 <body>
 <div id="splash" role="status" aria-label="Loading Shai Digu">
+  <div class="sp-suits" aria-hidden="true"><i>♠</i><i>♥</i><i>♦</i><i>♣</i><i>♥</i><i>♠</i><i>♦</i><i>♣</i></div><div class="sp-glow" aria-hidden="true"></div>
   <svg viewBox="0 0 512 420" aria-hidden="true">
     <defs>
       <linearGradient id="spCard" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#f4ecdc"/></linearGradient>
@@ -855,8 +881,9 @@ body.turned #pop .pbox{transform:rotate(90deg);max-width:min(360px,calc(100vh - 
   </svg>
   <h1>Shai Digu</h1>
   <p><span class="t1">The Maldivian card game</span><span class="t2">Your game is saved</span></p>
-  <div class="dots"><i></i><i></i><i></i></div>
+  <div class="dots sp-bar" aria-hidden="true"><i class="sp-fill"></i></div>
   <button class="btn play" type="button">Play</button>
+  <small class="sp-ver"></small>
 </div>
 <div id="game" class="dg" role="main" aria-label="Shai Digu"><div id="diguRoot"></div></div>
 <div id="pop" class="hidden" role="dialog" aria-modal="true" aria-labelledby="popT"><div class="pbox">

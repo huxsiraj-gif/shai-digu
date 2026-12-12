@@ -1,6 +1,6 @@
 /* Shai Digu: a small host around the game (lib/digu.js).
    It gives the game a toast, full screen (Android app), sideways play, updates and offline use. */
-const APP_VER = "3.0";
+const APP_VER = "3.1";
 const GAME = { g: "Digu", src: "lib/digu.js", build: 37 }; // g is the game's global name (window.Digu); build must match lib/digu.js
 // The Digu server (Supabase edge function "digu"). The address and publishable key are public by design:
 // the tables are only read and written by the function itself.
@@ -98,6 +98,7 @@ async function refresh(){
 }
 // The load screen stays at least a moment, so its cards can fan out, then fades into the game.
 const shownAt = performance.now();
+{ const v = $("#splash .sp-ver"); if (v) v.textContent = "Version " + APP_VER; }
 function hideSplash(){
   const sp = $("#splash"); if (!sp) return;
   setTimeout(() => sp.classList.add("out"), Math.max(0, 2800 - (performance.now() - shownAt)));
