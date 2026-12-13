@@ -16,6 +16,10 @@
 //   POST { a: "history", pid, pkey } → { history }   (your saved matches, newest first)
 //   POST { a: "hclear", pid, pkey } → { ok }
 //   Only games with real players (friends tables) are saved, by the server itself, for everyone at the table with a profile.
+//   Owner only (friend codes or profile ids listed in the DIGU_OWNER secret, comma separated):
+//   POST { a: "admin", pid, pkey, q? } → { stats, players, tables }
+//   POST { a: "aplayer", pid, pkey, id, do: "rename"|"hide"|"unhide"|"ban"|"unban"|"delete", name? } → { ok }
+//   POST { a: "atable", pid, pkey, code, do: "close"|"clearchat" } → { ok }
 //   POST { a: "push", pid, pkey, token } → { ok }   (the Android app's Firebase push address, for instant invite notifications)
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -266,11 +270,18 @@ const newTag = () => Array.from({ length: 6 }, () => TAGC[rnd(TAGC.length)]).joi
 const ONLINE_P = 70000;
 async function player(pid: unknown, pkey: unknown) {
   const id = String(pid || ""); if (!/^[0-9a-f-]{36}$/.test(id)) return null;
-  const { data } = await db.from("digu_players").select("id,h,name,tag,stats,seen").eq("id", id).maybeSingle();
+  const { data } = await db.from("digu_players").select("id,h,name,tag,stats,seen,banned").eq("id", id).maybeSingle();
   if (!data || data.h !== await sha(String(pkey || ""))) return null;
+  if (data.banned) throw new Oops("This profile was removed by the app's owner. Contact huxsiraj@gmail.com if you think this is a mistake.");
   return data as { id: string; h: string; name: string; tag: string; stats: Record<string, number>; seen: string };
 }
 async function needPlayer(b: Record<string, unknown>) { const p = await player(b.pid, b.pkey); if (!p) throw new Oops("Your profile wasn't found — set your name again"); return p; }
+// The app's owner: friend codes (or profile ids) in the DIGU_OWNER secret
+const isAdmin = (p: { id: string; tag?: string } | null | undefined) => {
+  if (!p) return false;
+  const l = (Deno.env.get("DIGU_OWNER") || "").split(",").map(x => x.trim().toUpperCase()).filter(Boolean);
+  return l.includes(p.id.toUpperCase()) || (!!p.tag && l.includes(p.tag.toUpperCase()));
+};
 const pair = (x: string, y: string) => x < y ? { a: x, b: y } : { a: y, b: x };
 async function friendsOf(me: { id: string; name: string; tag: string; stats: Record<string, number> }, withPeople = false) {
   const [{ data: fa }, { data: fb }] = await Promise.all([
@@ -300,12 +311,12 @@ async function friendsOf(me: { id: string; name: string; tag: string; stats: Rec
   let all: unknown[] | undefined;
   if (withPeople) {
     const linked = new Set(ids);
-    const { data } = await db.from("digu_players").select("id,name,tag,seen,av").neq("id", me.id)
+    const { data } = await db.from("digu_players").select("id,name,tag,seen,av").neq("id", me.id).eq("banned", false).eq("hidden", false)
       .order("seen", { ascending: false }).limit(500); // every player with a profile, most recently active first
     all = (data || []).filter((x: any) => !linked.has(x.id)).slice(0, 400)
       .map((x: any) => ({ id: x.id, name: x.name, tag: x.tag, av: x.av ?? null, online: now - Date.parse(x.seen) < ONLINE_P, seen: x.seen }));
   }
-  return { me: { pid: me.id, name: me.name, tag: me.tag, stats: me.stats || {} }, ...out, invites, ...(all ? { people: all } : {}) };
+  return { me: { pid: me.id, name: me.name, tag: me.tag, stats: me.stats || {}, ...(isAdmin(me) ? { admin: true } : {}) }, ...out, invites, ...(all ? { people: all } : {}) };
 }
 async function friendAction(a: string, b: Record<string, unknown>) {
   if (a === "profile") {
@@ -332,6 +343,46 @@ async function friendAction(a: string, b: Record<string, unknown>) {
     return { history: (data || []).map((r: any) => ({ ...r.entry, uid: r.uid, at: Date.parse(r.at) })) };
   }
   if (a === "hclear") { await db.from("digu_history").delete().eq("pid", me.id); return { ok: true }; }
+  if (a === "admin" || a === "aplayer" || a === "atable") {
+    if (!isAdmin(me)) throw new Oops("Only the app's owner can do that");
+    if (a === "admin") {
+      const now = Date.now(), day = new Date(now - 86400000).toISOString(), week = new Date(now - 7 * 86400000).toISOString();
+      const cnt = async (f: (q: any) => any) => (await f(db.from("digu_players").select("id", { count: "exact", head: true }))).count || 0;
+      const [all, today, wk, banned] = await Promise.all([cnt(q => q), cnt(q => q.gt("seen", day)), cnt(q => q.gt("seen", week)), cnt(q => q.eq("banned", true))]);
+      const q = clean(b.q).toLowerCase();
+      let pq = db.from("digu_players").select("id,name,tag,seen,created_at,av,stats,banned,hidden").order("seen", { ascending: false }).limit(200);
+      if (q) pq = pq.or(`name.ilike.*${q.replace(/[%*,().]/g, "")}*,tag.ilike.*${q.replace(/[%*,().]/g, "")}*`);
+      const { data: ps } = await pq;
+      const { data: ts } = await db.from("digu_tables").select("code,state,updated_at").gt("updated_at", day).order("updated_at", { ascending: false }).limit(60);
+      const tables = (ts || []).filter((t: any) => t.state?.status !== "closed").map((t: any) => ({ code: t.code, status: t.state.status, round: t.state.round, rounds: t.state.rounds,
+        players: (t.state.seats || []).filter(Boolean).map((x: any) => ({ name: x.name, bot: !!x.bot })), chat: (t.state.chat || []).length, at: t.updated_at }));
+      return { stats: { players: all, today, week: wk, banned, tables: tables.length, playing: tables.filter((t: any) => t.status === "play").length },
+        players: (ps || []).map((x: any) => ({ id: x.id, name: x.name, tag: x.tag, seen: x.seen, created: x.created_at, av: x.av ?? null, matches: x.stats?.matches || 0, banned: !!x.banned, hidden: !!x.hidden, owner: isAdmin(x) })), tables };
+    }
+    if (a === "aplayer") {
+      const id = String(b.id || ""), act = String(b.do || "");
+      if (!/^[0-9a-f-]{36}$/.test(id)) throw new Oops("Unknown player");
+      const { data: tp } = await db.from("digu_players").select("id,tag").eq("id", id).maybeSingle();
+      if (!tp) throw new Oops("That player wasn't found");
+      if (isAdmin(tp) && act !== "rename") throw new Oops("That's an owner profile");
+      if (act === "rename") { const name = clean(b.name); if (!name) throw new Oops("Type a name"); await db.from("digu_players").update({ name }).eq("id", id); }
+      else if (act === "hide" || act === "unhide") await db.from("digu_players").update({ hidden: act === "hide" }).eq("id", id);
+      else if (act === "ban" || act === "unban") await db.from("digu_players").update({ banned: act === "ban", push: null }).eq("id", id);
+      else if (act === "delete") await db.from("digu_players").delete().eq("id", id); // their friends, invites and history go with them
+      else throw new Oops("Unknown action");
+      return { ok: true };
+    }
+    const code = String(b.code || "").replace(/\D/g, "").slice(0, 6), act = String(b.do || "");
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const row = await read(code); if (!row) throw new Oops("No table with that code");
+      const s = row.state;
+      if (act === "close") { s.status = "closed"; s.msg = "The table was closed by the app's owner"; }
+      else if (act === "clearchat") s.chat = [];
+      else throw new Oops("Unknown action");
+      s.ev++; if (await write(code, row.v, s) != null) return { ok: true };
+    }
+    throw new Error("Busy table, try again");
+  }
   if (a === "invites") { // the Android app's background check while the game is closed: fresh invites only, and it doesn't mark you as online
     const now = Date.now(), out = [];
     const { data: inv } = await db.from("digu_invites").select("id,from_id,code,created_at").eq("to_id", me.id);
@@ -422,7 +473,7 @@ Deno.serve(async req => {
   try { b = await req.json(); } catch { return json({ error: "Bad request" }, 400); }
   const a = String(b.a || "");
   try {
-    if (["profile", "me", "add", "answer", "unfriend", "invite", "dismiss", "invites", "push", "history", "hclear"].includes(a)) return json(await friendAction(a, b));
+    if (["profile", "me", "add", "answer", "unfriend", "invite", "dismiss", "invites", "push", "history", "hclear", "admin", "aplayer", "atable"].includes(a)) return json(await friendAction(a, b));
     if (a === "create") {
       const name = clean(b.name); if (!name) throw new Oops("Type your name first");
       const n = [2, 3, 4].includes(Number(b.n)) ? Number(b.n) : 4, rounds = [3, 5, 7, 10, 0].includes(Number(b.rounds)) ? Number(b.rounds) : 5;

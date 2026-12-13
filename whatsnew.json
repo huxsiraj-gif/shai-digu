@@ -1,4 +1,9 @@
 {
+ "3.54": {
+  "items": [
+   "Behind-the-scenes improvements for keeping Digu friendly and safe."
+  ]
+ },
  "3.53": {
   "items": [
    "Friends → People now lists every player with a profile: send a friend request, and once they accept they're in your Friends list.",

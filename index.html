@@ -352,14 +352,14 @@ button{font:inherit;color:inherit;cursor:pointer}
 .dg-area:not(.wide) .dg-seat.me .dg-av{width:46px;height:46px}
 @media (max-width:520px){#diguRoot .sol-top .sb span{display:none}}
 #game.turned #diguRoot .sol-top .sb span{display:inline}
-.dg-over>div,.dg-help>div,.dg-hist>div,.dg-share>div,.dg-aboutpg>div,.dg-menu>div,.dg-online>div{max-width:360px!important;max-height:calc(100% - 32px);overflow:auto}
+.dg-over>div,.dg-help>div,.dg-hist>div,.dg-share>div,.dg-aboutpg>div,.dg-adminpg>div,.dg-menu>div,.dg-online>div{max-width:360px!important;max-height:calc(100% - 32px);overflow:auto}
 .dg-over>div{background:linear-gradient(180deg,#0f3d28,#0a2a1c)!important;color:#f4f1e8!important;border:1px solid rgba(243,201,92,.18)}
 .sol-win.dg-over h3{color:#f3c95c}
 .dg-over .dg-tbl th{color:rgba(244,241,232,.55)}.dg-over .dg-tbl td{border-top-color:rgba(255,255,255,.1)}.dg-over .dg-tbl tr.w td{color:#f3c95c}
 .dg-over .btn{background:linear-gradient(180deg,#f6d77d,#d9a73c);color:#2b1d12;font-weight:700}
 .dg-over .sol-trophy{font-size:34px;margin-bottom:2px}.dg-over h3{font-size:21px!important}.dg-over>div{padding:16px 20px!important}
 @media (max-height:500px){.dg-over>div{max-width:560px!important;display:grid;grid-template-columns:1fr 1fr;column-gap:16px;align-items:center}.dg-over .sol-trophy,.dg-over h3{grid-column:1/-1}.dg-over .sol-trophy{display:none}.dg-over .btn{grid-column:1/-1;justify-self:center}.dg-tbl{margin:0 0 10px;font-size:13px}.dg-tbl td{padding:3px 4px}}
-.dg-help>div.dg-howto,.dg-hist>div.dg-howto,.dg-share>div.dg-howto,.dg-aboutpg>div.dg-howto,.dg-menu>div.dg-howto,.dg-online>div.dg-howto{max-width:440px!important;background:linear-gradient(180deg,#0f3d28,#0a2a1c);color:#f4f1e8;border:1px solid rgba(243,201,92,.18);text-align:center;padding:20px 18px!important}
+.dg-help>div.dg-howto,.dg-hist>div.dg-howto,.dg-share>div.dg-howto,.dg-aboutpg>div.dg-howto,.dg-adminpg>div.dg-howto,.dg-menu>div.dg-howto,.dg-online>div.dg-howto{max-width:440px!important;background:linear-gradient(180deg,#0f3d28,#0a2a1c);color:#f4f1e8;border:1px solid rgba(243,201,92,.18);text-align:center;padding:20px 18px!important}
 .dg-kick{display:block;font:700 11px Outfit,system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#f3c95c;margin-bottom:6px}
 .sol-win .dg-howto h3{margin:0 0 6px;font:700 21px/1.2 Outfit,system-ui,sans-serif;color:#fff}
 .sol-win .dg-lead{margin:0 0 14px;font-size:13.5px;color:rgba(244,241,232,.75);line-height:1.45}
@@ -695,7 +695,7 @@ body.turned #toast.show{transform:translate(-50%,-50%) rotate(90deg)}
 
 
 /* ===== Modern How to play (2.6) ===== */
-.dg-help>div.dh-box,.dg-hist>div.dh-box,.dg-share>div.dh-box,.dg-aboutpg>div.dh-box{max-width:420px!important;padding:16px 14px 14px!important;border-radius:26px!important;text-align:start;display:flex;flex-direction:column;gap:12px;
+.dg-help>div.dh-box,.dg-hist>div.dh-box,.dg-share>div.dh-box,.dg-aboutpg>div.dh-box,.dg-adminpg>div.dh-box{max-width:420px!important;padding:16px 14px 14px!important;border-radius:26px!important;text-align:start;display:flex;flex-direction:column;gap:12px;
   background:linear-gradient(180deg,rgba(14,58,66,.97),rgba(7,36,42,.97))!important;border:1px solid rgba(255,255,255,.08)!important;box-shadow:0 24px 60px rgba(0,0,0,.5)!important}
 .dh-x{display:grid;place-items:center;width:40px;height:40px;flex:none;border-radius:13px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.08);color:#fff;cursor:pointer}.dh-x svg{width:20px;height:20px}
 .dh-goal{align-items:center;text-align:center;gap:8px}
@@ -1299,6 +1299,21 @@ button.dg-near{border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 /* 3.52: no card counts on players' pictures; footer contact links without the dotted underline */
 .dg-seat .dg-n{display:none!important}
 .dg-credit a{border-bottom:0!important;text-decoration:none!important}
+/* 3.54: owner admin */
+#diguRoot .dg-adminpg{z-index:2055}
+.da-list{display:flex;flex-direction:column;gap:8px}
+.da-p{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07)}
+.da-p.ban{opacity:.75;border-color:rgba(226,92,80,.4)}
+.da-pi{display:flex;flex-direction:column;gap:2px;min-width:0}.da-pi b{font:700 14.5px Outfit,system-ui,sans-serif;color:#fff;overflow-wrap:anywhere}.da-pi small{font:500 11.5px Outfit,system-ui,sans-serif;color:rgba(244,241,232,.55)}
+.da-pi em{font:800 9.5px Outfit,system-ui,sans-serif;font-style:normal;letter-spacing:.06em;text-transform:uppercase;padding:2px 6px;border-radius:999px;vertical-align:2px}
+.da-own{background:rgba(243,201,92,.2);color:#f6d77d}.da-bad{background:rgba(226,92,80,.25);color:#ffb4aa}.da-hid{background:rgba(255,255,255,.12);color:#e8e2d2}
+.da-acts{display:flex;flex-wrap:wrap;gap:6px}.da-acts .dg-sbtn{height:32px;padding:0 12px}
+.dg-sbtn.warn{background:rgba(226,92,80,.2)!important;color:#ffcfc8!important;border-color:rgba(226,92,80,.4)!important}
+.da-rrow,.da-srch{display:flex;gap:8px;align-items:center}.da-srch{margin:0 0 10px}
+.da-rrow input,.da-srch input{flex:1;min-width:0;height:40px;padding:0 14px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(0,0,0,.25);color:#fff;font:600 14px Outfit,system-ui,sans-serif;outline:none}
+.da-rrow input:focus,.da-srch input:focus{border-color:rgba(243,201,92,.6)}.da-srch input::placeholder{color:rgba(244,241,232,.45)}
+.da-rrow .dg-sbtn,.da-srch .dg-sbtn{height:40px;padding:0 16px;flex:none}
+.dp-admin{margin-top:8px;background:linear-gradient(180deg,rgba(243,201,92,.25),rgba(243,201,92,.1))!important;color:#ffe8a8!important}
 </style>
 </head>
 <body>
