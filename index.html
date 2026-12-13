@@ -352,14 +352,14 @@ button{font:inherit;color:inherit;cursor:pointer}
 .dg-area:not(.wide) .dg-seat.me .dg-av{width:46px;height:46px}
 @media (max-width:520px){#diguRoot .sol-top .sb span{display:none}}
 #game.turned #diguRoot .sol-top .sb span{display:inline}
-.dg-over>div,.dg-help>div,.dg-hist>div,.dg-menu>div,.dg-online>div{max-width:360px!important;max-height:calc(100% - 32px);overflow:auto}
+.dg-over>div,.dg-help>div,.dg-hist>div,.dg-share>div,.dg-aboutpg>div,.dg-menu>div,.dg-online>div{max-width:360px!important;max-height:calc(100% - 32px);overflow:auto}
 .dg-over>div{background:linear-gradient(180deg,#0f3d28,#0a2a1c)!important;color:#f4f1e8!important;border:1px solid rgba(243,201,92,.18)}
 .sol-win.dg-over h3{color:#f3c95c}
 .dg-over .dg-tbl th{color:rgba(244,241,232,.55)}.dg-over .dg-tbl td{border-top-color:rgba(255,255,255,.1)}.dg-over .dg-tbl tr.w td{color:#f3c95c}
 .dg-over .btn{background:linear-gradient(180deg,#f6d77d,#d9a73c);color:#2b1d12;font-weight:700}
 .dg-over .sol-trophy{font-size:34px;margin-bottom:2px}.dg-over h3{font-size:21px!important}.dg-over>div{padding:16px 20px!important}
 @media (max-height:500px){.dg-over>div{max-width:560px!important;display:grid;grid-template-columns:1fr 1fr;column-gap:16px;align-items:center}.dg-over .sol-trophy,.dg-over h3{grid-column:1/-1}.dg-over .sol-trophy{display:none}.dg-over .btn{grid-column:1/-1;justify-self:center}.dg-tbl{margin:0 0 10px;font-size:13px}.dg-tbl td{padding:3px 4px}}
-.dg-help>div.dg-howto,.dg-hist>div.dg-howto,.dg-menu>div.dg-howto,.dg-online>div.dg-howto{max-width:440px!important;background:linear-gradient(180deg,#0f3d28,#0a2a1c);color:#f4f1e8;border:1px solid rgba(243,201,92,.18);text-align:center;padding:20px 18px!important}
+.dg-help>div.dg-howto,.dg-hist>div.dg-howto,.dg-share>div.dg-howto,.dg-aboutpg>div.dg-howto,.dg-menu>div.dg-howto,.dg-online>div.dg-howto{max-width:440px!important;background:linear-gradient(180deg,#0f3d28,#0a2a1c);color:#f4f1e8;border:1px solid rgba(243,201,92,.18);text-align:center;padding:20px 18px!important}
 .dg-kick{display:block;font:700 11px Outfit,system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#f3c95c;margin-bottom:6px}
 .sol-win .dg-howto h3{margin:0 0 6px;font:700 21px/1.2 Outfit,system-ui,sans-serif;color:#fff}
 .sol-win .dg-lead{margin:0 0 14px;font-size:13.5px;color:rgba(244,241,232,.75);line-height:1.45}
@@ -695,7 +695,7 @@ body.turned #toast.show{transform:translate(-50%,-50%) rotate(90deg)}
 
 
 /* ===== Modern How to play (2.6) ===== */
-.dg-help>div.dh-box,.dg-hist>div.dh-box{max-width:420px!important;padding:16px 14px 14px!important;border-radius:26px!important;text-align:start;display:flex;flex-direction:column;gap:12px;
+.dg-help>div.dh-box,.dg-hist>div.dh-box,.dg-share>div.dh-box,.dg-aboutpg>div.dh-box{max-width:420px!important;padding:16px 14px 14px!important;border-radius:26px!important;text-align:start;display:flex;flex-direction:column;gap:12px;
   background:linear-gradient(180deg,rgba(14,58,66,.97),rgba(7,36,42,.97))!important;border:1px solid rgba(255,255,255,.08)!important;box-shadow:0 24px 60px rgba(0,0,0,.5)!important}
 .dh-x{display:grid;place-items:center;width:40px;height:40px;flex:none;border-radius:13px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.08);color:#fff;cursor:pointer}.dh-x svg{width:20px;height:20px}
 .dh-goal{align-items:center;text-align:center;gap:8px}
@@ -1238,6 +1238,24 @@ button.dg-near{border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 /* 3.44: on the way out the load screen's words and cards vanish first, so they never show over the main page's words */
 #splash.out{transition:opacity .4s ease .18s,visibility 0s linear .6s!important}
 #splash.out>*{opacity:0!important;transition:opacity .16s ease!important;animation:none!important}
+/* 3.45: share sheet and About page */
+#diguRoot .dg-aboutpg{z-index:2060}#diguRoot .dg-share{z-index:2070}
+.ds-text{margin:0;white-space:pre-wrap;word-break:break-word;font:500 12.5px/1.45 Outfit,system-ui,sans-serif;color:rgba(244,241,232,.8);background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:10px 12px;max-height:132px;overflow:auto}
+.ds-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ds-opt{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 6px;border-radius:16px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.06);color:#f4f1e8;text-decoration:none;font:700 12.5px Outfit,system-ui,sans-serif;cursor:pointer}
+.ds-opt svg{width:24px;height:24px}.ds-opt:active{background:rgba(255,255,255,.14)}
+.ds-opt.mail svg{color:#f6d77d}.ds-opt.wa svg{color:#5fd38a}.ds-opt.vb svg{color:#a48ef0}.ds-opt.sms svg{color:#7cc7f0}.ds-opt.fb svg{color:#6ea2ff}.ds-opt.tg svg{color:#5cc3f2}.ds-opt.x svg{color:#e8e2d2}
+.da-sec{display:flex;flex-direction:column;gap:8px;text-align:start}
+.da-sec h4{margin:0;font:800 15px Outfit,system-ui,sans-serif;color:#f6d77d}
+.da-sec p{margin:0;font:500 13px/1.5 Outfit,system-ui,sans-serif;color:rgba(244,241,232,.82)}
+.da-sec ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font:500 13px/1.45 Outfit,system-ui,sans-serif;color:rgba(244,241,232,.82)}
+.da-sec b{color:#fff}
+.da-row{display:flex;flex-wrap:wrap;gap:8px}.da-row .dg-btn{flex:1 1 140px;text-decoration:none;justify-content:center}
+.da-how{align-self:flex-start}
+.da-ver{margin:0;text-align:center;font:600 11.5px Outfit,system-ui,sans-serif;color:rgba(244,241,232,.45)}
+.dp-links{display:flex;gap:8px;margin-top:8px}
+.dg-menubox .dm-foot{display:grid!important;grid-template-columns:1fr 1fr;gap:4px}
+.dg-menubox .dm-foot button{white-space:nowrap;justify-content:center}.dp-links .dg-btn{flex:1;justify-content:center}
 </style>
 </head>
 <body>
