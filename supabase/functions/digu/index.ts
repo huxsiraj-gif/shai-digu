@@ -20,7 +20,7 @@ const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...CORS, "Content-Type": "application/json; charset=utf-8" } });
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 
-const BONUS = 100, BOT_MS = 2300, AWAY_MS = 25000, ONLINE_MS = 12000; // AWAY_MS: 25 seconds for each move
+const BONUS = 100, SUIT_WIN = 1000, BOT_MS = 2300, AWAY_MS = 25000, ONLINE_MS = 12000; // AWAY_MS: 25 seconds for each move
 const BOT_NAMES = ["Maain", "Humaid", "Layaan", "Nanna", "Onbe", "Shai", "Sahaa"];
 const SUITS = ["♠", "♥", "♦", "♣"], RANKS = ["", "A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
 
@@ -61,6 +61,7 @@ function cover(hand: number[], byCards = false, threes = false) { // byCards: fe
   return best;
 }
 const isDigu = (hand: number[]) => hand.length === 10 && cover(hand).left.length === 0;
+const oneSuit = (h: number[]) => h.length > 0 && h.every(id => Math.floor(id / 13) === Math.floor(h[0] / 13)); // a Digu all in one suit
 // One card from Digu: some card still to come would complete groups of 3 · 3 · 4 (after throwing the spare)
 function oneAway(hand: number[]) {
   if (hand.length !== 10) return false;
@@ -96,7 +97,7 @@ type S = {
   n: number; rounds: number; round: number; status: "lobby" | "play" | "closed"; created: number;
   seats: Seat[]; score: number[]; hands: number[][]; disc: number[]; stock: number[];
   turn: number; phase: "draw" | "throw" | "over"; took: number | null; picked: number[][]; last: number;
-  over: null | { w: number; rows: { p: number; left: number; groups: number[][]; rest: number[] }[]; delta: number[]; final: boolean };
+  over: null | { w: number; rows: { p: number; left: number; groups: number[][]; rest: number[] }[]; delta: number[]; final: boolean; flush?: boolean };
   msg: string; ev: number; statsDone?: boolean; order?: number[]; near?: boolean[]; told?: boolean[];
   chat?: { i: number; p: number; name: string; t: string; at: number }[]; chatN?: number;
 };
@@ -142,15 +143,16 @@ function endRound(s: S, w: number, thrown?: number) {
   if (w >= 0 && thrown != null) { const h = s.hands[w]; h.splice(h.indexOf(thrown), 1); s.disc.push(thrown); }
   const rows = s.hands.map((h, p) => { const c = cover(h, false, p !== w); return { p, left: p === w ? 0 : c.pts, groups: c.used, rest: c.left }; });
   const delta = Array(sides(s)).fill(0);
+  const flush = w >= 0 && oneSuit(s.hands[w]); // all 10 in one suit: 1000 points, and the game ends here
   if (w >= 0) {
-    const ws = side(s, w); delta[ws] = BONUS + s.hands[w].reduce((a, id) => a + value(id), 0); // the winner gets 100 plus the points of their own ten cards
+    const ws = side(s, w); delta[ws] = flush ? SUIT_WIN : BONUS + s.hands[w].reduce((a, id) => a + value(id), 0); // the winner gets 100 plus the points of their own ten cards
     rows.forEach(r => { const sd = side(s, r.p); if (sd !== ws) delta[sd] -= r.left; });
   }
   delta.forEach((d, i) => s.score[i] = (s.score[i] || 0) + d);
   ((s as any).hist ||= [])[s.round - 1] = delta.slice(); // each round's points, for the scorecard
   if (w >= 0) { const d = ((s as any).digus ||= Array(s.n).fill(0)); d[w]++; }
-  s.over = { w, rows, delta, final: !!s.rounds && s.round >= s.rounds }; s.phase = "over"; s.last = Date.now(); s.ev++;
-  s.msg = w >= 0 ? `${s.seats[w]!.name} called Digu!` : "No more cards — a draw";
+  s.over = { w, rows, delta, flush, final: flush || (!!s.rounds && s.round >= s.rounds) }; s.phase = "over"; s.last = Date.now(); s.ev++;
+  s.msg = w >= 0 ? `${s.seats[w]!.name} called Digu${flush ? " with one suit — 1000 points, game over" : ""}!` : "No more cards — a draw";
 }
 function draw(s: S, p: number, fromDisc: boolean) {
   let id: number;

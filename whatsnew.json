@@ -1,4 +1,9 @@
 {
+ "3.39": {
+  "items": [
+   "New rule: a Digu with all 10 cards in one suit wins 1000 points and ends the game at once. Start a new game to play again."
+  ]
+ },
  "3.38": {
   "items": [
    "When you're one card away from Digu, a private 🔒 tag appears on your seat. Only you can see it.",
