@@ -1,4 +1,9 @@
 {
+ "3.46": {
+  "items": [
+   "When the pack runs out, the discard pile is shuffled into a new pack except the last card thrown, which stays on the discard pile: the next player can take it or a card from the new pack."
+  ]
+ },
  "3.45": {
   "items": [
    "Invite friends by Email, WhatsApp, Viber, Facebook, Telegram, X or SMS: with your friend code, your table code and the app download link.",

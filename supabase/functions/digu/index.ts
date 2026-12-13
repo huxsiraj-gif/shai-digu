@@ -132,12 +132,13 @@ function deal(s: S) {
   s.near = s.hands.map(oneAway); s.told = s.hands.map(() => false); // told: players who chose to tell the table they're one card from Digu
   s.msg = `${s.seats[s.turn]!.name} starts round ${s.round} with 11 cards`; s.last = Date.now(); s.ev++;
 }
-// When the last card is taken from the pack: once that player has thrown, the whole discard pile is shuffled into a new pack
-// and the discard pile starts empty again (the next player takes from the pack). After 10 reshuffles a round is a draw.
+// When the last card is taken from the pack: once that player has thrown, the discard pile is shuffled into a new pack,
+// all except the card just thrown, which stays on the discard pile: the next player may take it or a card from the new pack.
+// After 10 reshuffles a round is a draw.
 function reshuffle(s: S) {
-  if (s.stock.length || !s.disc.length || ((s as any).shuffles || 0) >= 10) return false;
+  if (s.stock.length || s.disc.length < 2 || ((s as any).shuffles || 0) >= 10) return false;
   (s as any).shuffles = ((s as any).shuffles || 0) + 1;
-  s.stock = s.disc; s.disc = [];
+  const last = s.disc.pop()!; s.stock = s.disc; s.disc = [last];
   for (let i = s.stock.length - 1; i > 0; i--) { const j = rnd(i + 1); [s.stock[i], s.stock[j]] = [s.stock[j], s.stock[i]]; }
   return true;
 }
@@ -170,7 +171,7 @@ function throwCard(s: S, p: number, id: number) {
   if (!s.near[p] && s.told) s.told[p] = false; // no longer one away: anything they said no longer stands
   s.took = null; s.phase = "draw"; s.turn = nextOf(s, p); s.last = Date.now(); s.ev++;
   s.msg = `${s.seats[p]!.name} threw ${cname(id)}`;
-  if (!s.stock.length && reshuffle(s)) s.msg += " — the pack ran out, so the discard pile was shuffled into a new pack";
+  if (!s.stock.length && reshuffle(s)) s.msg += " — the pack ran out, so the discard pile was shuffled into a new pack (the last card stays on the discard pile)";
 }
 // One move for a computer player, or for a person who has been away too long.
 function autoStep(s: S, p: number, away: boolean) {
