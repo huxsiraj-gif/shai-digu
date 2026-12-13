@@ -1,4 +1,9 @@
 {
+ "3.50": {
+  "items": [
+   "Chat: your own messages show again in a bubble over your seat, like everyone else's."
+  ]
+ },
  "3.49": {
   "items": [
    "Sideways: “You” no longer shows twice, the Chat button sits with the action buttons (no longer on top of Groups/Mine), and the players row uses the full width so no seat is cut off.",
