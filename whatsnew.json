@@ -1,4 +1,10 @@
 {
+ "3.52": {
+  "items": [
+   "Players' card counts are no longer shown on their pictures.",
+   "The email and phone links at the bottom no longer have a dotted underline."
+  ]
+ },
  "3.51": {
   "items": [
    "The players row always fits the screen, even when your phone uses a larger text size."
