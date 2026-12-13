@@ -1,4 +1,10 @@
 {
+ "3.36": {
+  "items": [
+   "Every round the players are put in a new random order. The row of players at the top shows that order.",
+   "The first player in the row starts the round (with 11 cards), and play goes along the row from left to right."
+  ]
+ },
  "3.35": {
   "items": [
    "The game is now called Digu.",

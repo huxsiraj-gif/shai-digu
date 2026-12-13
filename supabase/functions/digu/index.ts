@@ -89,10 +89,11 @@ type S = {
   seats: Seat[]; score: number[]; hands: number[][]; disc: number[]; stock: number[];
   turn: number; phase: "draw" | "throw" | "over"; took: number | null; picked: number[][]; last: number;
   over: null | { w: number; rows: { p: number; left: number; groups: number[][]; rest: number[] }[]; delta: number[]; final: boolean };
-  msg: string; ev: number; statsDone?: boolean;
+  msg: string; ev: number; statsDone?: boolean; order?: number[];
   chat?: { i: number; p: number; name: string; t: string; at: number }[]; chatN?: number;
 };
 const side = (_s: S, p: number) => p;   // every player plays for themselves
+const nextOf = (s: S, p: number) => s.order && s.order.length === s.n ? s.order[(s.order.indexOf(p) + 1) % s.n] : (p + 1) % s.n; // who plays after p this round
 const hostOf = (s: S) => Math.max(0, s.seats.findIndex(x => x && !x.bot && !x.left));
 const sides = (s: S) => s.n;
 const clean = (v: unknown) => String(v ?? "").replace(/[\u0000-\u001f<>]/g, "").replace(/\s+/g, " ").trim().slice(0, 16);
@@ -112,7 +113,10 @@ function deal(s: S) {
   s.hands = s.seats.map(() => deck.splice(0, 10));
   s.disc = []; s.stock = deck;
   // the player who starts gets an 11th card and begins by throwing one away: that starts the discard pile
-  s.turn = (((s as any).first || 0) + s.round - 1) % s.n; s.hands[s.turn].push(s.stock.pop()!); s.phase = "throw"; s.took = null; s.over = null; s.picked = s.seats.map(() => []); (s as any).shuffles = 0; // who starts round 1 is random; then it moves round the table
+  // each round the players are put in a new random playing order; the first in it starts, and play goes along it
+  const o = Array.from({ length: s.n }, (_, i) => i); for (let i = s.n - 1; i > 0; i--) { const j = rnd(i + 1); [o[i], o[j]] = [o[j], o[i]]; }
+  if (s.round === 1) { const f = (s as any).first || 0; o.splice(o.indexOf(f), 1); o.unshift(f); }
+  s.order = o; s.turn = o[0]; s.hands[s.turn].push(s.stock.pop()!); s.phase = "throw"; s.took = null; s.over = null; s.picked = s.seats.map(() => []); (s as any).shuffles = 0; // who starts round 1 is random
   s.msg = `${s.seats[s.turn]!.name} starts round ${s.round} with 11 cards`; s.last = Date.now(); s.ev++;
 }
 // When the last card is taken from the pack: once that player has thrown, the whole discard pile is shuffled into a new pack
@@ -147,7 +151,7 @@ function draw(s: S, p: number, fromDisc: boolean) {
 }
 function throwCard(s: S, p: number, id: number) {
   const h = s.hands[p]; h.splice(h.indexOf(id), 1); s.disc.push(id);
-  s.took = null; s.phase = "draw"; s.turn = (p + 1) % s.n; s.last = Date.now(); s.ev++;
+  s.took = null; s.phase = "draw"; s.turn = nextOf(s, p); s.last = Date.now(); s.ev++;
   s.msg = `${s.seats[p]!.name} threw ${cname(id)}`;
   if (!s.stock.length && reshuffle(s)) s.msg += " — the pack ran out, so the discard pile was shuffled into a new pack";
 }
@@ -160,7 +164,7 @@ function autoStep(s: S, p: number, away: boolean) {
     draw(s, p, take); if (away && s.phase === "throw") s.msg = `${nm} is away — played for them: ` + s.msg.replace(nm + " ", "");
     return;
   }
-  const nx = (p + 1) % s.n, avoid = side(s, nx) !== side(s, p) ? s.picked[nx] : [];
+  const nx = nextOf(s, p), avoid = side(s, nx) !== side(s, p) ? s.picked[nx] : [];
   const b = bestThrow(h, s.took, avoid);
   if (b.digu) { endRound(s, p, b.id); return; }
   throwCard(s, p, b.id); if (away) s.msg = `${nm} is away — played for them`;
@@ -169,7 +173,7 @@ function autoStep(s: S, p: number, away: boolean) {
 function missTurn(s: S, p: number) {
   const nm = s.seats[p]!.name;
   if (s.phase === "throw") { const h = s.hands[p]; throwCard(s, p, s.took ?? h[h.length - 1]); }
-  else { s.took = null; s.phase = "draw"; s.turn = (p + 1) % s.n; s.last = Date.now(); s.ev++; }
+  else { s.took = null; s.phase = "draw"; s.turn = nextOf(s, p); s.last = Date.now(); s.ev++; }
   s.msg = `${nm} ran out of time — turn missed`;
 }
 // Moves that happen on their own: computer players (one move per call, so phones can show each), players out of time.
@@ -187,9 +191,9 @@ function view(s: S, code: string, v: number, me: number) {
     code, v, n: s.n, rounds: s.rounds, round: s.round, status: s.status, you: me, host: hostOf(s),
     seats: s.seats.map((x, i) => x ? { name: x.name, av: x.bot ? null : x.av ?? null, bot: x.bot, ready: x.bot || x.ready || i === hostOf(s), online: x.bot || now - x.seen < ONLINE_MS, left: !!x.left, count: s.hands[i]?.length ?? 0, side: side(s, i) } : null),
     score: s.score, hand: s.hands[me] ?? [], top: s.disc.length ? s.disc[s.disc.length - 1] : null, discN: s.disc.length, stock: s.stock.length,
-    turn: s.turn, phase: s.phase, took: s.turn === me ? s.took : null, msg: s.msg, ev: s.ev, over: s.over,
+    turn: s.turn, order: s.order ?? null, phase: s.phase, took: s.turn === me ? s.took : null, msg: s.msg, ev: s.ev, over: s.over,
     chat: (s.chat || []).map(m => ({ i: m.i, p: m.p, name: m.name, t: m.t })),
-    nextPicked: s.status === "play" ? s.picked[(me + 1) % s.n] ?? [] : [], awayIn: s.status === "play" && s.phase !== "over" && !s.seats[s.turn]?.bot ? Math.max(0, AWAY_MS - (now - s.last)) : null,
+    nextPicked: s.status === "play" ? s.picked[nextOf(s, me)] ?? [] : [], awayIn: s.status === "play" && s.phase !== "over" && !s.seats[s.turn]?.bot ? Math.max(0, AWAY_MS - (now - s.last)) : null,
   };
 }
 
