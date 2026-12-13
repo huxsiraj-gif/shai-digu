@@ -1,4 +1,11 @@
 {
+ "3.49": {
+  "items": [
+   "Sideways: “You” no longer shows twice, the Chat button sits with the action buttons (no longer on top of Groups/Mine), and the players row uses the full width so no seat is cut off.",
+   "Your record on the main page updates straight after a game: games against bot count when you finish or leave them, your Digu calls count, and friends-table results show as soon as the match ends.",
+   "Chat restyled: the bubble over a player's seat now shows who wrote it, and the chat panel's messages and quick replies look cleaner."
+  ]
+ },
  "3.48": {
   "items": [
    "How to play and Share app are now inside About, at the top. The main page keeps About and Leave."

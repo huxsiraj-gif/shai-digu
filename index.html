@@ -1257,6 +1257,41 @@ button.dg-near{border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .dg-menubox .dm-foot{display:grid!important;grid-template-columns:1fr 1fr;gap:4px}
 .da-top .dg-btn{background:linear-gradient(180deg,rgba(243,201,92,.22),rgba(243,201,92,.1));border-color:rgba(243,201,92,.4);color:#ffe8a8}
 .dg-menubox .dm-foot button{white-space:nowrap;justify-content:center}.dp-links .dg-btn{flex:1;justify-content:center}
+/* 3.49: sideways layout. "You" is already in the players row (in playing order), so the corner copy goes;
+   the chat button takes its place at the top of the rail, clear of the action buttons; the row never runs under the rail */
+.dg-area.wide .dg-me .dg-seat.me{display:none!important}
+.dg-area.wide .dg-me{padding-top:0!important}
+.dg-chatslot{display:none}
+.dg-area.wide .dg-me{display:none!important}
+.dg-area.wide .dg-chatslot{display:contents}
+.dg-area.wide .dg-ctrl .dg-chatr{color:#f6d77d;border-color:rgba(243,201,92,.35)}
+.dg-area.wide .dg-opps{flex-wrap:nowrap!important;min-width:0}
+.dg-area.wide .dg-table{container-type:inline-size}
+.dg-area.wide .dg-opps{justify-self:center;width:max-content;max-width:100cqw}
+.dg-area.wide .dg-opps .dg-seat{flex:0 1 auto;min-width:0!important}
+.dg-area.wide .dg-opps .dg-seat>b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dg-area.wide .dg-opps .dg-seat>small{min-width:0;flex-wrap:wrap;row-gap:1px;white-space:normal}
+.dg-area.wide .dg-opps .dg-play{display:none!important}
+@media (max-height:420px),(max-width:420px){#game.turned .dg-area.wide .dg-opps .dg-seat,.dg-area.wide .dg-opps .dg-seat{padding:6px 9px 6px 6px!important;column-gap:8px!important}
+  .dg-area.wide .dg-opps .dg-seat>.dg-av{width:38px!important;height:38px!important}.dg-area.wide .dg-opps .dg-seat>b{font-size:13.5px!important}}
+#game.turned .dg-area.wide .dg-opps .dg-seat{padding:6px 9px 6px 6px!important;column-gap:8px!important}
+#game.turned .dg-area.wide .dg-opps .dg-seat>.dg-av{width:38px!important;height:38px!important}
+/* 3.49: chat restyle: seat bubbles say who is talking; clearer message bubbles; lighter quick replies */
+.dg-bub{display:flex!important;flex-direction:column;gap:2px;max-width:190px!important;padding:8px 12px 9px!important;border-radius:16px!important;background:linear-gradient(180deg,#14525c,#0d3c44)!important;color:#fff!important;border:1px solid rgba(243,201,92,.55)!important;box-shadow:0 10px 24px rgba(0,0,0,.4),0 0 0 3px rgba(243,201,92,.08)!important;font:600 13.5px/1.3 Outfit,system-ui,sans-serif!important;text-align:start!important;white-space:normal!important;word-break:break-word}
+.dg-bub b{font:800 10.5px/1 Outfit,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#f6d77d}
+.dg-bub::before{border-bottom-color:#14525c!important}
+.dg-bub.me{background:linear-gradient(180deg,#f6d77d,#e3b24c)!important;color:#2a1d05!important;border-color:rgba(255,255,255,.4)!important}.dg-bub.me b{color:#6b4a0c}
+.dg-me .dg-bub::before{border-top-color:#0d3c44!important}.dg-me .dg-bub.me::before{border-top-color:#e3b24c!important}
+.dg-clist{gap:6px!important}
+.dg-cm .dc-b>span{padding:9px 13px!important;border-radius:18px 18px 18px 6px!important;background:rgba(255,255,255,.09)!important;border:1px solid rgba(255,255,255,.08);font:500 14.5px/1.4 Outfit,system-ui,sans-serif!important;color:#f4f1e8;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.dg-cm.same .dc-b>span{border-top-left-radius:8px!important}
+.dg-cm.me .dc-b>span{background:linear-gradient(180deg,#f6d77d,#e9bd52)!important;color:#2a1d05!important;border-color:rgba(255,255,255,.35);border-radius:18px 18px 6px 18px!important}
+.dg-cm.me.same .dc-b>span{border-top-right-radius:8px!important}
+.dg-cm:not(.same){margin-top:6px}
+.dg-quick{gap:6px!important;padding:2px 0!important}
+.dg-quick button{height:34px!important;padding:0 13px!important;border-radius:999px!important;font:700 13px Outfit,system-ui,sans-serif!important;background:rgba(255,255,255,.06)!important;border:1px solid rgba(243,201,92,.3)!important;color:#f6d77d!important;white-space:nowrap}
+.dg-quick button:active{background:rgba(243,201,92,.2)!important}
+.dg-cin{border:1px solid rgba(255,255,255,.14)!important;box-shadow:none}
 </style>
 </head>
 <body>
