@@ -1,7 +1,7 @@
 {
   "name": "Digu",
   "short_name": "Digu",
-  "description": "The Maldivian rummy card game. Play against the computer or with friends.",
+  "description": "The Maldivian rummy card game. Play against bot or with friends.",
   "start_url": "./",
   "scope": "./",
   "id": "./",

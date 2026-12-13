@@ -13,6 +13,9 @@
 //   POST { a: "me"|"add"|"answer"|"unfriend"|"invite"|"dismiss", pid, pkey, people?, ... } → { me, friends, requests, sent, invites, people? }
 //   (people: everyone with a profile seen in the last 30 days who isn't linked to you yet, newest first)
 //   POST { a: "invites", pid, pkey } → { invites }   (the Android app's background check; doesn't mark you online)
+//   POST { a: "history", pid, pkey } → { history }   (your saved matches, newest first)
+//   POST { a: "hclear", pid, pkey } → { ok }
+//   Only games with real players (friends tables) are saved, by the server itself, for everyone at the table with a profile.
 //   POST { a: "push", pid, pkey, token } → { ok }   (the Android app's Firebase push address, for instant invite notifications)
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -319,6 +322,11 @@ async function friendAction(a: string, b: Record<string, unknown>) {
     await db.from("digu_players").update({ push: token }).eq("id", me.id);
     return { ok: true };
   }
+  if (a === "history") {
+    const { data } = await db.from("digu_history").select("uid,at,entry").eq("pid", me.id).order("at", { ascending: false }).limit(100);
+    return { history: (data || []).map((r: any) => ({ ...r.entry, uid: r.uid, at: Date.parse(r.at) })) };
+  }
+  if (a === "hclear") { await db.from("digu_history").delete().eq("pid", me.id); return { ok: true }; }
   if (a === "invites") { // the Android app's background check while the game is closed: fresh invites only, and it doesn't mark you as online
     const now = Date.now(), out = [];
     const { data: inv } = await db.from("digu_invites").select("id,from_id,code,created_at").eq("to_id", me.id);
@@ -365,8 +373,26 @@ async function friendAction(a: string, b: Record<string, unknown>) {
   else if (a !== "me") throw new Oops("Unknown request");
   return friendsOf(me, !!b.people);
 }
+// ---------- Match history (digu_history: one row per player and match, locked like the other tables) ----------
+const HIST_MAX = 300;
+async function addHistory(pid: string, uid: string, at: number, entry: Record<string, unknown>) {
+  await db.from("digu_history").upsert({ pid, uid, at: new Date(at).toISOString(), entry }, { onConflict: "pid,uid", ignoreDuplicates: true });
+  const { data } = await db.from("digu_history").select("uid").eq("pid", pid).order("at", { ascending: false }).range(HIST_MAX, HIST_MAX + 200);
+  if (data?.length) await db.from("digu_history").delete().eq("pid", pid).in("uid", data.map((x: any) => x.uid)); // keep the newest 300
+}
+// One player's view of a friends match: their seat first, then the others in seat order
+function tableEntry(s: S, code: string, me: number, left: boolean) {
+  const n = s.n, rot = Array.from({ length: n }, (_, r) => (me + r) % n), pen = (s as any).pen as number[] | null;
+  const players = rot.map((p, r) => ({ name: r === 0 ? "You" : s.seats[p]!.name.replace(" (left)", ""), me: r === 0, bot: !!s.seats[p]?.bot && !s.seats[p]?.left, total: s.score[p] || 0 }));
+  const best = Math.max(...players.map(x => x.total)), tops = players.filter(x => x.total === best);
+  return { kind: "friends", code, rounds: s.rounds, played: s.round, players,
+    hist: (((s as any).hist || []) as (number[] | null)[]).slice(0, s.round).map(row => row ? rot.map(p => row[p] ?? 0) : null),
+    pen: pen && pen.some(Boolean) ? rot.map(p => pen[p] || 0) : null,
+    result: left ? "left" : tops.length > 1 && tops.some(x => x.me) ? "draw" : players[0].total === best ? "won" : "lost", flush: !!s.over?.flush };
+}
+const matchUid = (s: S, code: string) => `t:${code}:${s.created}:${(s as any).games || 0}`;
 // When a match ends: matches, wins and Digu calls for each person at the table who has a profile
-async function recordMatch(s: S) {
+async function recordMatch(s: S, code: string) {
   const lead = Math.max(...s.score);
   const winners = s.score.map((v, i) => v === lead ? i : -1).filter(i => i >= 0);
   for (let p = 0; p < s.n; p++) {
@@ -376,6 +402,7 @@ async function recordMatch(s: S) {
     st.matches++; if (winners.length === 1 && winners[0] === side(s, p)) st.wins++;
     st.rounds += s.round; st.digus += (s as any).digus?.[p] || 0;
     await db.from("digu_players").update({ stats: st }).eq("id", seat.pid);
+    if (!seat.left) await addHistory(seat.pid, matchUid(s, code), Date.now(), tableEntry(s, code, p, false)).catch(() => {}); // someone who left was saved when they left
   }
 }
 
@@ -386,7 +413,7 @@ Deno.serve(async req => {
   try { b = await req.json(); } catch { return json({ error: "Bad request" }, 400); }
   const a = String(b.a || "");
   try {
-    if (["profile", "me", "add", "answer", "unfriend", "invite", "dismiss", "invites", "push"].includes(a)) return json(await friendAction(a, b));
+    if (["profile", "me", "add", "answer", "unfriend", "invite", "dismiss", "invites", "push", "history", "hclear"].includes(a)) return json(await friendAction(a, b));
     if (a === "create") {
       const name = clean(b.name); if (!name) throw new Oops("Type your name first");
       const n = [2, 3, 4].includes(Number(b.n)) ? Number(b.n) : 4, rounds = [3, 5, 7, 10, 0].includes(Number(b.rounds)) ? Number(b.rounds) : 5;
@@ -468,7 +495,7 @@ Deno.serve(async req => {
       else if (a === "again") {
         if (!host) throw new Oops("Waiting for the host");
         if (!s.over?.final) throw new Oops("Not now");
-        s.round = 0; s.score = s.score.map(() => 0); (s as any).hist = []; (s as any).pen = null; (s as any).digus = Array(s.n).fill(0); s.statsDone = false; (s as any).first = rnd(s.n); deal(s); changed = true;
+        s.round = 0; s.score = s.score.map(() => 0); (s as any).hist = []; (s as any).pen = null; (s as any).games = ((s as any).games || 0) + 1; (s as any).digus = Array(s.n).fill(0); s.statsDone = false; (s as any).first = rnd(s.n); deal(s); changed = true;
       }
       else if (a === "leave") {
         const quit = s.status === "play" && !s.over?.final; // leaving a game in play costs 100 points
@@ -478,13 +505,14 @@ Deno.serve(async req => {
         else { seat.bot = true; seat.left = true; seat.name = seat.name + " (left)"; } // their seat plays on as a computer player; the next person becomes host
         s.ev++; s.msg = `${seat.name.replace(" (left)", "")} left the ${quit ? `game (−${QUIT_PTS} points)` : "table"}`;
         const nv = await write(code, row.v, s); if (nv == null) continue;
+        if (quit && seat.pid) await addHistory(seat.pid, matchUid(s, code), now, tableEntry(s, code, me, true)).catch(() => {}); // saved as Left, with the 100 points
         return json({ ok: true });
       }
       else throw new Oops("Unknown request");
       let v = row.v, record = false;
       if (s.over?.final && !s.statsDone) { s.statsDone = true; record = changed = true; }
       if (changed) { const nv = await write(code, row.v, s); if (nv == null) continue; v = nv; }
-      if (record) await recordMatch(s).catch(() => {});
+      if (record) await recordMatch(s, code).catch(() => {});
       return json({ view: view(s, code, v, me) });
     }
     throw new Error("Busy table, try again");

@@ -1,4 +1,12 @@
 {
+ "3.44": {
+  "items": [
+   "Match history is now saved in your profile on the server, so it follows you to any phone. Open it from Your profile → Match history.",
+   "Only games with real players (friends tables) are saved. Games against bot are not.",
+   "The app now says “bot” instead of “computer”.",
+   "The load screen no longer shows its words over the main page while it fades away."
+  ]
+ },
  "3.43": {
   "items": [
    "New Match history: every finished match is saved on your phone, against the computer and at friends tables (and games you left).",

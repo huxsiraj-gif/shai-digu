@@ -6,9 +6,9 @@
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#072a33">
-<meta name="description" content="Digu: the Maldivian rummy card game. Play against the computer or with friends.">
+<meta name="description" content="Digu: the Maldivian rummy card game. Play against bot or with friends.">
 <meta property="og:title" content="Digu">
-<meta property="og:description" content="The Maldivian rummy card game. Play against the computer or with friends.">
+<meta property="og:description" content="The Maldivian rummy card game. Play against bot or with friends.">
 <meta property="og:image" content="https://huxsiraj-gif.github.io/shai-digu/icon-512.png">
 <meta property="og:type" content="website">
 <link rel="manifest" href="manifest.webmanifest">
@@ -1230,11 +1230,19 @@ button.dg-near{border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .dh-res.w{background:rgba(243,201,92,.14);border-color:rgba(243,201,92,.35)}.dh-res.w b{color:#ffe08a}.dh-res.x b{color:#ffd0c9}
 .dh-clear{align-self:center;border:0;background:none;color:rgba(244,241,232,.5);font:600 12.5px Outfit,system-ui,sans-serif;text-decoration:underline;padding:6px 10px;cursor:pointer}
 .sx-rec[data-dg]{cursor:pointer}
+/* 3.44: the drifting suits stay at the sides, never across the title, and always as faint symbols (never colour emoji) */
+.sp-suits i{font-family:"Segoe UI Symbol","DejaVu Sans","Noto Sans Symbols 2",system-ui,sans-serif!important;font-variant-emoji:text}
+.sp-suits i:nth-child(1){left:3%}.sp-suits i:nth-child(2){left:10%}.sp-suits i:nth-child(3){left:84%}.sp-suits i:nth-child(4){left:91%}
+.sp-suits i:nth-child(5){left:6%}.sp-suits i:nth-child(6){left:88%}.sp-suits i:nth-child(7){left:14%}.sp-suits i:nth-child(8){left:80%}
+@media (max-width:420px){.sp-suits i{font-size:24px!important}}
+/* 3.44: on the way out the load screen's words and cards vanish first, so they never show over the main page's words */
+#splash.out{transition:opacity .4s ease .18s,visibility 0s linear .6s!important}
+#splash.out>*{opacity:0!important;transition:opacity .16s ease!important;animation:none!important}
 </style>
 </head>
 <body>
 <div id="splash" role="status" aria-label="Loading Digu">
-  <div class="sp-suits" aria-hidden="true"><i>♠</i><i>♥</i><i>♦</i><i>♣</i><i>♥</i><i>♠</i><i>♦</i><i>♣</i></div><div class="sp-glow" aria-hidden="true"></div>
+  <div class="sp-suits" aria-hidden="true"><i>♠&#xFE0E;</i><i>♥&#xFE0E;</i><i>♦&#xFE0E;</i><i>♣&#xFE0E;</i><i>♥&#xFE0E;</i><i>♠&#xFE0E;</i><i>♦&#xFE0E;</i><i>♣&#xFE0E;</i></div><div class="sp-glow" aria-hidden="true"></div>
   <svg viewBox="0 0 512 420" aria-hidden="true">
     <defs>
       <linearGradient id="spCard" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#f4ecdc"/></linearGradient>
