@@ -1,4 +1,11 @@
 {
+ "3.33": {
+  "items": [
+   "The pack and the discard pile both show how many cards they hold.",
+   "When the last card is taken from the pack, the whole discard pile is shuffled into a new pack and the discard pile starts empty again, so the next player takes from the pack.",
+   "Rounds end with a winner again (a draw only after 10 reshuffles)."
+  ]
+ },
  "3.31": {
   "items": [
    "Played the right way: the discard pile starts empty. The first player takes from the pack and throws, which starts the discard pile.",

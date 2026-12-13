@@ -114,15 +114,16 @@ function deal(s: S) {
   s.turn = (((s as any).first || 0) + s.round - 1) % s.n; s.phase = "draw"; s.took = null; s.over = null; s.picked = s.seats.map(() => []); (s as any).shuffles = 0; // who starts round 1 is random; then it moves round the table
   s.msg = `${s.seats[s.turn]!.name} starts round ${s.round}`; s.last = Date.now(); s.ev++;
 }
-// When the pack runs out, the discard pile is shuffled into a new pack once; if that runs out too, the round is a draw
-function refill(s: S) {
-  if (s.stock.length) return true;
-  if (s.disc.length < 2 || ((s as any).shuffles || 0) >= 1) return false;
+// When the last card is taken from the pack: once that player has thrown, the whole discard pile is shuffled into a new pack
+// and the discard pile starts empty again (the next player takes from the pack). After 10 reshuffles a round is a draw.
+function reshuffle(s: S) {
+  if (s.stock.length || !s.disc.length || ((s as any).shuffles || 0) >= 10) return false;
   (s as any).shuffles = ((s as any).shuffles || 0) + 1;
-  const top = s.disc.pop()!; s.stock = s.disc; s.disc = [top];
+  s.stock = s.disc; s.disc = [];
   for (let i = s.stock.length - 1; i > 0; i--) { const j = rnd(i + 1); [s.stock[i], s.stock[j]] = [s.stock[j], s.stock[i]]; }
   return true;
 }
+const refill = (s: S) => !!s.stock.length || reshuffle(s);
 function endRound(s: S, w: number, thrown?: number) {
   if (w >= 0 && thrown != null) { const h = s.hands[w]; h.splice(h.indexOf(thrown), 1); s.disc.push(thrown); }
   const rows = s.hands.map((h, p) => { const c = cover(h, false, p !== w); return { p, left: p === w ? 0 : c.pts, groups: c.used, rest: c.left }; });
@@ -147,6 +148,7 @@ function throwCard(s: S, p: number, id: number) {
   const h = s.hands[p]; h.splice(h.indexOf(id), 1); s.disc.push(id);
   s.took = null; s.phase = "draw"; s.turn = (p + 1) % s.n; s.last = Date.now(); s.ev++;
   s.msg = `${s.seats[p]!.name} threw ${cname(id)}`;
+  if (!s.stock.length && reshuffle(s)) s.msg += " — the pack ran out, so the discard pile was shuffled into a new pack";
 }
 // One move for a computer player, or for a person who has been away too long.
 function autoStep(s: S, p: number, away: boolean) {
@@ -183,7 +185,7 @@ function view(s: S, code: string, v: number, me: number) {
   return {
     code, v, n: s.n, rounds: s.rounds, round: s.round, status: s.status, you: me, host: hostOf(s),
     seats: s.seats.map((x, i) => x ? { name: x.name, av: x.bot ? null : x.av ?? null, bot: x.bot, ready: x.bot || x.ready || i === hostOf(s), online: x.bot || now - x.seen < ONLINE_MS, left: !!x.left, count: s.hands[i]?.length ?? 0, side: side(s, i) } : null),
-    score: s.score, hand: s.hands[me] ?? [], top: s.disc.length ? s.disc[s.disc.length - 1] : null, stock: s.stock.length,
+    score: s.score, hand: s.hands[me] ?? [], top: s.disc.length ? s.disc[s.disc.length - 1] : null, discN: s.disc.length, stock: s.stock.length,
     turn: s.turn, phase: s.phase, took: s.turn === me ? s.took : null, msg: s.msg, ev: s.ev, over: s.over,
     chat: (s.chat || []).map(m => ({ i: m.i, p: m.p, name: m.name, t: m.t })),
     nextPicked: s.status === "play" ? s.picked[(me + 1) % s.n] ?? [] : [], awayIn: s.status === "play" && s.phase !== "over" && !s.seats[s.turn]?.bot ? Math.max(0, AWAY_MS - (now - s.last)) : null,
