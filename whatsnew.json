@@ -1,4 +1,9 @@
 {
+ "3.47": {
+  "items": [
+   "After a round's scores, the next round starts on its own after 10 seconds (the button shows the countdown; tap it to start sooner). The last round of a match still waits for you."
+  ]
+ },
  "3.46": {
   "items": [
    "When the pack runs out, the discard pile is shuffled into a new pack except the last card thrown, which stays on the discard pile: the next player can take it or a card from the new pack."

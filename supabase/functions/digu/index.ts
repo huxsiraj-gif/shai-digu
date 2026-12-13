@@ -23,7 +23,7 @@ const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...CORS, "Content-Type": "application/json; charset=utf-8" } });
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 
-const BONUS = 100, SUIT_WIN = 1000, QUIT_PTS = 100, BOT_MS = 2300, AWAY_MS = 25000, ONLINE_MS = 12000; // AWAY_MS: 25 seconds for each move
+const BONUS = 100, SUIT_WIN = 1000, QUIT_PTS = 100, NEXT_MS = 10000, BOT_MS = 2300, AWAY_MS = 25000, ONLINE_MS = 12000; // AWAY_MS: 25 seconds for each move
 const BOT_NAMES = ["Maain", "Humaid", "Layaan", "Nanna", "Onbe", "Shai", "Sahaa"];
 const SUITS = ["♠", "♥", "♦", "♣"], RANKS = ["", "A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
 
@@ -196,6 +196,8 @@ function missTurn(s: S, p: number) {
 }
 // Moves that happen on their own: computer players (one move per call, so phones can show each), players out of time.
 function advance(s: S) {
+  // after a round's scores the next round starts on its own (not after the last round of a match)
+  if (s.status === "play" && s.phase === "over" && s.over && !s.over.final && Date.now() - s.last >= NEXT_MS) { deal(s); return true; }
   if (s.status !== "play" || s.phase === "over") return false;
   const p = s.turn, st = s.seats[p]!, now = Date.now();
   if (st.bot && now - s.last >= BOT_MS) { autoStep(s, p, false); return true; }
