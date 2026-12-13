@@ -1,4 +1,11 @@
 {
+ "3.41": {
+  "items": [
+   "A clear red Leave button at the top of every game.",
+   "Leaving a game against the computer ends it (no Continue): start a new game to play again.",
+   "Leaving a game with real players still costs 100 points."
+  ]
+ },
  "3.40": {
   "items": [
    "Friends tables: a Leave button at the top while a game is being played.",

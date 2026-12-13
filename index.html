@@ -66,7 +66,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .sol-top .sb:active{background:rgba(255,255,255,.22)}
 .sol-top .sb.on{background:#ffd58a;color:#2b1d12}
 .sol-top .sb.hidden{display:none}
-.sol-top .sb.dg-quit{background:rgba(226,92,80,.2);color:#ffd0c9}.sol-top .sb.dg-quit:active{background:rgba(226,92,80,.4)}
+#diguRoot .sol-top .sb.dg-quit span,#game.turned #diguRoot .sol-top .sb.dg-quit span{display:inline}
+.sol-top .sb.dg-quit{font-weight:800;background:rgba(226,92,80,.2);color:#ffd0c9}.sol-top .sb.dg-quit:active{background:rgba(226,92,80,.4)}
 .sol-title{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:0 6px}
 .sol-title b{font:700 18px/1 Outfit,system-ui,sans-serif;letter-spacing:.01em}
 .sol-pills{display:flex;gap:6px}
@@ -1206,6 +1207,11 @@ body:not(.turned) #toast.show{transform:translateX(-50%)}
 .do-card td.tot.up,.do-card td.tot.down{color:#fff}
 button.dg-near{border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .dg-near:not(.told){color:#ffe7a3;background:rgba(10,32,38,.92);box-shadow:0 2px 8px rgba(0,0,0,.35),inset 0 0 0 1.5px #f3c95c;animation:none}
+/* 3.41: the Leave button stands out in the top bar (icon + word, red) */
+#diguRoot .sol-tools .sb.dg-quit,#game.turned #diguRoot .sol-tools .sb.dg-quit{width:auto!important;min-width:0;padding:0 10px 0 8px!important;gap:5px;background:rgba(226,92,80,.22)!important;color:#ffd0c9;font:800 12.5px Outfit,system-ui,sans-serif;letter-spacing:.02em}
+#diguRoot .sol-tools .sb.dg-quit.hidden{display:none!important}
+#diguRoot .sol-tools .sb.dg-quit svg{width:17px!important;height:17px!important;flex:none}
+#diguRoot .sol-tools .sb.dg-quit:active{background:rgba(226,92,80,.42)!important}
 </style>
 </head>
 <body>
