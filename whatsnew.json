@@ -1,4 +1,10 @@
 {
+ "3.34": {
+  "items": [
+   "The player who starts a round gets 11 cards and begins by throwing one away. The discard pile starts empty.",
+   "Computer players are slower now (about 5 seconds a turn), so you have time to think."
+  ]
+ },
  "3.33": {
   "items": [
    "The pack and the discard pile both show how many cards they hold.",
