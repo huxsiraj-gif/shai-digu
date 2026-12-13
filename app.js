@@ -1,7 +1,7 @@
-/* Shai Digu: a small host around the game (lib/digu.js).
+/* Digu: a small host around the game (lib/digu.js).
    It gives the game a toast, full screen (Android app), sideways play, updates and offline use. */
-const APP_VER = "3.34";
-const GAME = { g: "Digu", src: "lib/digu.js", build: 69 }; // g is the game's global name (window.Digu); build must match lib/digu.js
+const APP_VER = "3.35";
+const GAME = { g: "Digu", src: "lib/digu.js", build: 70 }; // g is the game's global name (window.Digu); build must match lib/digu.js
 // The Digu server (Supabase edge function "digu"). The address and publishable key are public by design:
 // the tables are only read and written by the function itself.
 const SB_URL = "https://kxwuhibzlhdfaytufksu.supabase.co", SB_KEY = "sb_publishable_ac1NB_PiDL6bAqJlCjlyyg_A-ijh2SL";
@@ -86,7 +86,7 @@ const opts = {
 };
 // The Android app's version (its bridge says, or the app name in its user agent).
 function apkVer(){ try { if (appBridge?.version) return appBridge.version(); } catch {} return appBridge?.exit ? "1.1" : "1.0"; }
-// Refresh (tap the name "Shai Digu"): look for a newer version now and reload. The Android app downloads it first (Updater.java).
+// Refresh (tap the name "Digu"): look for a newer version now and reload. The Android app downloads it first (Updater.java).
 async function refresh(){
   toast("Checking for updates…");
   upAt = 0;
@@ -184,8 +184,8 @@ async function checkUpdate(force){
     // An app older than this release's minApk can't run it: only a new Android app helps.
     const needApk = inAndroidApp && j.minApk > apkCode();
     popup(needApk
-      ? { kick: "Update available", title: `Shai Digu ${j.version} needs the new Android app`, items, goText: "Download", go: () => downloadApk(j.apkUrl) }
-      : { kick: "Update available", title: `Shai Digu ${j.version} is ready`, items, goText: "Update now", go: () => updateNow(j.version) });
+      ? { kick: "Update available", title: `Digu ${j.version} needs the new Android app`, items, goText: "Download", go: () => downloadApk(j.apkUrl) }
+      : { kick: "Update available", title: `Digu ${j.version} is ready`, items, goText: "Update now", go: () => updateNow(j.version) });
   } catch {}
 }
 // The installed Android app's versionCode (1.0 → 1, 1.1 → 2, 1.2 → 3, …)
@@ -193,7 +193,7 @@ function apkCode(){ const v = apkVer(); return { "1.0": 1, "1.1": 2, "1.2": 3 }[
 function downloadApk(url){ const a = document.createElement("a"); a.href = url; a.target = "_blank"; a.rel = "noopener"; document.body.appendChild(a); a.click(); a.remove(); }
 // Called by the Android app once it has downloaded a new version by itself.
 window.__appUpdated = v => { upShown = v; fetch("whatsnew.json?t=" + Date.now()).then(r => r.json()).catch(() => ({})).then(w =>
-  popup({ kick: "Update ready", title: `Shai Digu ${v} is ready`, items: notesBetween(w, APP_VER, v), goText: "Restart now", go: () => location.reload() })); };
+  popup({ kick: "Update ready", title: `Digu ${v} is ready`, items: notesBetween(w, APP_VER, v), goText: "Restart now", go: () => location.reload() })); };
 // Called by the Android app when a newer APK exists: shown once per APK, and only if a release since this app needs it.
 window.__apkUpdate = async (url, v) => {
   if (pref("apkNotice", "") === v) return;
@@ -213,7 +213,7 @@ async function showWhatsNew(){
   if (!seen || !newerVer(APP_VER, seen)) return false;
   let w = {}; try { w = await (await fetch("whatsnew.json?v=" + APP_VER)).json(); } catch {}
   const items = notesBetween(w, seen, APP_VER); if (!items.length) return false;
-  popup({ kick: "Updated", title: `What's new in Shai Digu ${APP_VER}`, items, goText: "Let's play", later: "" });
+  popup({ kick: "Updated", title: `What's new in Digu ${APP_VER}`, items, goText: "Let's play", later: "" });
   return true;
 }
 document.addEventListener("visibilitychange", () => { if (!document.hidden) checkUpdate(); });

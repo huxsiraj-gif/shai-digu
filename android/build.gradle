@@ -1,4 +1,4 @@
-// Shai Digu for Android, built with Gradle:  KEYSTORE=/path/shai-digu.keystore KEYSTORE_PASS=... ./build.sh
+// Digu for Android, built with Gradle:  KEYSTORE=/path/shai-digu.keystore KEYSTORE_PASS=... ./build.sh
 // The web app is copied into the APK's assets (see copyWeb), so the game opens with no network.
 plugins {
     id "com.android.application" version "8.7.3"
@@ -14,8 +14,8 @@ android {
         applicationId "mv.shaidigu.app"
         minSdk 21
         targetSdk 34
-        versionCode 6
-        versionName "1.5"
+        versionCode 7
+        versionName "1.6"
     }
     sourceSets {
         main {

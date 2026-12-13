@@ -1,4 +1,4 @@
-# Shai Digu
+# Digu
 
 The Maldivian rummy card game. Play against three computer players, or with friends at an online table.
 

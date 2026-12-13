@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Shai Digu</string>
-    <string name="offline">Shai Digu could not open. Please reinstall the app.</string>
+    <string name="app_name">Digu</string>
+    <string name="offline">Digu could not open. Please reinstall the app.</string>
 </resources>

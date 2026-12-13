@@ -26,7 +26,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Shai Digu for Android.
+ * Digu for Android.
  * The web app is packed inside the APK (assets/www) and served to the WebView from a private
  * https address, so it opens without any network. Playing with friends uses the Digu server.
  * New versions of the web app arrive without reinstalling: see Updater.

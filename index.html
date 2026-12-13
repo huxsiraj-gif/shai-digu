@@ -6,8 +6,8 @@
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#072a33">
-<meta name="description" content="Shai Digu: the Maldivian rummy card game. Play against the computer or with friends.">
-<meta property="og:title" content="Shai Digu">
+<meta name="description" content="Digu: the Maldivian rummy card game. Play against the computer or with friends.">
+<meta property="og:title" content="Digu">
 <meta property="og:description" content="The Maldivian rummy card game. Play against the computer or with friends.">
 <meta property="og:image" content="https://huxsiraj-gif.github.io/shai-digu/icon-512.png">
 <meta property="og:type" content="website">
@@ -17,9 +17,9 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Shai Digu">
+<meta name="apple-mobile-web-app-title" content="Digu">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Shai Digu</title>
+<title>Digu</title>
 <style>
 @font-face{font-family:"Outfit";src:url(fonts/Outfit-600.woff2) format("woff2");font-weight:600;font-display:swap}
 @font-face{font-family:"Barlow";src:url(fonts/Barlow-600.woff2) format("woff2");font-weight:600;font-display:swap}
@@ -386,7 +386,7 @@ body.turned #toast.show{transform:translate(-50%,-50%) rotate(90deg)}
 #toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px) + var(--badge,0px));transform:translateX(-50%) translateY(20px);background:#2b1d12;color:#fff6ea;padding:10px 16px;border-radius:10px;opacity:0;transition:.25s;z-index:50;pointer-events:none;max-width:calc(100vw - 32px)}
 #toast.show{opacity:1;transform:translateX(-50%)}
 
-/* Shai Digu app: the game is the whole app, so the table fills the screen. Its back button saves and leaves. */
+/* Digu app: the game is the whole app, so the table fills the screen. Its back button saves and leaves. */
 #game{z-index:1}
 .upd{bottom:calc(16px + env(safe-area-inset-bottom,0px))}
 #toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
@@ -1187,7 +1187,7 @@ body:not(.turned) #toast.show{transform:translateX(-50%)}
 </style>
 </head>
 <body>
-<div id="splash" role="status" aria-label="Loading Shai Digu">
+<div id="splash" role="status" aria-label="Loading Digu">
   <div class="sp-suits" aria-hidden="true"><i>♠</i><i>♥</i><i>♦</i><i>♣</i><i>♥</i><i>♠</i><i>♦</i><i>♣</i></div><div class="sp-glow" aria-hidden="true"></div>
   <svg viewBox="0 0 512 420" aria-hidden="true">
     <defs>
@@ -1198,19 +1198,19 @@ body:not(.turned) #toast.show{transform:translateX(-50%)}
     <g class="c c2"><g transform="translate(256 250)"><rect x="-82" y="-118" width="164" height="236" rx="18" fill="url(#spCard)" stroke="#d8ccb4" stroke-width="2"/><path transform="translate(50 -82) scale(.42)" d="M0 -40 L44 14 L0 68 L-44 14Z" fill="#d02e2e"/></g></g>
     <g class="c c3"><g transform="translate(256 250)"><rect x="-82" y="-118" width="164" height="236" rx="18" fill="url(#spCard)" stroke="#d8ccb4" stroke-width="2"/><rect x="-64" y="-100" width="128" height="200" rx="10" fill="none" stroke="url(#spGold)" stroke-width="5"/><path d="M0 62 C-60 20 -58 -34 -26 -38 C-12 -40 -4 -30 0 -20 C4 -30 12 -40 26 -38 C58 -34 60 20 0 62Z" fill="#d02e2e"/></g></g>
   </svg>
-  <h1>Shai Digu</h1>
+  <h1>Digu</h1>
   <p><span class="t1">The Maldivian card game</span><span class="t2">Your game is saved</span></p>
   <div class="dots sp-bar" aria-hidden="true"><i class="sp-fill"></i></div>
   <button class="btn play" type="button">Play</button>
   <small class="sp-ver"></small>
 </div>
-<div id="game" class="dg" role="main" aria-label="Shai Digu"><div id="diguRoot"></div></div>
+<div id="game" class="dg" role="main" aria-label="Digu"><div id="diguRoot"></div></div>
 <div id="pop" class="hidden" role="dialog" aria-modal="true" aria-labelledby="popT"><div class="pbox">
   <span class="pic" aria-hidden="true"></span><small class="pk"></small><h3 id="popT"></h3><ul></ul>
   <button class="btn pgo" type="button"></button><button class="plater" type="button"></button>
 </div></div>
 <div id="toast" role="status"></div>
-<noscript><p style="padding:24px;color:#fff">Shai Digu needs JavaScript.</p></noscript>
+<noscript><p style="padding:24px;color:#fff">Digu needs JavaScript.</p></noscript>
 <script type="module" src="app.js"></script>
 </body>
 </html>

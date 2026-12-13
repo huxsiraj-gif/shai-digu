@@ -107,7 +107,7 @@ public class InviteJob extends JobService {
         b.setSmallIcon(R.drawable.ic_stat)
                 .setColor(0xFF0F5463)
                 .setContentTitle(from + " invited you to a table")
-                .setContentText("Tap to join the Shai Digu table")
+                .setContentText("Tap to join the Digu table")
                 .setAutoCancel(true)
                 .setContentIntent(pi);
         nm.notify(id, b.build());

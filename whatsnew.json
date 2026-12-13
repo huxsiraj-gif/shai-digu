@@ -1,4 +1,10 @@
 {
+ "3.35": {
+  "items": [
+   "The game is now called Digu.",
+   "New Android app 1.6: the app's name on your phone is now Digu too."
+  ]
+ },
  "3.34": {
   "items": [
    "The player who starts a round gets 11 cards and begins by throwing one away. The discard pile starts empty.",
@@ -196,7 +202,7 @@
  "3.0": {
   "items": [
    "Update popups have a fresh look: a gold icon, a tidy list of what's new with ticks, and one big button.",
-   "Every screen in Shai Digu now shares the same modern style."
+   "Every screen in Digu now shares the same modern style."
   ]
  },
  "2.9": {
@@ -290,12 +296,12 @@
  },
  "1.4": {
   "items": [
-   "Shai Digu asks for your name the first time it opens, so friends can find you straight away."
+   "Digu asks for your name the first time it opens, so friends can find you straight away."
   ]
  },
  "1.3": {
   "items": [
-   "Tap the name “Shai Digu” to check for updates and reload.",
+   "Tap the name “Digu” to check for updates and reload.",
    "The menu shows the version."
   ]
  },
@@ -309,7 +315,7 @@
  },
  "1.1": {
   "items": [
-   "A load screen with the Shai Digu logo.",
+   "A load screen with the Digu logo.",
    "Leave game is back in the menu."
   ],
   "apk": true

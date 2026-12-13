@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <!-- Shai Digu icon: three fanned cards on the green-blue table. Our own drawing. -->
+  <!-- Digu icon: three fanned cards on the green-blue table. Our own drawing. -->
   <defs>
     <radialGradient id="felt" cx="50%" cy="20%" r="85%">
       <stop offset="0" stop-color="#17707f"/><stop offset=".45" stop-color="#0f5463"/><stop offset="1" stop-color="#072a33"/>
