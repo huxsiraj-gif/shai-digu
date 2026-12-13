@@ -1,4 +1,12 @@
 {
+ "3.38": {
+  "items": [
+   "When you're one card away from Digu, a private 🔒 tag appears on your seat. Only you can see it.",
+   "Tap the tag if you want to tell everyone: then it shows 📣 on your seat for all players.",
+   "Alerts now appear under the cards in the middle, so they no longer cover players' faces.",
+   "New scorecard after each round: every player's points for each round and the total, best total first, with the leader highlighted."
+  ]
+ },
  "3.37": {
   "items": [
    "The round results show the winner's full score (for example Digu · 100+88) instead of cutting it off."

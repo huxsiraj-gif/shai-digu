@@ -5,6 +5,7 @@
 //   POST { a: "create", name, n: 2|3|4, rounds: 3|5|7|10|0, av? }   → { code, seat, key, view }
 //   POST { a: "join", code, name, av? }                              → { code, seat, key, view }
 //   POST { a: "state"|"ready"|"start"|"draw"|"throw"|"digu"|"next"|"again"|"leave", code, key, ... } → { view }
+//   POST { a: "tell", code, key } → { view }   (tell the table you're one card from Digu; otherwise only you know)
 //   POST { a: "chat", code, key, text } → { view }   (table chat: the last 40 messages travel in the view)
 // Friends (a guest profile: an id, a private key kept on the phone, a name and a short friend code):
 //   POST { a: "profile", name, pid?, pkey? } → { pid, pkey?, tag, name }
@@ -60,6 +61,13 @@ function cover(hand: number[], byCards = false, threes = false) { // byCards: fe
   return best;
 }
 const isDigu = (hand: number[]) => hand.length === 10 && cover(hand).left.length === 0;
+// One card from Digu: some card still to come would complete groups of 3 · 3 · 4 (after throwing the spare)
+function oneAway(hand: number[]) {
+  if (hand.length !== 10) return false;
+  const have = new Set(hand);
+  for (let c = 0; c < 52; c++) if (!have.has(c) && cover([...hand, c], true).left.length === 1) return true;
+  return false;
+}
 function worth(hand: number[]) {
   const c = cover(hand, true); let near = 0; const left = c.left.map(card);
   for (let a = 0; a < left.length; a++) for (let b = a + 1; b < left.length; b++) {
@@ -89,7 +97,7 @@ type S = {
   seats: Seat[]; score: number[]; hands: number[][]; disc: number[]; stock: number[];
   turn: number; phase: "draw" | "throw" | "over"; took: number | null; picked: number[][]; last: number;
   over: null | { w: number; rows: { p: number; left: number; groups: number[][]; rest: number[] }[]; delta: number[]; final: boolean };
-  msg: string; ev: number; statsDone?: boolean; order?: number[];
+  msg: string; ev: number; statsDone?: boolean; order?: number[]; near?: boolean[]; told?: boolean[];
   chat?: { i: number; p: number; name: string; t: string; at: number }[]; chatN?: number;
 };
 const side = (_s: S, p: number) => p;   // every player plays for themselves
@@ -117,6 +125,7 @@ function deal(s: S) {
   const o = Array.from({ length: s.n }, (_, i) => i); for (let i = s.n - 1; i > 0; i--) { const j = rnd(i + 1); [o[i], o[j]] = [o[j], o[i]]; }
   if (s.round === 1) { const f = (s as any).first || 0; o.splice(o.indexOf(f), 1); o.unshift(f); }
   s.order = o; s.turn = o[0]; s.hands[s.turn].push(s.stock.pop()!); s.phase = "throw"; s.took = null; s.over = null; s.picked = s.seats.map(() => []); (s as any).shuffles = 0; // who starts round 1 is random
+  s.near = s.hands.map(oneAway); s.told = s.hands.map(() => false); // told: players who chose to tell the table they're one card from Digu
   s.msg = `${s.seats[s.turn]!.name} starts round ${s.round} with 11 cards`; s.last = Date.now(); s.ev++;
 }
 // When the last card is taken from the pack: once that player has thrown, the whole discard pile is shuffled into a new pack
@@ -138,6 +147,7 @@ function endRound(s: S, w: number, thrown?: number) {
     rows.forEach(r => { const sd = side(s, r.p); if (sd !== ws) delta[sd] -= r.left; });
   }
   delta.forEach((d, i) => s.score[i] = (s.score[i] || 0) + d);
+  ((s as any).hist ||= [])[s.round - 1] = delta.slice(); // each round's points, for the scorecard
   if (w >= 0) { const d = ((s as any).digus ||= Array(s.n).fill(0)); d[w]++; }
   s.over = { w, rows, delta, final: !!s.rounds && s.round >= s.rounds }; s.phase = "over"; s.last = Date.now(); s.ev++;
   s.msg = w >= 0 ? `${s.seats[w]!.name} called Digu!` : "No more cards — a draw";
@@ -151,6 +161,8 @@ function draw(s: S, p: number, fromDisc: boolean) {
 }
 function throwCard(s: S, p: number, id: number) {
   const h = s.hands[p]; h.splice(h.indexOf(id), 1); s.disc.push(id);
+  (s.near ||= s.hands.map(() => false))[p] = oneAway(h);
+  if (!s.near[p] && s.told) s.told[p] = false; // no longer one away: anything they said no longer stands
   s.took = null; s.phase = "draw"; s.turn = nextOf(s, p); s.last = Date.now(); s.ev++;
   s.msg = `${s.seats[p]!.name} threw ${cname(id)}`;
   if (!s.stock.length && reshuffle(s)) s.msg += " — the pack ran out, so the discard pile was shuffled into a new pack";
@@ -187,11 +199,12 @@ function advance(s: S) {
 
 function view(s: S, code: string, v: number, me: number) {
   const now = Date.now();
+  // nearMe is private: each phone is told only whether its own hand is one card from Digu
   return {
     code, v, n: s.n, rounds: s.rounds, round: s.round, status: s.status, you: me, host: hostOf(s),
     seats: s.seats.map((x, i) => x ? { name: x.name, av: x.bot ? null : x.av ?? null, bot: x.bot, ready: x.bot || x.ready || i === hostOf(s), online: x.bot || now - x.seen < ONLINE_MS, left: !!x.left, count: s.hands[i]?.length ?? 0, side: side(s, i) } : null),
-    score: s.score, hand: s.hands[me] ?? [], top: s.disc.length ? s.disc[s.disc.length - 1] : null, discN: s.disc.length, stock: s.stock.length,
-    turn: s.turn, order: s.order ?? null, phase: s.phase, took: s.turn === me ? s.took : null, msg: s.msg, ev: s.ev, over: s.over,
+    score: s.score, hist: (s as any).hist ?? [], hand: s.hands[me] ?? [], top: s.disc.length ? s.disc[s.disc.length - 1] : null, discN: s.disc.length, stock: s.stock.length,
+    turn: s.turn, order: s.order ?? null, nearMe: s.status === "play" && !!s.near?.[me], told: s.status === "play" ? s.told ?? null : null, phase: s.phase, took: s.turn === me ? s.took : null, msg: s.msg, ev: s.ev, over: s.over,
     chat: (s.chat || []).map(m => ({ i: m.i, p: m.p, name: m.name, t: m.t })),
     nextPicked: s.status === "play" ? s.picked[nextOf(s, me)] ?? [] : [], awayIn: s.status === "play" && s.phase !== "over" && !s.seats[s.turn]?.bot ? Math.max(0, AWAY_MS - (now - s.last)) : null,
   };
@@ -428,6 +441,10 @@ Deno.serve(async req => {
         if (chat.length > CHAT_MAX) chat.splice(0, chat.length - CHAT_MAX);
         changed = true;
       }
+      else if (a === "tell") { // the player chooses to tell everyone they're one card from Digu
+        if (s.status !== "play" || s.phase === "over" || !s.near?.[me]) throw new Oops("You're not one card from Digu right now");
+        (s.told ||= s.seats.map(() => false))[me] = true; s.msg = `${seat.name} is one card away from Digu!`; s.ev++; changed = true;
+      }
       else if (a === "draw") {
         if (s.status !== "play" || s.turn !== me || s.phase !== "draw") throw new Oops("Not your turn to take a card");
         draw(s, me, b.from === "disc"); changed = true;
@@ -449,7 +466,7 @@ Deno.serve(async req => {
       else if (a === "again") {
         if (!host) throw new Oops("Waiting for the host");
         if (!s.over?.final) throw new Oops("Not now");
-        s.round = 0; s.score = s.score.map(() => 0); (s as any).digus = Array(s.n).fill(0); s.statsDone = false; (s as any).first = rnd(s.n); deal(s); changed = true;
+        s.round = 0; s.score = s.score.map(() => 0); (s as any).hist = []; (s as any).digus = Array(s.n).fill(0); s.statsDone = false; (s as any).first = rnd(s.n); deal(s); changed = true;
       }
       else if (a === "leave") {
         if (s.status === "lobby") { if (host) s.status = "closed"; else s.seats[me] = null; }
