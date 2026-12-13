@@ -1,4 +1,9 @@
 {
+ "3.37": {
+  "items": [
+   "The round results show the winner's full score (for example Digu · 100+88) instead of cutting it off."
+  ]
+ },
  "3.36": {
   "items": [
    "Every round the players are put in a new random order. The row of players at the top shows that order.",
