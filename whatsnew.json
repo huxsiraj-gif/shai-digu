@@ -1,4 +1,10 @@
 {
+ "3.42": {
+  "items": [
+   "The menu button is gone from the top of the game.",
+   "The ‹ arrow at the top now goes to the main page (your game stays saved: tap Continue to go back)."
+  ]
+ },
  "3.41": {
   "items": [
    "A clear red Leave button at the top of every game.",
