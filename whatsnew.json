@@ -1,4 +1,9 @@
 {
+ "3.48": {
+  "items": [
+   "How to play and Share app are now inside About, at the top. The main page keeps About and Leave."
+  ]
+ },
  "3.47": {
   "items": [
    "After a round's scores, the next round starts on its own after 10 seconds (the button shows the countdown; tap it to start sooner). The last round of a match still waits for you."
