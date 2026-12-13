@@ -20,7 +20,7 @@ const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...CORS, "Content-Type": "application/json; charset=utf-8" } });
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 
-const BONUS = 100, SUIT_WIN = 1000, BOT_MS = 2300, AWAY_MS = 25000, ONLINE_MS = 12000; // AWAY_MS: 25 seconds for each move
+const BONUS = 100, SUIT_WIN = 1000, QUIT_PTS = 100, BOT_MS = 2300, AWAY_MS = 25000, ONLINE_MS = 12000; // AWAY_MS: 25 seconds for each move
 const BOT_NAMES = ["Maain", "Humaid", "Layaan", "Nanna", "Onbe", "Shai", "Sahaa"];
 const SUITS = ["♠", "♥", "♦", "♣"], RANKS = ["", "A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
 
@@ -205,7 +205,7 @@ function view(s: S, code: string, v: number, me: number) {
   return {
     code, v, n: s.n, rounds: s.rounds, round: s.round, status: s.status, you: me, host: hostOf(s),
     seats: s.seats.map((x, i) => x ? { name: x.name, av: x.bot ? null : x.av ?? null, bot: x.bot, ready: x.bot || x.ready || i === hostOf(s), online: x.bot || now - x.seen < ONLINE_MS, left: !!x.left, count: s.hands[i]?.length ?? 0, side: side(s, i) } : null),
-    score: s.score, hist: (s as any).hist ?? [], hand: s.hands[me] ?? [], top: s.disc.length ? s.disc[s.disc.length - 1] : null, discN: s.disc.length, stock: s.stock.length,
+    score: s.score, hist: (s as any).hist ?? [], pen: (s as any).pen ?? null, hand: s.hands[me] ?? [], top: s.disc.length ? s.disc[s.disc.length - 1] : null, discN: s.disc.length, stock: s.stock.length,
     turn: s.turn, order: s.order ?? null, nearMe: s.status === "play" && !!s.near?.[me], told: s.status === "play" ? s.told ?? null : null, phase: s.phase, took: s.turn === me ? s.took : null, msg: s.msg, ev: s.ev, over: s.over,
     chat: (s.chat || []).map(m => ({ i: m.i, p: m.p, name: m.name, t: m.t })),
     nextPicked: s.status === "play" ? s.picked[nextOf(s, me)] ?? [] : [], awayIn: s.status === "play" && s.phase !== "over" && !s.seats[s.turn]?.bot ? Math.max(0, AWAY_MS - (now - s.last)) : null,
@@ -468,13 +468,15 @@ Deno.serve(async req => {
       else if (a === "again") {
         if (!host) throw new Oops("Waiting for the host");
         if (!s.over?.final) throw new Oops("Not now");
-        s.round = 0; s.score = s.score.map(() => 0); (s as any).hist = []; (s as any).digus = Array(s.n).fill(0); s.statsDone = false; (s as any).first = rnd(s.n); deal(s); changed = true;
+        s.round = 0; s.score = s.score.map(() => 0); (s as any).hist = []; (s as any).pen = null; (s as any).digus = Array(s.n).fill(0); s.statsDone = false; (s as any).first = rnd(s.n); deal(s); changed = true;
       }
       else if (a === "leave") {
+        const quit = s.status === "play" && !s.over?.final; // leaving a game in play costs 100 points
+        if (quit) { s.score[me] = (s.score[me] || 0) - QUIT_PTS; ((s as any).pen ||= Array(s.n).fill(0))[me] -= QUIT_PTS; }
         if (s.status === "lobby") { if (host) s.status = "closed"; else s.seats[me] = null; }
         else if (s.seats.every((x, i) => i === me || !x || x.bot || x.left)) s.status = "closed"; // the last person to leave closes it
         else { seat.bot = true; seat.left = true; seat.name = seat.name + " (left)"; } // their seat plays on as a computer player; the next person becomes host
-        s.ev++; s.msg = `${seat.name.replace(" (left)", "")} left the table`;
+        s.ev++; s.msg = `${seat.name.replace(" (left)", "")} left the ${quit ? `game (−${QUIT_PTS} points)` : "table"}`;
         const nv = await write(code, row.v, s); if (nv == null) continue;
         return json({ ok: true });
       }

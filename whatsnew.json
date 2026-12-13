@@ -1,4 +1,11 @@
 {
+ "3.40": {
+  "items": [
+   "Friends tables: a Leave button at the top while a game is being played.",
+   "Leaving a game with real players costs 100 points, and you can't come back to that table: start a new game to play again. The computer plays your seat for the rest of the match.",
+   "The scorecard shows a 'Left' column with the points lost for leaving."
+  ]
+ },
  "3.39": {
   "items": [
    "New rule: a Digu with all 10 cards in one suit wins 1000 points and ends the game at once. Start a new game to play again."
