@@ -11,7 +11,7 @@
 //   POST { a: "profile", name, pid?, pkey? } → { pid, pkey?, tag, name }
 //   POST { a: "profile", ... , av? } also saves the picture the player picked
 //   POST { a: "me"|"add"|"answer"|"unfriend"|"invite"|"dismiss", pid, pkey, people?, ... } → { me, friends, requests, sent, invites, people? }
-//   (people: everyone with a profile seen in the last 30 days who isn't linked to you yet, newest first)
+//   (people: every player with a profile who isn't linked to you yet, most recently active first)
 //   POST { a: "invites", pid, pkey } → { invites }   (the Android app's background check; doesn't mark you online)
 //   POST { a: "history", pid, pkey } → { history }   (your saved matches, newest first)
 //   POST { a: "hclear", pid, pkey } → { ok }
@@ -293,14 +293,16 @@ async function friendsOf(me: { id: string; name: string; tag: string; stats: Rec
   for (const x of fresh as any[]) {
     const t = await read(x.code);
     if (!t || t.state.status !== "lobby" || !t.state.seats.some(z => !z)) { await db.from("digu_invites").delete().eq("id", x.id); continue; }
-    invites.push({ id: x.id, code: x.code, from: people[x.from_id]?.name || "A friend", n: t.state.n, rounds: t.state.rounds, at: x.created_at });
+    let from = people[x.from_id]?.name; // a play request can come from someone who isn't a friend yet
+    if (!from) { const { data: f } = await db.from("digu_players").select("name").eq("id", x.from_id).maybeSingle(); from = f?.name; }
+    invites.push({ id: x.id, code: x.code, from: from || "A player", n: t.state.n, rounds: t.state.rounds, at: x.created_at });
   }
   let all: unknown[] | undefined;
   if (withPeople) {
     const linked = new Set(ids);
     const { data } = await db.from("digu_players").select("id,name,tag,seen,av").neq("id", me.id)
-      .gt("seen", new Date(now - 30 * 86400000).toISOString()).order("seen", { ascending: false }).limit(80);
-    all = (data || []).filter((x: any) => !linked.has(x.id)).slice(0, 60)
+      .order("seen", { ascending: false }).limit(500); // every player with a profile, most recently active first
+    all = (data || []).filter((x: any) => !linked.has(x.id)).slice(0, 400)
       .map((x: any) => ({ id: x.id, name: x.name, tag: x.tag, av: x.av ?? null, online: now - Date.parse(x.seen) < ONLINE_P, seen: x.seen }));
   }
   return { me: { pid: me.id, name: me.name, tag: me.tag, stats: me.stats || {} }, ...out, invites, ...(all ? { people: all } : {}) };
@@ -364,7 +366,11 @@ async function friendAction(a: string, b: Record<string, unknown>) {
     const fid = String(b.id || ""), code = String(b.code || "");
     const k = pair(me.id, fid);
     const { data: ex } = await db.from("digu_friends").select("status").eq("a", k.a).eq("b", k.b).maybeSingle();
-    if (ex?.status !== "accepted") throw new Oops("You can only invite friends");
+    if (ex?.status !== "accepted") { // not a friend: a play request, only while that player is online
+      const { data: o } = await db.from("digu_players").select("seen").eq("id", fid).maybeSingle();
+      if (!o) throw new Oops("That player wasn't found");
+      if (Date.now() - Date.parse(o.seen) >= ONLINE_P) throw new Oops("You can invite players who aren't your friends only while they're online");
+    }
     const t = await read(code);
     if (!t || t.state.status !== "lobby" || !t.state.seats.some(x => x?.pid === me.id)) throw new Oops("Invite from your table's lobby");
     await db.from("digu_invites").delete().eq("to_id", fid).eq("from_id", me.id);

@@ -1,4 +1,11 @@
 {
+ "3.53": {
+  "items": [
+   "Friends → People now lists every player with a profile: send a friend request, and once they accept they're in your Friends list.",
+   "Invite any friend to play, even when they're offline: they see the invite when they open Digu (within 20 minutes).",
+   "No friends online? The new-game screen lists players who are online now, so you can send them a play request."
+  ]
+ },
  "3.52": {
   "items": [
    "Players' card counts are no longer shown on their pictures.",
