@@ -1292,6 +1292,10 @@ button.dg-near{border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .dg-quick button{height:34px!important;padding:0 13px!important;border-radius:999px!important;font:700 13px Outfit,system-ui,sans-serif!important;background:rgba(255,255,255,.06)!important;border:1px solid rgba(243,201,92,.3)!important;color:#f6d77d!important;white-space:nowrap}
 .dg-quick button:active{background:rgba(243,201,92,.2)!important}
 .dg-cin{border:1px solid rgba(255,255,255,.14)!important;box-shadow:none}
+/* 3.51: the players row always fits the screen (the Android app can enlarge text to match the phone's font size) */
+.dg-area:not(.wide) .dg-opps{display:grid!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);overflow:visible;width:100%;max-width:440px;justify-self:center;margin:0 auto}
+.dg-area:not(.wide) .dg-opps .dg-seat{min-width:0!important;width:auto!important;max-width:none!important}
+.dg-area:not(.wide) .dg-opps .dg-seat>b,.dg-area:not(.wide) .dg-opps .dg-seat>small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 </head>
 <body>
