@@ -1,4 +1,10 @@
 {
+ "3.31": {
+  "items": [
+   "Played the right way: the discard pile starts empty. The first player takes from the pack and throws, which starts the discard pile.",
+   "From the second player on, everyone can take from the pack or the discard pile."
+  ]
+ },
  "3.30": {
   "items": [
    "Reopening the app at a friends table is more reliable: a slow or busy moment no longer loses your seat. The game tries again, and Back to table stays on the main page until it gets through."

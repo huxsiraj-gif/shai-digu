@@ -110,7 +110,7 @@ function deal(s: S) {
   for (let i = deck.length - 1; i > 0; i--) { const j = rnd(i + 1); [deck[i], deck[j]] = [deck[j], deck[i]]; }
   s.round++;
   s.hands = s.seats.map(() => deck.splice(0, 10));
-  s.disc = [deck.pop()!]; s.stock = deck;
+  s.disc = []; s.stock = deck; // the discard pile starts empty: the first player takes from the pack, and their throw starts it
   s.turn = (((s as any).first || 0) + s.round - 1) % s.n; s.phase = "draw"; s.took = null; s.over = null; s.picked = s.seats.map(() => []); (s as any).shuffles = 0; // who starts round 1 is random; then it moves round the table
   s.msg = `${s.seats[s.turn]!.name} starts round ${s.round}`; s.last = Date.now(); s.ev++;
 }
