@@ -137,7 +137,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle saved) {
         super.onCreate(saved);
-        getWindow().setStatusBarColor(0xFF072A33);
+        getWindow().setStatusBarColor(0xFF141518);
         applySystemBars();
 
         int apkVersion = 0;
@@ -149,7 +149,7 @@ public class MainActivity extends Activity {
         updater.tidy();
 
         web = new WebView(this);
-        web.setBackgroundColor(0xFF072A33);
+        web.setBackgroundColor(0xFF141518);
         setContentView(web);
 
         WebSettings s = web.getSettings();
