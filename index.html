@@ -1381,7 +1381,11 @@ button.dg-near{border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #game.dg .dg-htot small{grid-column:1/3;font:600 10px/1 var(--kf);letter-spacing:.22em;text-transform:uppercase;color:var(--km);margin-bottom:2px}
 #game.dg .dg-htot b{font:700 32px/1 var(--kf);color:var(--kg)}
 #game.dg .dg-htot em{font:700 12px/1 var(--kf);font-style:normal;letter-spacing:.16em;text-transform:uppercase;color:var(--kg)}
-#game.dg .dg-area:not(.wide) .dg-htot{display:none}
+#game.dg .dg-htot.up{display:none}#game.dg .dg-area:not(.wide) .dg-htot:not(.up){display:none}
+#game.dg .dg-area:not(.wide) .dg-htot.up{display:grid;position:static;margin:2px 0 0;grid-template-columns:auto auto auto;column-gap:6px;align-items:baseline;padding:6px 12px;border-radius:999px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.08)}
+#game.dg .dg-area:not(.wide) .dg-htot.up small{grid-column:auto;margin:0;font-size:9.5px;letter-spacing:.18em}
+#game.dg .dg-area:not(.wide) .dg-htot.up b{font-size:20px}
+#game.dg .dg-area:not(.wide) .dg-htot.up em{font-size:10px}
 /* sideways (wide) layout: faces along the top, piles in the middle, a big hand along the bottom */
 #game.dg .dg-area.wide{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"table" "hand"!important;padding-left:calc(12px + env(safe-area-inset-left,0px))!important;padding-right:calc(12px + env(safe-area-inset-right,0px))!important}
 #game.dg .dg-area.wide .dg-table{padding:0 150px!important;row-gap:8px!important;grid-template-columns:auto!important;grid-template-areas:"opps" "mid" "info"!important;align-content:start!important;justify-items:center}
@@ -1476,6 +1480,29 @@ button.dg-near{border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #game.dg .dg-opps .dg-seat:last-child:not(:first-child) .dg-bub::before{left:auto;right:calc(var(--sa,56px)/2 - 4px)}
 #game.dg .dg-opps .dg-seat .dg-bub{top:calc(var(--sa,56px) + 14px)}
 @media (max-width:480px){#game.dg .sol-pill{letter-spacing:.06em;padding:6px 10px!important}}
+/* 3.56: one card from Digu (a big red button, private until pressed) and Digu ready */
+#game.dg .dg-onecard.hidden{display:none!important}
+#game.dg .dg-area.wide .dg-onecard.up,#game.dg .dg-area:not(.wide) .dg-ctrl .dg-onecard{display:none!important}
+#game.dg .dg-ctrl .dg-onecard{align-self:center;position:relative;width:84px;height:84px;margin:0 0 24px;border-radius:50%;border:0;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#fff;
+  background:radial-gradient(circle at 50% 35%,#f07a6c,#d4473b 70%);box-shadow:0 0 0 4px rgba(224,86,74,.25),0 10px 26px rgba(224,86,74,.45);animation:dgOne 1.6s ease-in-out infinite alternate}
+#game.dg .dg-onecard b{font:700 30px/1 var(--kf)}
+#game.dg .dg-onecard span{font:700 10px/1 var(--kf);letter-spacing:.24em;text-transform:uppercase}
+#game.dg .dg-ctrl .dg-onecard small{position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);width:140px;text-align:center;font:600 9px/1.25 var(--kf);letter-spacing:.16em;text-transform:uppercase;color:#c9ccd0}
+#game.dg .dg-onecard.told{background:radial-gradient(circle at 50% 35%,#6b3a33,#4a2621 70%);box-shadow:0 0 0 2px rgba(224,86,74,.45);animation:none}
+#game.dg .dg-onecard.up{display:inline-flex;flex-direction:row;align-items:center;gap:8px;padding:6px 14px 6px 8px;border:0;border-radius:999px;color:#fff;cursor:pointer;background:linear-gradient(180deg,#ec6e60,#cf4236);box-shadow:0 8px 20px rgba(224,86,74,.4);animation:dgOne 1.6s ease-in-out infinite alternate}
+#game.dg .dg-onecard.up b{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:rgba(0,0,0,.2);font-size:18px}
+#game.dg .dg-onecard.up small{font:600 10px/1 var(--kf);letter-spacing:.14em;text-transform:uppercase;opacity:.9}
+#game.dg .dg-onecard.up.told{background:#4a2621;box-shadow:none;animation:none}
+#game.dg .dg-area.wide .dg-ctrl .dg-onecard{order:-2}
+@media (max-height:380px){#game.dg .dg-area.wide .dg-ctrl{top:50px!important;gap:6px!important}#game.dg .dg-htot b{font-size:24px}#game.dg .dg-htot small{font-size:8.5px}
+  #game.dg .dg-area.wide .dg-ctrl .dg-btn{min-height:34px!important}}
+@keyframes dgOne{from{transform:scale(1)}to{transform:scale(1.05)}}
+#game.dg .dg-onecard.up{transform-origin:center}
+#game.dg .dg-digu.ready{background:linear-gradient(180deg,#f6d36e,#d29a32)!important;box-shadow:0 0 0 3px rgba(255,225,140,.55),0 0 34px rgba(236,194,90,.65)!important;animation:dgReady 1.1s ease-in-out infinite alternate}
+@keyframes dgReady{from{filter:brightness(1)}to{filter:brightness(1.12)}}
+@media (prefers-reduced-motion:reduce){#game.dg .dg-onecard,#game.dg .dg-digu.ready{animation:none!important}}
+@media (max-height:380px){#game.dg .dg-area.wide .dg-ytbar small{display:none}#game.dg .dg-area.wide .dg-ytbar{padding:3px 12px 3px 4px!important}#game.dg .dg-area.wide .dg-ytbar .dg-tl{transform:scale(.8)}
+  #game.dg .dg-ctrl .dg-onecard{width:66px;height:66px;margin-bottom:20px}#game.dg .dg-onecard b{font-size:24px}#game.dg .dg-area.wide .dg-ctrl .dg-digu{min-height:58px!important}}
 /* THEME-356-END */
 </style>
 </head>
