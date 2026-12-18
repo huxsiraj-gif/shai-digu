@@ -1503,6 +1503,21 @@ button.dg-near{border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 @media (prefers-reduced-motion:reduce){#game.dg .dg-onecard,#game.dg .dg-digu.ready{animation:none!important}}
 @media (max-height:380px){#game.dg .dg-area.wide .dg-ytbar small{display:none}#game.dg .dg-area.wide .dg-ytbar{padding:3px 12px 3px 4px!important}#game.dg .dg-area.wide .dg-ytbar .dg-tl{transform:scale(.8)}
   #game.dg .dg-ctrl .dg-onecard{width:66px;height:66px;margin-bottom:20px}#game.dg .dg-onecard b{font-size:24px}#game.dg .dg-area.wide .dg-ctrl .dg-digu{min-height:58px!important}}
+/* 3.58: own touches on 1 Card and Digu ready */
+#game.dg .dg-onecard .oc-ico{display:grid;place-items:center;line-height:0;opacity:.9}
+#game.dg .dg-onecard .oc-ico svg{width:13px;height:13px}
+#game.dg .dg-ctrl .dg-onecard .oc-ico{position:absolute;top:9px;left:50%;transform:translateX(-50%)}
+#game.dg .dg-ctrl .dg-onecard b{margin-top:8px}
+#game.dg .dg-ctrl .dg-onecard::after{content:"";position:absolute;inset:-3px;border-radius:50%;border:2px solid rgba(240,122,108,.7);animation:dgRipple 1.8s ease-out infinite;pointer-events:none}
+#game.dg .dg-ctrl .dg-onecard.told::after{display:none}
+@keyframes dgRipple{from{transform:scale(1);opacity:.9}to{transform:scale(1.4);opacity:0}}
+#game.dg .dg-onecard.up .oc-ico svg{width:15px;height:15px}
+#game.dg .dg-digu{position:relative;overflow:hidden}
+#game.dg .dg-digu.ready::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-18deg);animation:dgShine 2.2s ease-in-out infinite}
+#game.dg .dg-digu.ready small{letter-spacing:.1em!important;white-space:nowrap}
+@keyframes dgShine{0%{left:-60%}55%,100%{left:130%}}
+#game.dg .dg-area.diguok .dg-hand .sol-card.in{box-shadow:0 0 0 2px rgba(232,182,69,.9),0 0 16px rgba(232,182,69,.45),0 6px 14px rgba(0,0,0,.4)!important}
+@media (prefers-reduced-motion:reduce){#game.dg .dg-ctrl .dg-onecard::after,#game.dg .dg-digu.ready::after{animation:none;display:none}}
 /* THEME-356-END */
 </style>
 </head>
