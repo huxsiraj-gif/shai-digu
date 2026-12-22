@@ -610,6 +610,18 @@ function tableEntry(s: S, code: string, me: number, left: boolean) {
     pen: pen && pen.some(Boolean) ? rot.map(p => pen[p] || 0) : null,
     result: left ? "left" : tops.length > 1 && tops.some(x => x.me) ? "draw" : players[0].total === best ? "won" : "lost", flush: !!s.over?.flush };
 }
+// One player's view of a Bondi match (the same shape as a Digu one, with kind "bondi"; highest total wins)
+function bondiEntry(s: S, code: string, me: number, left: boolean) {
+  const n = s.n, rot = Array.from({ length: n }, (_, r) => (me + r) % n);
+  const players = rot.map((p, r) => ({ name: r === 0 ? "You" : s.seats[p]!.name.replace(" (left)", ""), me: r === 0, bot: !!s.seats[p]?.bot && !s.seats[p]?.left, total: s.score[p] || 0 }));
+  const best = Math.max(...players.map(x => x.total)), tops = players.filter(x => x.total === best);
+  return { kind: "bondi", code, rounds: s.rounds, played: s.round, ranga: !!s.ranga, players,
+    hist: ((s.b?.hist || []) as (number[] | null)[]).slice(0, s.round).map(row => row ? rot.map(p => row[p] ?? 0) : null),
+    result: left ? "left" : tops.length > 1 && tops.some(x => x.me) ? "draw" : players[0].total === best ? "won" : "lost" };
+}
+async function recordBondi(s: S, code: string) { // the end of a Bondi match: saved for everyone at the table with a profile
+  for (let p = 0; p < s.n; p++) { const seat = s.seats[p]; if (seat?.pid && !seat.left) await addHistory(seat.pid, matchUid(s, code), Date.now(), bondiEntry(s, code, p, false)).catch(() => {}); }
+}
 const matchUid = (s: S, code: string) => `t:${code}:${s.created}:${(s as any).games || 0}`;
 // When a match ends: matches, wins and Digu calls for each person at the table who has a profile
 async function recordMatch(s: S, code: string) {
@@ -728,7 +740,7 @@ Deno.serve(async req => {
       else if (a === "again" && s.game === "bondi") {
         if (!host) throw new Oops("Waiting for the host");
         if (!s.b?.over?.final) throw new Oops("Not now");
-        s.round = 0; s.score = s.score.map(() => 0); s.b.hist = []; (s as any).games = ((s as any).games || 0) + 1; bDeal(s); changed = true;
+        s.round = 0; s.score = s.score.map(() => 0); s.b.hist = []; (s as any).games = ((s as any).games || 0) + 1; (s as any).bSaved = false; bDeal(s); changed = true;
       }
       else if (a === "again") {
         if (!host) throw new Oops("Waiting for the host");
@@ -744,13 +756,16 @@ Deno.serve(async req => {
         s.ev++; s.msg = `${seat.name.replace(" (left)", "")} left the ${quit ? `game (−${QUIT_PTS} points)` : "table"}`; if (s.b) s.b.msg = s.msg;
         const nv = await write(code, row.v, s); if (nv == null) continue;
         if (quit && seat.pid) await addHistory(seat.pid, matchUid(s, code), now, tableEntry(s, code, me, true)).catch(() => {}); // saved as Left, with the 100 points
+        if (s.game === "bondi" && seat.pid && s.b && !s.b.over?.final && s.round > 0) await addHistory(seat.pid, matchUid(s, code), now, bondiEntry(s, code, me, true)).catch(() => {}); // a Bondi match left before the end
         return json({ ok: true });
       }
       else throw new Oops("Unknown request");
-      let v = row.v, record = false;
+      let v = row.v, record = false, bRecord = false;
       if (s.over?.final && !s.statsDone) { s.statsDone = true; record = changed = true; }
+      if (s.game === "bondi" && s.b?.over?.final && !(s as any).bSaved) { (s as any).bSaved = true; bRecord = changed = true; }
       if (changed) { const nv = await write(code, row.v, s); if (nv == null) continue; v = nv; }
       if (record) await recordMatch(s, code).catch(() => {});
+      if (bRecord) await recordBondi(s, code).catch(() => {});
       return json({ view: view(s, code, v, me) });
     }
     throw new Error("Busy table, try again");
