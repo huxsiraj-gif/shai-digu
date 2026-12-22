@@ -1,4 +1,11 @@
 {
+ "3.60": {
+  "items": [
+   "New game: Bondi! Follow suit, go out first, and don't be the bondibui — the last one holding cards. Tap Bondi on the main page.",
+   "Play against 1 to 6 bots, with Ranga Bondi as an option: when you can't follow suit, give a whole suit at once.",
+   "Take my cards: offer to take a player's last few cards, or give yours away, and give up when only two are left."
+  ]
+ },
  "3.59": {
   "items": [
    "The main page and loading screen now have the same dark look as the game table."
