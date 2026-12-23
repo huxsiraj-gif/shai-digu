@@ -1,4 +1,9 @@
 {
+ "3.81": {
+  "items": [
+   "Photo upload needs Android app 2.5 or newer: older apps now show a button to get the new app."
+  ]
+ },
  "3.80": {
   "items": [
    "Fix: Upload a photo now opens your phone's photo picker in the Android app too."
