@@ -9,6 +9,8 @@ import android.os.Bundle;
 import android.os.Vibrator;
 import android.view.View;
 import android.webkit.JavascriptInterface;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
@@ -37,6 +39,8 @@ public class MainActivity extends Activity {
     private static final String START_URL = "https://" + HOST + "/index.html";
 
     private WebView web;
+    private ValueCallback<Uri[]> pickPhoto;   // the page waiting for a picked photo
+    private static final int PICK_PHOTO = 77;
     private boolean fullscreen = false;
     private Updater updater;
     private boolean pageLoaded = false;
@@ -161,6 +165,17 @@ public class MainActivity extends Activity {
         s.setUserAgentString(s.getUserAgentString() + " ShaiDiguApp/" + versionName);
         // Only the app's own pages are ever shown here (other links open in the browser).
         web.addJavascriptInterface(new Bridge(), "ShaiDiguApp");
+        // Picking a photo for your profile: the phone's own picker (gallery or files)
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
+                if (pickPhoto != null) pickPhoto.onReceiveValue(null);
+                pickPhoto = callback;
+                try { startActivityForResult(params.createIntent(), PICK_PHOTO); }
+                catch (ActivityNotFoundException e) { pickPhoto = null; callback.onReceiveValue(null); return false; }
+                return true;
+            }
+        });
 
         web.setWebViewClient(new WebViewClient() {
             @Override
@@ -272,5 +287,14 @@ public class MainActivity extends Activity {
         // Opened from an invite notification (or anyway): clear the shown invites, the game shows its own popup
         android.app.NotificationManager nm = (android.app.NotificationManager) getSystemService(NOTIFICATION_SERVICE);
         if (nm != null) nm.cancelAll();
+    }
+
+    @Override
+    protected void onActivityResult(int request, int result, Intent data) {
+        if (request == PICK_PHOTO) {
+            if (pickPhoto != null) pickPhoto.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result, data));
+            pickPhoto = null; return;
+        }
+        super.onActivityResult(request, result, data);
     }
 }

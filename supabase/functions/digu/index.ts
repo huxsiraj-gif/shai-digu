@@ -21,6 +21,8 @@
 //   POST { a: "aplayer", pid, pkey, id, do: "rename"|"hide"|"unhide"|"ban"|"unban"|"delete", name? } → { ok }
 //   POST { a: "atable", pid, pkey, code, do: "close"|"clearchat" } → { ok }
 //   POST { a: "push", pid, pkey, token } → { ok }   (the Android app's Firebase push address, for instant invite notifications)
+//   POST { a: "photo", pid, pkey, img: "data:image/jpeg;base64,…" | null } → { photo }   (your profile photo, cropped on the phone; null removes it)
+//   A photo is a small JPEG in the public digu-photos bucket; pictures travel as av: "ph:<file>" (a number is a drawn face).
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "apikey, authorization, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS" };
@@ -99,7 +101,7 @@ function bestThrow(hand11: number[], keep: number | null, avoid: number[]) {
 }
 
 // ---------- Table state ----------
-type Seat = { name: string; h: string; bot: boolean; ready: boolean; seen: number; left?: boolean; pid?: string; av?: number } | null;
+type Seat = { name: string; h: string; bot: boolean; ready: boolean; seen: number; left?: boolean; pid?: string; av?: number; ph?: string } | null;
 type S = {
   n: number; rounds: number; round: number; status: "lobby" | "play" | "closed"; created: number;
   seats: Seat[]; score: number[]; hands: number[][]; disc: number[]; stock: number[];
@@ -122,6 +124,8 @@ const sides = (s: S) => s.n;
 const clean = (v: unknown) => String(v ?? "").replace(/[\u0000-\u001f<>]/g, "").replace(/\s+/g, " ").trim().slice(0, 16);
 // The picture a player picked on their phone (a number; the phones draw the faces)
 const avOf = (v: unknown) => { const n = Number(v); return Number.isInteger(n) && n >= 0 && n < 32 ? { av: n } : {}; };
+const seatAv = (x: NonNullable<Seat>) => x.bot ? null : x.ph ? "ph:" + x.ph : x.av ?? null; // an uploaded photo, else the drawn face picked
+const rowAv = (x: { av?: number | null; photo?: string | null }) => x.photo ? "ph:" + x.photo : x.av ?? null;
 const rnd = (n: number) => crypto.getRandomValues(new Uint32Array(1))[0] % n;
 async function sha(t: string) { const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)); return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, "0")).join(""); }
 const CHAT_MAX = 40, CHAT_LEN = 120;
@@ -393,7 +397,7 @@ function bAdvance(s: S) { // moves that happen on their own
 function bView(s: S, code: string, v: number, me: number) {
   const now = Date.now(), b = s.b;
   return { game: "bondi", code, v, n: s.n, rounds: s.rounds, round: s.round, status: s.status, you: me, host: hostOf(s), ranga: !!s.ranga,
-    seats: s.seats.map((x, i) => x ? { name: x.name, av: x.bot ? null : x.av ?? null, bot: x.bot, ready: x.bot || x.ready || i === hostOf(s), online: x.bot || now - x.seen < ONLINE_MS, left: !!x.left } : null),
+    seats: s.seats.map((x, i) => x ? { name: x.name, av: seatAv(x), bot: x.bot, ready: x.bot || x.ready || i === hostOf(s), online: x.bot || now - x.seen < ONLINE_MS, left: !!x.left } : null),
     score: s.score, chat: (s.chat || []).map(m => ({ i: m.i, p: m.p, name: m.name, t: m.t })), ev: s.ev,
     b: b ? { hand: b.hands[me] ?? [], counts: b.hands.map(h => h.length), trick: b.trick, led: b.led, seq: b.seq, turn: b.turn, out: b.out, gone: b.gone,
       last: b.last, offer: b.offer ? { kind: b.offer.kind, from: b.offer.from, to: b.offer.to, left: Math.max(0, B_OFFER_MS - (now - b.offer.at)) } : null,
@@ -407,7 +411,7 @@ function view(s: S, code: string, v: number, me: number) {
   // nearMe is private: each phone is told only whether its own hand is one card from Digu
   return {
     code, v, n: s.n, rounds: s.rounds, round: s.round, status: s.status, you: me, host: hostOf(s),
-    seats: s.seats.map((x, i) => x ? { name: x.name, av: x.bot ? null : x.av ?? null, bot: x.bot, ready: x.bot || x.ready || i === hostOf(s), online: x.bot || now - x.seen < ONLINE_MS, left: !!x.left, count: s.hands[i]?.length ?? 0, side: side(s, i) } : null),
+    seats: s.seats.map((x, i) => x ? { name: x.name, av: seatAv(x), bot: x.bot, ready: x.bot || x.ready || i === hostOf(s), online: x.bot || now - x.seen < ONLINE_MS, left: !!x.left, count: s.hands[i]?.length ?? 0, side: side(s, i) } : null),
     score: s.score, hist: (s as any).hist ?? [], pen: (s as any).pen ?? null, hand: s.hands[me] ?? [], top: s.disc.length ? s.disc[s.disc.length - 1] : null, discN: s.disc.length, stock: s.stock.length,
     turn: s.turn, order: s.order ?? null, nearMe: s.status === "play" && !!s.near?.[me], told: s.status === "play" ? s.told ?? null : null, phase: s.phase, took: s.turn === me ? s.took : null, msg: s.msg, ev: s.ev, over: s.over,
     chat: (s.chat || []).map(m => ({ i: m.i, p: m.p, name: m.name, t: m.t })),
@@ -460,13 +464,13 @@ async function pushInvite(toId: string, data: Record<string, string>) {
 // ---------- Players and friends ----------
 const TAGC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // no 0/O or 1/I
 const newTag = () => Array.from({ length: 6 }, () => TAGC[rnd(TAGC.length)]).join("");
-const ONLINE_P = 70000;
+const ONLINE_P = 70000, PHOTOS = "digu-photos";
 async function player(pid: unknown, pkey: unknown) {
   const id = String(pid || ""); if (!/^[0-9a-f-]{36}$/.test(id)) return null;
-  const { data } = await db.from("digu_players").select("id,h,name,tag,stats,seen,banned").eq("id", id).maybeSingle();
+  const { data } = await db.from("digu_players").select("id,h,name,tag,stats,seen,banned,photo").eq("id", id).maybeSingle();
   if (!data || data.h !== await sha(String(pkey || ""))) return null;
   if (data.banned) throw new Oops("This profile was removed by the app's owner. Contact huxsiraj@gmail.com if you think this is a mistake.");
-  return data as { id: string; h: string; name: string; tag: string; stats: Record<string, number>; seen: string };
+  return data as { id: string; h: string; name: string; tag: string; stats: Record<string, number>; seen: string; photo: string | null };
 }
 async function needPlayer(b: Record<string, unknown>) { const p = await player(b.pid, b.pkey); if (!p) throw new Oops("Your profile wasn't found — set your name again"); return p; }
 // The app's owner: friend codes (or profile ids) in the DIGU_OWNER secret
@@ -476,18 +480,18 @@ const isAdmin = (p: { id: string; tag?: string } | null | undefined) => {
   return l.includes(p.id.toUpperCase()) || (!!p.tag && l.includes(p.tag.toUpperCase()));
 };
 const pair = (x: string, y: string) => x < y ? { a: x, b: y } : { a: y, b: x };
-async function friendsOf(me: { id: string; name: string; tag: string; stats: Record<string, number> }, withPeople = false) {
+async function friendsOf(me: { id: string; name: string; tag: string; stats: Record<string, number>; photo?: string | null }, withPeople = false) {
   const [{ data: fa }, { data: fb }] = await Promise.all([
     db.from("digu_friends").select("a,b,status,by_id").eq("a", me.id),
     db.from("digu_friends").select("a,b,status,by_id").eq("b", me.id)]);
   const links = [...(fa || []), ...(fb || [])] as { a: string; b: string; status: string; by_id: string }[];
   const ids = links.map(l => l.a === me.id ? l.b : l.a);
-  const people: Record<string, { id: string; name: string; tag: string; seen: string; av: number | null }> = {};
-  if (ids.length) { const { data } = await db.from("digu_players").select("id,name,tag,seen,av").in("id", ids); (data || []).forEach((x: any) => people[x.id] = x); }
+  const people: Record<string, { id: string; name: string; tag: string; seen: string; av: number | null; photo?: string | null }> = {};
+  if (ids.length) { const { data } = await db.from("digu_players").select("id,name,tag,seen,av,photo").in("id", ids); (data || []).forEach((x: any) => people[x.id] = x); }
   const now = Date.now(), out = { friends: [] as unknown[], requests: [] as unknown[], sent: [] as unknown[] };
   for (const l of links) {
     const o = people[l.a === me.id ? l.b : l.a]; if (!o) continue;
-    const row = { id: o.id, name: o.name, tag: o.tag, av: o.av ?? null, online: now - Date.parse(o.seen) < ONLINE_P, seen: o.seen };
+    const row = { id: o.id, name: o.name, tag: o.tag, av: rowAv(o), online: now - Date.parse(o.seen) < ONLINE_P, seen: o.seen };
     if (l.status === "accepted") out.friends.push(row); else if (l.by_id === me.id) out.sent.push(row); else out.requests.push(row);
   }
   (out.friends as { online: boolean; name: string }[]).sort((x, y) => Number(y.online) - Number(x.online) || x.name.localeCompare(y.name));
@@ -504,12 +508,12 @@ async function friendsOf(me: { id: string; name: string; tag: string; stats: Rec
   let all: unknown[] | undefined;
   if (withPeople) {
     const linked = new Set(ids);
-    const { data } = await db.from("digu_players").select("id,name,tag,seen,av").neq("id", me.id).eq("banned", false).eq("hidden", false)
+    const { data } = await db.from("digu_players").select("id,name,tag,seen,av,photo").neq("id", me.id).eq("banned", false).eq("hidden", false)
       .order("seen", { ascending: false }).limit(500); // every player with a profile, most recently active first
     all = (data || []).filter((x: any) => !linked.has(x.id)).slice(0, 400)
-      .map((x: any) => ({ id: x.id, name: x.name, tag: x.tag, av: x.av ?? null, online: now - Date.parse(x.seen) < ONLINE_P, seen: x.seen }));
+      .map((x: any) => ({ id: x.id, name: x.name, tag: x.tag, av: rowAv(x), online: now - Date.parse(x.seen) < ONLINE_P, seen: x.seen }));
   }
-  return { me: { pid: me.id, name: me.name, tag: me.tag, stats: me.stats || {}, ...(isAdmin(me) ? { admin: true } : {}) }, ...out, invites, ...(all ? { people: all } : {}) };
+  return { me: { pid: me.id, name: me.name, tag: me.tag, stats: me.stats || {}, photo: me.photo ?? null, ...(isAdmin(me) ? { admin: true } : {}) }, ...out, invites, ...(all ? { people: all } : {}) };
 }
 async function friendAction(a: string, b: Record<string, unknown>) {
   if (a === "profile") {
@@ -531,6 +535,20 @@ async function friendAction(a: string, b: Record<string, unknown>) {
     await db.from("digu_players").update({ push: token }).eq("id", me.id);
     return { ok: true };
   }
+  if (a === "photo") { // a profile photo, cropped and made small on the phone (a fresh image: no location or other hidden data)
+    let name: string | null = null;
+    if (b.img) {
+      const m = /^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/.exec(String(b.img)); if (!m) throw new Oops("That picture couldn't be used");
+      const bytes = Uint8Array.from(atob(m[1]), c => c.charCodeAt(0));
+      if (bytes.length > 60000 || bytes[0] !== 0xff || bytes[1] !== 0xd8) throw new Oops("That picture couldn't be used");
+      name = newKey().slice(0, 24);
+      const { error } = await db.storage.from(PHOTOS).upload(name + ".jpg", bytes, { contentType: "image/jpeg", cacheControl: "31536000", upsert: false });
+      if (error) throw new Error("Couldn't save the photo, try again");
+    }
+    await db.from("digu_players").update({ photo: name, seen: new Date().toISOString() }).eq("id", me.id);
+    if (me.photo) await db.storage.from(PHOTOS).remove([me.photo + ".jpg"]).catch(() => {});
+    return { photo: name };
+  }
   if (a === "history") {
     const { data } = await db.from("digu_history").select("uid,at,entry").eq("pid", me.id).order("at", { ascending: false }).limit(100);
     return { history: (data || []).map((r: any) => ({ ...r.entry, uid: r.uid, at: Date.parse(r.at) })) };
@@ -543,25 +561,26 @@ async function friendAction(a: string, b: Record<string, unknown>) {
       const cnt = async (f: (q: any) => any) => (await f(db.from("digu_players").select("id", { count: "exact", head: true }))).count || 0;
       const [all, today, wk, banned] = await Promise.all([cnt(q => q), cnt(q => q.gt("seen", day)), cnt(q => q.gt("seen", week)), cnt(q => q.eq("banned", true))]);
       const q = clean(b.q).toLowerCase();
-      let pq = db.from("digu_players").select("id,name,tag,seen,created_at,av,stats,banned,hidden").order("seen", { ascending: false }).limit(200);
+      let pq = db.from("digu_players").select("id,name,tag,seen,created_at,av,photo,stats,banned,hidden").order("seen", { ascending: false }).limit(200);
       if (q) pq = pq.or(`name.ilike.*${q.replace(/[%*,().]/g, "")}*,tag.ilike.*${q.replace(/[%*,().]/g, "")}*`);
       const { data: ps } = await pq;
       const { data: ts } = await db.from("digu_tables").select("code,state,updated_at").gt("updated_at", day).order("updated_at", { ascending: false }).limit(60);
       const tables = (ts || []).filter((t: any) => t.state?.status !== "closed").map((t: any) => ({ code: t.code, status: t.state.status, round: t.state.round, rounds: t.state.rounds,
         players: (t.state.seats || []).filter(Boolean).map((x: any) => ({ name: x.name, bot: !!x.bot })), chat: (t.state.chat || []).length, at: t.updated_at }));
       return { stats: { players: all, today, week: wk, banned, tables: tables.length, playing: tables.filter((t: any) => t.status === "play").length },
-        players: (ps || []).map((x: any) => ({ id: x.id, name: x.name, tag: x.tag, seen: x.seen, created: x.created_at, av: x.av ?? null, matches: x.stats?.matches || 0, banned: !!x.banned, hidden: !!x.hidden, owner: isAdmin(x) })), tables };
+        players: (ps || []).map((x: any) => ({ id: x.id, name: x.name, tag: x.tag, seen: x.seen, created: x.created_at, av: rowAv(x), photo: !!x.photo, matches: x.stats?.matches || 0, banned: !!x.banned, hidden: !!x.hidden, owner: isAdmin(x) })), tables };
     }
     if (a === "aplayer") {
       const id = String(b.id || ""), act = String(b.do || "");
       if (!/^[0-9a-f-]{36}$/.test(id)) throw new Oops("Unknown player");
-      const { data: tp } = await db.from("digu_players").select("id,tag").eq("id", id).maybeSingle();
+      const { data: tp } = await db.from("digu_players").select("id,tag,photo").eq("id", id).maybeSingle();
       if (!tp) throw new Oops("That player wasn't found");
-      if (isAdmin(tp) && act !== "rename") throw new Oops("That's an owner profile");
+      if (isAdmin(tp) && act !== "rename" && act !== "nophoto") throw new Oops("That's an owner profile");
       if (act === "rename") { const name = clean(b.name); if (!name) throw new Oops("Type a name"); await db.from("digu_players").update({ name }).eq("id", id); }
       else if (act === "hide" || act === "unhide") await db.from("digu_players").update({ hidden: act === "hide" }).eq("id", id);
       else if (act === "ban" || act === "unban") await db.from("digu_players").update({ banned: act === "ban", push: null }).eq("id", id);
-      else if (act === "delete") await db.from("digu_players").delete().eq("id", id); // their friends, invites and history go with them
+      else if (act === "nophoto") { await db.from("digu_players").update({ photo: null }).eq("id", id); if (tp.photo) await db.storage.from(PHOTOS).remove([tp.photo + ".jpg"]).catch(() => {}); }
+      else if (act === "delete") { await db.from("digu_players").delete().eq("id", id); if (tp.photo) await db.storage.from(PHOTOS).remove([tp.photo + ".jpg"]).catch(() => {}); } // their friends, invites and history go with them
       else throw new Oops("Unknown action");
       return { ok: true };
     }
@@ -678,7 +697,7 @@ Deno.serve(async req => {
   try { b = await req.json(); } catch { return json({ error: "Bad request" }, 400); }
   const a = String(b.a || "");
   try {
-    if (["profile", "me", "add", "answer", "unfriend", "invite", "dismiss", "invites", "push", "history", "hclear", "admin", "aplayer", "atable"].includes(a)) return json(await friendAction(a, b));
+    if (["profile", "me", "add", "answer", "unfriend", "invite", "dismiss", "invites", "push", "photo", "history", "hclear", "admin", "aplayer", "atable"].includes(a)) return json(await friendAction(a, b));
     if (a === "create") {
       const name = clean(b.name); if (!name) throw new Oops("Type your name first");
       const n = [2, 3, 4].includes(Number(b.n)) ? Number(b.n) : 4, rounds = [3, 5, 7, 10, 0].includes(Number(b.rounds)) ? Number(b.rounds) : 5;
@@ -687,7 +706,7 @@ Deno.serve(async req => {
       const game = b.game === "bondi" ? "bondi" : "digu";
       const s: S = { game, ranga: game === "bondi" && !!b.ranga, n, rounds, round: 0, status: "lobby", created: now, seats: Array(n).fill(null), score: Array(n).fill(0), hands: [], disc: [], stock: [], turn: 0, phase: "draw", took: null, picked: [], last: now, over: null, msg: "", ev: 0 };
       const pr = await player(b.pid, b.pkey);
-      s.seats[0] = { name, h, bot: false, ready: true, seen: now, ...avOf(b.av), ...(pr ? { pid: pr.id } : {}) };
+      s.seats[0] = { name, h, bot: false, ready: true, seen: now, ...avOf(b.av), ...(pr ? { pid: pr.id } : {}), ...(pr?.photo ? { ph: pr.photo } : {}) };
       for (let i = 0; i < 8; i++) {
         const code = String(100000 + rnd(900000));
         const { error } = await db.from("digu_tables").insert({ code, v: 0, state: s });
@@ -708,7 +727,7 @@ Deno.serve(async req => {
         const key = newKey();
         const pr = await player(b.pid, b.pkey);
         if (pr && s.seats.some(x => x?.pid === pr.id)) throw new Oops("You're already at this table");
-        s.seats[free] = { name, h: await sha(key), bot: false, ready: false, seen: now, ...avOf(b.av), ...(pr ? { pid: pr.id } : {}) };
+        s.seats[free] = { name, h: await sha(key), bot: false, ready: false, seen: now, ...avOf(b.av), ...(pr ? { pid: pr.id } : {}), ...(pr?.photo ? { ph: pr.photo } : {}) };
         const nv = await write(code, row.v, s); if (nv == null) continue;
         return json({ code, seat: free, key, view: view(s, code, nv, free) });
       }

@@ -1,4 +1,9 @@
 {
+ "3.79": {
+  "items": [
+   "Profile photo: in Your profile tap Upload a photo, move and zoom it in the circle, and save. Friends see it at tables, in Friends and in chat. Your photo is also kept on your phone, so it shows at once."
+  ]
+ },
  "3.78": {
   "items": [
    "If a player leaves a match, the game skips them and their seat shows a red Left mark. No bot takes over; with only one player left, the match ends.",

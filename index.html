@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self'; connect-src 'self' https://kxwuhibzlhdfaytufksu.supabase.co https://huxsiraj-gif.github.io; worker-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://kxwuhibzlhdfaytufksu.supabase.co; font-src 'self'; media-src 'self'; connect-src 'self' https://kxwuhibzlhdfaytufksu.supabase.co https://huxsiraj-gif.github.io; worker-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#141518">
@@ -1842,6 +1842,23 @@ html.lang-dv #diguRoot [dir=rtl]:is(li,p,span){text-align-last:right}
 #diguRoot .dc-inv svg{width:20px;height:20px;flex:none;color:var(--kg,#e8b645)}#diguRoot .dc-inv b{color:#f6d77d}
 html.lang-dv #game .bd-area.short .bd-seat b,html.lang-dv #game .bd-area.short .bd-seat small,html.lang-dv #game .bd-area.short .bd-seat [dir=rtl]{line-height:1.25!important}
 html.lang-dv #game .bd-area.short .bd-seat b{margin-top:8px}
+/* 3.79 profile photos */
+.dg-av.dg-ph{overflow:hidden;background:#2a2d31!important;padding:0}
+.dg-av.dg-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+.dg-av.dg-ph{position:relative}
+#diguRoot .dp-photo{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+#diguRoot .dp-photo .dg-mbtn{flex:1;min-height:48px;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:8px}
+#diguRoot .dp-photo .dg-mbtn svg{width:20px;height:20px}
+#diguRoot .dp-or{display:block;margin:2px 0 6px;font:600 12px Outfit,system-ui,sans-serif;color:var(--km,#8d9196)}
+#diguRoot .da-p>.dg-av{width:38px;height:38px;flex:none}
+#diguRoot .dg-crop{position:absolute;inset:0;z-index:2100;display:grid;place-items:center;background:rgba(8,9,11,.82);backdrop-filter:blur(6px);padding:16px}
+#diguRoot .dg-crop .dc-box{width:min(340px,100%);display:flex;flex-direction:column;gap:14px;padding:18px;border-radius:24px;background:#1f2226;border:1px solid rgba(255,255,255,.1);box-shadow:0 20px 50px rgba(0,0,0,.6)}
+#diguRoot .dg-crop .dc-t{font:700 16px var(--kf,Outfit);color:#f4f1e8;text-align:center}
+#diguRoot .dg-crop .dc-view{position:relative;width:100%;aspect-ratio:1;border-radius:18px;overflow:hidden;background:#111;touch-action:none}
+#diguRoot .dg-crop canvas{width:100%;height:100%;display:block;cursor:grab}
+#diguRoot .dg-crop .dc-ring{position:absolute;inset:0;pointer-events:none;border-radius:50%;box-shadow:0 0 0 999px rgba(8,9,11,.55);outline:2px solid rgba(240,195,84,.85);outline-offset:-2px}
+#diguRoot .dg-crop .dc-zoom{width:100%;accent-color:#e8b645}
+#diguRoot .dg-crop .dc-acts{display:flex;gap:10px;align-items:center}#diguRoot .dg-crop .dc-acts .dg-mbtn{flex:1;min-height:48px}
 /* THEME-356-END */
 </style>
 </head>
