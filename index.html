@@ -1778,6 +1778,25 @@ html.lang-dv #diguRoot [dir=rtl]:is(li,p,span){text-align-last:right}
 #diguRoot .dh-box .dg-mbtn{position:relative!important;bottom:auto!important;box-shadow:0 6px 16px rgba(0,0,0,.3)!important}
 #game .bd-sheet .dg-mbtn{flex-shrink:0;min-height:58px}
 @media (max-width:380px){#game .bd-top .sol-title>b{display:none}#game .bd-top{gap:6px}#game .bd-top .sb{min-width:38px;padding:0 8px}}
+/* 3.76 emoji at friends tables: the tray, and the big emoji that pops up over a seat */
+#diguRoot .dg-emotray{position:absolute;z-index:1700;top:calc(58px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));display:grid;grid-template-columns:repeat(6,1fr);gap:4px;padding:8px;border-radius:18px;background:rgba(24,26,30,.97);border:1px solid rgba(232,182,69,.35);box-shadow:0 14px 34px rgba(0,0,0,.55);animation:emoIn .16s ease}
+#diguRoot .dg-emotray.hidden{display:none}
+#diguRoot .dg-emotray button{width:44px;height:44px;border:0;border-radius:12px;background:rgba(255,255,255,.04);font-size:25px;line-height:1;cursor:pointer;padding:0}
+#diguRoot .dg-emotray button:active{background:rgba(232,182,69,.22);transform:scale(.92)}
+@keyframes emoIn{from{opacity:0;transform:translateY(-6px) scale(.96)}to{opacity:1;transform:none}}
+#diguRoot .dg-emo{position:absolute;z-index:1650;font-size:46px;line-height:1;pointer-events:none;transform:translate(-50%,-10%);filter:drop-shadow(0 6px 10px rgba(0,0,0,.5));animation:emoPop 2.6s ease forwards}
+@keyframes emoPop{0%{opacity:0;transform:translate(-50%,10%) scale(.3)}12%{opacity:1;transform:translate(-50%,-30%) scale(1.25)}22%{transform:translate(-50%,-20%) scale(1)}80%{opacity:1;transform:translate(-50%,-45%) scale(1)}100%{opacity:0;transform:translate(-50%,-80%) scale(.9)}}
+@media (prefers-reduced-motion:reduce){#diguRoot .dg-emo{animation:none}}
+#diguRoot .dg-me .dg-emob{margin-left:auto;padding:0;width:42px;justify-content:center}#diguRoot .dg-me .dg-emob+.dg-chatb{margin-left:8px}
+#diguRoot .dg-area.wide .dg-me .dg-emob{width:100%!important;margin:0 0 6px!important}
+#game .bd-ctrl .bd-emo{flex:none;width:46px;min-height:46px;display:grid;place-items:center;border-radius:14px;border:1px solid rgba(243,201,92,.35);background:rgba(0,0,0,.28);color:#f6d77d;cursor:pointer;padding:0}
+#game .bd-ctrl .bd-emo svg{width:22px;height:22px}#game .bd-ctrl .bd-emo.hidden{display:none}
+#game .bd-area.wide .bd-ctrl .bd-emo{width:100%}
+/* narrow phones at a friends table: Leave and Chat show just their icons, so the round label and Group fit */
+@media (max-width:440px){#game .sol-top .dg-quit span,#game .bd-top .dg-quit span{display:none}#game .sol-top .dg-quit,#game .bd-top .dg-quit{min-width:42px;padding:0 10px}
+  #diguRoot .dg-me .dg-emob+.dg-chatb span{display:none}#diguRoot .dg-me .dg-emob+.dg-chatb{padding:0;width:42px;justify-content:center;margin-left:6px}}
+@media (max-width:440px){#game .sol-top .sol-pill,#game .bd-top .sol-pill{letter-spacing:.05em!important;padding-left:8px!important;padding-right:8px!important;font-size:11px!important}#game .sol-top .sol-pills{gap:4px}}
+@media (max-width:440px){#game .bd-top .sb{min-width:38px!important;height:38px!important;padding:0 8px!important}#game .bd-top .sol-tools{gap:4px!important;padding:3px!important}#game .bd-top{gap:6px!important;padding-left:10px!important;padding-right:10px!important}}
 /* THEME-356-END */
 </style>
 </head>
