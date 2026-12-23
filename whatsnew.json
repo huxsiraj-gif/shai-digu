@@ -1,4 +1,9 @@
 {
+ "3.70": {
+  "items": [
+   "Dhivehi: more space between lines so the vowel marks never overlap, screens read right to left, and card names and numbers (A♠, 1 / 5, 3 · 3 · 4) stay in the right order."
+  ]
+ },
  "3.69": {
   "items": [
    "Waiting room: your friends are listed with an Invite button, online friends first, so you can invite them straight from the table."
