@@ -1,8 +1,8 @@
 {
  "version": "3.72",
- "apk": 13,
+ "apk": 14,
  "minApk": 1,
- "apkUrl": "https://huxsiraj-gif.github.io/shai-digu/shai-digu.apk?v=13",
+ "apkUrl": "https://huxsiraj-gif.github.io/shai-digu/shai-digu.apk?v=14",
  "files": {
   "index.html": {
    "sha256": "834be7474e8f0291c039367241c629e50d9fec5d4af9211426412436c67b4207",
