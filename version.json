@@ -1,15 +1,15 @@
 {
- "version": "3.62",
+ "version": "3.63",
  "apk": 8,
  "minApk": 1,
  "apkUrl": "https://huxsiraj-gif.github.io/shai-digu/shai-digu.apk?v=8",
  "files": {
   "index.html": {
-   "sha256": "8db3827eb4dcb9e7d58d2a2bdb1266752ecafe7bf167b3e5d3b5e445225af767",
-   "size": 202297
+   "sha256": "750b79ba2c1195d74a7f525afb78fec43a8d52c1bd0e0c874b6dc4437941217f",
+   "size": 204828
   },
   "app.js": {
-   "sha256": "1fd5216009039f4f442f82406e23cea6f4d40a113f3d66d42f7afbb840756b6d",
+   "sha256": "c171b8f48141033c0fd649f52e06cd2d7aadf241a44a275c50e01ce380608e92",
    "size": 16173
   },
   "manifest.webmanifest": {
@@ -33,16 +33,24 @@
    "size": 32137
   },
   "whatsnew.json": {
-   "sha256": "d643fdff68626b3edc4d470687299d4fe9103a5683688dc849dc4944cedf34d2",
-   "size": 18401
+   "sha256": "798a29a7a89180c090209c20e61e176cd215c6f9230f92417ba0bf201f7d19d7",
+   "size": 18576
   },
   "lib/bondi.js": {
    "sha256": "b93057d7eab47a444f3e58d30b9cdc048f1e55086cc63b30fe64aa057608223e",
    "size": 41789
   },
   "lib/digu.js": {
-   "sha256": "f2dd9703ea6bb96001cbf6a415528eff16354a160ba0daa9752f924e4e9ce9f1",
-   "size": 140398
+   "sha256": "d5dcce681a3fc9bff32d8a062ff6e6f8ea4460d643c5d9e3ddf65de9d1d8d2a5",
+   "size": 141144
+  },
+  "lib/lang-dv.js": {
+   "sha256": "6c100cd0bacd39d8985fbfdb9c82e38ebbd490fd9568c5f2761b6088b10946ff",
+   "size": 54415
+  },
+  "lib/lang.js": {
+   "sha256": "cc781d61ee189efbed1e8a630edb0209c4d5c662c1289fb2b686518cab2cf83f",
+   "size": 4857
   },
   "fonts/Barlow-600.woff2": {
    "sha256": "4b52ddd4836b592df0e4832b8286956883cdc651b015126bdd18f184b7f90cc3",
@@ -67,6 +75,14 @@
   "fonts/Outfit-700.woff2": {
    "sha256": "5d5e3734089a74707292ce8a3e186def34cd63e33879f9ac3689a8d8da9d0706",
    "size": 14060
+  },
+  "fonts/ThaanaNoor-Bold.woff2": {
+   "sha256": "c05fa599485ab1b211073adb77580b7ebda54dd572d1fb6a45ef1b9f97e6f1f5",
+   "size": 22376
+  },
+  "fonts/ThaanaNoor-Regular.woff2": {
+   "sha256": "015bce40a4864c446130d6c7cca15427544824fa296fbf688fd4e8ed68c277dc",
+   "size": 25972
   }
  }
 }
