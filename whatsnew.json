@@ -1,4 +1,11 @@
 {
+ "3.78": {
+  "items": [
+   "If a player leaves a match, the game skips them and their seat shows a red Left mark. No bot takes over; with only one player left, the match ends.",
+   "Your turn stands out more: a gold banner slides down, the table glows and your phone buzzes (turn the bell off to stop the buzz). Whoever is playing has a pulsing gold ring.",
+   "Invite a friend from Friends: you first pick the game, players and rounds, then Create sends the invite."
+  ]
+ },
  "3.77": {
   "items": [
    "Bondi sideways fixed: cards never run into the words, the middle card fits, Bondi's setup and results stay upright, and long names fit with 7 players."

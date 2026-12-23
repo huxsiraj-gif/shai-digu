@@ -1805,6 +1805,43 @@ html.lang-dv #diguRoot [dir=rtl]:is(li,p,span){text-align-last:right}
 #game .bd-seats.many{gap:2px;padding-left:4px;padding-right:4px}#game .bd-seats.many .bd-seat{flex:1 1 0}
 #game .bd-seats.many .bd-seat b{font-size:11px;letter-spacing:-.01em;text-overflow:clip}
 #game .bd-seats.many .bd-seat small{font-size:8.5px;letter-spacing:.06em}
+/* 3.78 a player who left: greyed, with a red Left tag */
+#diguRoot .dg-seat.left .dg-av,#game .bd-seat.left .dg-av{filter:grayscale(1) brightness(.55);opacity:.75}
+#diguRoot .dg-seat.left b,#game .bd-seat.left b{color:#8d9196!important;text-decoration:line-through;text-decoration-color:rgba(224,86,74,.7)}
+#diguRoot .dg-lefttag{display:inline-block;margin-top:3px;padding:2px 8px;border-radius:999px;background:rgba(224,86,74,.18);border:1px solid rgba(224,86,74,.6);color:#ff9b8f!important;font:800 9.5px/1.3 var(--kf,Outfit)!important;letter-spacing:.12em!important;text-transform:uppercase}
+/* your turn: a gold glow round the table, your face pulses, and the prompt becomes a gold pill */
+#diguRoot.dg-myturn .dg-area::after,#game .bd-screen.bd-myturn::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:6;border-radius:inherit;box-shadow:inset 0 0 0 3px rgba(240,195,84,.9),inset 0 0 46px rgba(240,195,84,.38);animation:myTurnGlow 1.4s ease-in-out infinite alternate}
+#diguRoot.dg-myturn .dg-area{position:relative}
+@keyframes myTurnGlow{from{opacity:.55}to{opacity:1}}
+#diguRoot .dg-seat.mine.on .dg-av,#diguRoot .dg-me .dg-seat.on .dg-av,#game .bd-seat.me.on .dg-av{box-shadow:0 0 0 3px #f0c354,0 0 22px rgba(240,195,84,.75)!important;animation:myFace 1.1s ease-in-out infinite alternate}
+@keyframes myFace{from{transform:scale(1)}to{transform:scale(1.07)}}
+#game .bd-area.my .bd-you{display:inline-block;padding:7px 16px;border-radius:999px;background:linear-gradient(180deg,#f3cc66,#c8912d);color:#20180a!important;box-shadow:0 6px 18px rgba(240,195,84,.35);animation:myPill 1.4s ease-in-out infinite alternate}
+#game .bd-area.my .bd-you em{color:#20180a!important}#game .bd-area.my .bd-you em.red{color:#9c1f17!important}
+@keyframes myPill{from{box-shadow:0 4px 12px rgba(240,195,84,.25)}to{box-shadow:0 6px 26px rgba(240,195,84,.6)}}
+@media (prefers-reduced-motion:reduce){#diguRoot.dg-myturn .dg-area::after,#game .bd-screen.bd-myturn::after,#game .bd-area.my .bd-you,#diguRoot .dg-seat.on .dg-av,#game .bd-seat.me.on .dg-av{animation:none}}
+/* 3.78 your turn: a notification banner from the top */
+#diguRoot .dg-turnban{position:absolute;z-index:1800;left:50%;top:calc(12px + env(safe-area-inset-top,0px));transform:translate(-50%,-140%);display:flex;align-items:center;gap:12px;min-width:220px;padding:12px 20px 12px 14px;border-radius:20px;background:linear-gradient(180deg,#f6d77d,#d9a640);color:#20180a;box-shadow:0 14px 34px rgba(0,0,0,.5),0 0 0 2px rgba(255,236,170,.6),0 0 30px rgba(240,195,84,.55);animation:tbIn .38s cubic-bezier(.2,1.4,.4,1) forwards;pointer-events:none}
+#diguRoot .dg-turnban.out{animation:tbOut .45s ease forwards}
+#diguRoot .dg-turnban .tb-bell{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#20180a;color:#f6d77d;animation:tbRing .5s ease-in-out 3}
+#diguRoot .dg-turnban .tb-bell svg{width:22px;height:22px}
+#diguRoot .dg-turnban b{display:block;font:800 18px/1.1 var(--kf,Outfit);letter-spacing:.08em;text-transform:uppercase}
+#diguRoot .dg-turnban small{display:block;font:600 12px/1.3 Outfit,system-ui,sans-serif;opacity:.8}
+@keyframes tbIn{to{transform:translate(-50%,0)}}
+@keyframes tbOut{from{transform:translate(-50%,0);opacity:1}to{transform:translate(-50%,-140%);opacity:0}}
+@keyframes tbRing{0%,100%{transform:rotate(0)}25%{transform:rotate(-16deg)}75%{transform:rotate(16deg)}}
+/* whoever is playing stands out: a pulsing gold ring, a lifted seat and a Playing tag */
+#game .bd-seat.on{position:relative;transform:translateY(-3px);transition:transform .2s}
+#game .bd-seat.on .dg-av{box-shadow:0 0 0 3px #f0c354,0 0 22px rgba(240,195,84,.7)!important;position:relative}
+#game .bd-seat.on .dg-av::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid rgba(243,201,92,.6);animation:dgping 1.4s ease-out infinite;pointer-events:none}
+#game .bd-seat.on>b{color:#f6d77d!important}
+#game .bd-seat.on>small{color:#f6d77d!important}
+#game .bd-seat.on:not(.me)>small::before{content:"▶ ";}
+#diguRoot .dg-seat.on .dg-play,#diguRoot .dg-seat.on .dg-play{background:linear-gradient(180deg,#f6d77d,#d9a640)!important;color:#20180a!important;font-weight:800!important;box-shadow:0 0 14px rgba(240,195,84,.6)}
+@media (prefers-reduced-motion:reduce){#diguRoot .dg-turnban,#diguRoot .dg-turnban .tb-bell,#game .bd-seat.on .dg-av::after{animation:none}#diguRoot .dg-turnban{transform:translate(-50%,0)}}
+#diguRoot .dc-inv{display:flex;align-items:center;gap:10px;margin:0;padding:10px 14px;border-radius:16px;background:linear-gradient(180deg,rgba(232,182,69,.16),rgba(232,182,69,.05));border:1px solid rgba(232,182,69,.45);font:600 13px/1.35 Outfit,system-ui,sans-serif;color:#efe6cf;flex-shrink:0}
+#diguRoot .dc-inv svg{width:20px;height:20px;flex:none;color:var(--kg,#e8b645)}#diguRoot .dc-inv b{color:#f6d77d}
+html.lang-dv #game .bd-area.short .bd-seat b,html.lang-dv #game .bd-area.short .bd-seat small,html.lang-dv #game .bd-area.short .bd-seat [dir=rtl]{line-height:1.25!important}
+html.lang-dv #game .bd-area.short .bd-seat b{margin-top:8px}
 /* THEME-356-END */
 </style>
 </head>

@@ -110,7 +110,13 @@ type S = {
   game?: "digu" | "bondi"; ranga?: boolean; b?: B; // a Bondi table
 };
 const side = (_s: S, p: number) => p;   // every player plays for themselves
-const nextOf = (s: S, p: number) => s.order && s.order.length === s.n ? s.order[(s.order.indexOf(p) + 1) % s.n] : (p + 1) % s.n; // who plays after p this round
+const isLeft = (s: S, p: number) => !!s.seats[p]?.left;
+const activeN = (s: S) => s.seats.filter(x => x && !x.left).length; // players still at the table (bots count)
+const nextOf = (s: S, p: number) => { // who plays after p this round; anyone who left the match is skipped
+  let q = p;
+  for (let k = 0; k < s.n; k++) { q = s.order && s.order.length === s.n ? s.order[(s.order.indexOf(q) + 1) % s.n] : (q + 1) % s.n; if (!isLeft(s, q)) return q; }
+  return p;
+};
 const hostOf = (s: S) => Math.max(0, s.seats.findIndex(x => x && !x.bot && !x.left));
 const sides = (s: S) => s.n;
 const clean = (v: unknown) => String(v ?? "").replace(/[\u0000-\u001f<>]/g, "").replace(/\s+/g, " ").trim().slice(0, 16);
@@ -127,13 +133,13 @@ function deal(s: S) {
   const deck = Array.from({ length: 52 }, (_, i) => i);
   for (let i = deck.length - 1; i > 0; i--) { const j = rnd(i + 1); [deck[i], deck[j]] = [deck[j], deck[i]]; }
   s.round++;
-  s.hands = s.seats.map(() => deck.splice(0, 10));
+  s.hands = s.seats.map(x => x?.left ? [] : deck.splice(0, 10)); // nobody deals to a seat whose player left
   s.disc = []; s.stock = deck;
   // the player who starts gets an 11th card and begins by throwing one away: that starts the discard pile
   // each round the players are put in a new random playing order; the first in it starts, and play goes along it
   const o = Array.from({ length: s.n }, (_, i) => i); for (let i = s.n - 1; i > 0; i--) { const j = rnd(i + 1); [o[i], o[j]] = [o[j], o[i]]; }
   if (s.round === 1) { const f = (s as any).first || 0; o.splice(o.indexOf(f), 1); o.unshift(f); }
-  s.order = o; s.turn = o[0]; s.hands[s.turn].push(s.stock.pop()!); s.phase = "throw"; s.took = null; s.over = null; s.picked = s.seats.map(() => []); (s as any).shuffles = 0; // who starts round 1 is random
+  s.order = o; s.turn = o.find(p => !isLeft(s, p)) ?? o[0]; s.hands[s.turn].push(s.stock.pop()!); s.phase = "throw"; s.took = null; s.over = null; s.picked = s.seats.map(() => []); (s as any).shuffles = 0; // who starts round 1 is random
   s.near = s.hands.map(oneAway); s.told = s.hands.map(() => false); // told: players who chose to tell the table they're one card from Digu
   s.msg = `${s.seats[s.turn]!.name} starts round ${s.round} with 11 cards`; s.last = Date.now(); s.ev++;
 }
@@ -155,7 +161,7 @@ function endRound(s: S, w: number, thrown?: number) {
   const flush = w >= 0 && oneSuit(s.hands[w]); // all 10 in one suit: 1000 points, and the game ends here
   if (w >= 0) {
     const ws = side(s, w); delta[ws] = flush ? SUIT_WIN : BONUS + s.hands[w].reduce((a, id) => a + value(id), 0); // the winner gets 100 plus the points of their own ten cards
-    rows.forEach(r => { const sd = side(s, r.p); if (sd !== ws) delta[sd] -= r.left; });
+    rows.forEach(r => { const sd = side(s, r.p); if (sd !== ws && !isLeft(s, r.p)) delta[sd] -= r.left; }); // someone who left loses nothing more
   }
   delta.forEach((d, i) => s.score[i] = (s.score[i] || 0) + d);
   ((s as any).hist ||= [])[s.round - 1] = delta.slice(); // each round's points, for the scorecard
@@ -231,7 +237,8 @@ function bDeal(s: S) {
   const deck = Array.from({ length: 52 }, (_, i) => i);
   for (let i = 51; i > 0; i--) { const j = rnd(i + 1); [deck[i], deck[j]] = [deck[j], deck[i]]; }
   s.round++; const hands: number[][] = Array.from({ length: s.n }, () => []);
-  const start = rnd(s.n); deck.forEach((id, k) => hands[(start + k) % s.n].push(id));
+  const act = Array.from({ length: s.n }, (_, p) => p).filter(p => !isLeft(s, p)); // only players still at the table
+  const start = rnd(act.length); deck.forEach((id, k) => hands[act[(start + k) % act.length]].push(id));
   const lead = hands.findIndex(h => h.includes(0));
   s.b = { hands, leader: lead, trick: [], led: null, seq: [], out: [], gone: 0, turn: lead, last: null, lastN: (s.b?.lastN || 0) + 1, over: null, offer: null, noOffer: [], msg: `${bName(s, lead)} has the A♠ and starts round ${s.round}`, hist: s.b?.hist || [] };
   bStart(s, lead); s.last = Date.now(); s.ev++;
@@ -255,12 +262,12 @@ function bCanPlay(s: S, p: number, ids: number[]) {
   if (ids.length === 1) return true;
   return !!s.ranga && bMustCut(s, p) && ids.every(id => bSuit(id) === bSuit(ids[0]));
 }
-function bMarkOut(s: S) { const b = s.b!; b.out = b.out.filter(p => !b.hands[p].length); for (let p = 0; p < s.n; p++) if (!b.hands[p].length && !b.out.includes(p)) b.out.push(p); }
+function bMarkOut(s: S) { const b = s.b!; b.out = b.out.filter(p => !b.hands[p].length && !isLeft(s, p)); for (let p = 0; p < s.n; p++) if (!b.hands[p].length && !b.out.includes(p) && !isLeft(s, p)) b.out.push(p); } // someone who left is not "out": no points
 function bEnd(s: S, loserGiven?: number) {
   const b = s.b!, hs = bHolders(b);
   if (loserGiven == null && hs.length > 1) return false;
   const loser = loserGiven ?? (hs.length ? hs[0] : -1), left = loser >= 0 ? b.hands[loser].length : 0, minus = Math.min(5, left);
-  const delta = Array(s.n).fill(0); b.out.forEach((p, i) => { delta[p] = Math.max(0, s.n - 1 - i); }); if (loser >= 0) delta[loser] = -minus;
+  const na = activeN(s), delta = Array(s.n).fill(0); b.out.forEach((p, i) => { delta[p] = Math.max(0, na - 1 - i); }); if (loser >= 0) delta[loser] = -minus;
   delta.forEach((d, p) => { s.score[p] = (s.score[p] || 0) + d; }); b.hist[s.round - 1] = delta;
   b.over = { loser, pts: minus, delta, out: b.out.slice(), hand: loser >= 0 ? b.hands[loser].slice() : [], final: !!s.rounds && s.round >= s.rounds };
   b.msg = loser >= 0 ? `${bName(s, loser)} is the bondibui with ${left} card${left === 1 ? "" : "s"} left: −${minus}` : "Everyone went out together";
@@ -315,7 +322,7 @@ function bAnswer(s: S, yes: boolean) {
   if (bEnd(s)) return;
   if (b.turn === giver) bNext(s);
 }
-const bCanGiveUp = (s: S, p: number) => { const b = s.b!; return !b.over && s.n >= 3 && bHolders(b).length === 2 && b.hands[p].length > 0; };
+const bCanGiveUp = (s: S, p: number) => { const b = s.b!; return !b.over && activeN(s) >= 3 && bHolders(b).length === 2 && b.hands[p].length > 0; };
 function bGiveUp(s: S, p: number) {
   const b = s.b!; if (!bCanGiveUp(s, p)) throw new Oops("You can't give up now");
   const other = bHolders(b).find(q => q !== p)!; bMarkOut(s); b.out.push(other); bEnd(s, p); b.msg = `${bName(s, p)} gave up and is the bondibui`;
@@ -338,6 +345,32 @@ function bBot(s: S, p: number) { // the same choices as the phone's bots
   return [h.reduce((a, c) => value(a) > value(c) || (value(a) === value(c) && bPower(a) > bPower(c)) ? a : c)];
 }
 const B_NEXT_MS = 10000, B_OFFER_MS = 10000;
+// Someone left a match in play: their turns are skipped from now on (no bot takes over). With fewer than 2 players left, the match ends.
+function skipLeaver(s: S, p: number) {
+  const nm = s.seats[p]!.name.replace(" (left)", ""), alone = activeN(s) < 2;
+  if (s.game === "bondi") {
+    const b = s.b; if (!b) return;
+    if (b.over) { if (alone) b.over.final = true; return; }
+    const had = b.trick.length;
+    b.hands[p] = []; b.trick = b.trick.filter(t => t.p !== p); b.out = b.out.filter(q => q !== p); b.seq = b.seq.filter(q => q !== p); // their cards leave the game, the ones on the trick too
+    if (had && !b.trick.length) b.led = null; // they had led this trick: whoever's turn it is now leads afresh
+    if (b.offer && (b.offer.from === p || b.offer.to === p)) b.offer = null;
+    if (alone) {
+      const delta = Array(s.n).fill(0); b.hist[s.round - 1] = delta;
+      b.over = { loser: -1, pts: 0, delta, out: [], hand: [], final: true }; b.trick = []; b.turn = -1; b.msg = `${nm} left — the match is over`; return;
+    }
+    bMarkOut(s); if (bEnd(s)) return;
+    if (!b.trick.length) bStart(s, b.turn === p ? bFrom(s, p) : b.turn);
+    else if (b.turn === p) bNext(s);
+    return;
+  }
+  if (s.phase === "over") { if (alone && s.over) s.over.final = true; return; }
+  if (alone) { endRound(s, -1); s.over!.final = true; s.msg = `${nm} left — the match is over`; return; }
+  if (s.turn === p) {
+    if (s.phase === "throw") { const h = s.hands[p], id = s.took ?? h[h.length - 1]; h.splice(h.indexOf(id), 1); s.disc.push(id); }
+    s.took = null; s.phase = "draw"; s.turn = nextOf(s, p); s.last = Date.now();
+  }
+}
 function bAdvance(s: S) { // moves that happen on their own
   const b = s.b; if (!b || s.status !== "play") return false;
   const now = Date.now();
@@ -679,7 +712,7 @@ Deno.serve(async req => {
         const nv = await write(code, row.v, s); if (nv == null) continue;
         return json({ code, seat: free, key, view: view(s, code, nv, free) });
       }
-      const h = await sha(String(b.key || "")), me = s.seats.findIndex(x => x && !x.bot && x.h === h);
+      const h = await sha(String(b.key || "")), me = s.seats.findIndex(x => x && !x.bot && !x.left && x.h === h); // someone who left can no longer act here
       if (me < 0) throw new Oops("You're not at this table");
       const seat = s.seats[me]!; let changed = now - seat.seen > 4000; seat.seen = now;
       const host = me === hostOf(s);
@@ -752,11 +785,17 @@ Deno.serve(async req => {
         if (quit) { s.score[me] = (s.score[me] || 0) - QUIT_PTS; ((s as any).pen ||= Array(s.n).fill(0))[me] -= QUIT_PTS; }
         if (s.status === "lobby") { if (host) s.status = "closed"; else s.seats[me] = null; }
         else if (s.seats.every((x, i) => i === me || !x || x.bot || x.left)) s.status = "closed"; // the last person to leave closes it
-        else { seat.bot = true; seat.left = true; seat.name = seat.name + " (left)"; } // their seat plays on as a computer player; the next person becomes host
-        s.ev++; s.msg = `${seat.name.replace(" (left)", "")} left the ${quit ? `game (−${QUIT_PTS} points)` : "table"}`; if (s.b) s.b.msg = s.msg;
+        else { seat.left = true; seat.name = seat.name + " (left)"; if (s.status === "play") skipLeaver(s, me); } // their turns are skipped from now on; the next person becomes host
+        const ended = !!(s.over?.final || s.b?.over?.final) && activeN(s) < 2;
+        s.ev++; if (!ended) { s.msg = `${seat.name.replace(" (left)", "")} left the ${quit ? `game (−${QUIT_PTS} points)` : "table"}`; if (s.b) s.b.msg = s.msg; } else if (s.b) s.msg = s.b.msg;
+        let lrec = false, lbrec = false; // the match ended because too few are left: save it like any finished match
+        if (s.status === "play" && s.game !== "bondi" && s.over?.final && !s.statsDone) { s.statsDone = true; lrec = true; }
+        if (s.status === "play" && s.game === "bondi" && s.b?.over?.final && !(s as any).bSaved) { (s as any).bSaved = true; lbrec = true; }
         const nv = await write(code, row.v, s); if (nv == null) continue;
         if (quit && seat.pid) await addHistory(seat.pid, matchUid(s, code), now, tableEntry(s, code, me, true)).catch(() => {}); // saved as Left, with the 100 points
-        if (s.game === "bondi" && seat.pid && s.b && !s.b.over?.final && s.round > 0) await addHistory(seat.pid, matchUid(s, code), now, bondiEntry(s, code, me, true)).catch(() => {}); // a Bondi match left before the end
+        if (s.game === "bondi" && seat.pid && s.b && s.round > 0 && (!s.b.over?.final || lbrec)) await addHistory(seat.pid, matchUid(s, code), now, bondiEntry(s, code, me, true)).catch(() => {}); // a Bondi match left before the end
+        if (lrec) await recordMatch(s, code).catch(() => {});
+        if (lbrec) await recordBondi(s, code).catch(() => {});
         return json({ ok: true });
       }
       else throw new Oops("Unknown request");
