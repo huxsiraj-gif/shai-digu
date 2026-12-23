@@ -1,4 +1,9 @@
 {
+ "3.86": {
+  "items": [
+   "Score sheet: letters centred in the player circles."
+  ]
+ },
  "3.85": {
   "items": [
    "Score sheet stays upright when the table is turned sideways, and the keyboard's Enter key moves to the next box."
