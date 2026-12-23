@@ -1,4 +1,9 @@
 {
+ "3.80": {
+  "items": [
+   "Fix: Upload a photo now opens your phone's photo picker in the Android app too."
+  ]
+ },
  "3.79": {
   "items": [
    "Profile photo: in Your profile tap Upload a photo, move and zoom it in the circle, and save. Friends see it at tables, in Friends and in chat. Your photo is also kept on your phone, so it shows at once."

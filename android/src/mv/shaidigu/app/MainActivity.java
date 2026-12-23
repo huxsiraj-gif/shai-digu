@@ -171,9 +171,12 @@ public class MainActivity extends Activity {
             public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
                 if (pickPhoto != null) pickPhoto.onReceiveValue(null);
                 pickPhoto = callback;
-                try { startActivityForResult(params.createIntent(), PICK_PHOTO); }
-                catch (ActivityNotFoundException e) { pickPhoto = null; callback.onReceiveValue(null); return false; }
-                return true;
+                try { startActivityForResult(params.createIntent(), PICK_PHOTO); return true; }
+                catch (Exception e) { /* some phones: fall back to the plain gallery picker */ }
+                try {
+                    Intent i = new Intent(Intent.ACTION_GET_CONTENT); i.addCategory(Intent.CATEGORY_OPENABLE); i.setType("image/*");
+                    startActivityForResult(Intent.createChooser(i, "Choose a photo"), PICK_PHOTO); return true;
+                } catch (Exception e) { pickPhoto = null; callback.onReceiveValue(null); return false; }
             }
         });
 
