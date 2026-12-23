@@ -18,7 +18,7 @@
 //   Only games with real players (friends tables) are saved, by the server itself, for everyone at the table with a profile.
 //   Owner only (friend codes or profile ids listed in the DIGU_OWNER secret, comma separated):
 //   POST { a: "admin", pid, pkey, q? } → { stats, players, tables }
-//   POST { a: "aplayer", pid, pkey, id, do: "rename"|"hide"|"unhide"|"ban"|"unban"|"delete", name? } → { ok }
+//   POST { a: "aplayer", pid, pkey, id, do: "rename"|"hide"|"unhide"|"ban"|"unban"|"delete"|"photo"|"nophoto", name?, img? } → { ok }
 //   POST { a: "atable", pid, pkey, code, do: "close"|"clearchat" } → { ok }
 //   POST { a: "push", pid, pkey, token } → { ok }   (the Android app's Firebase push address, for instant invite notifications)
 //   POST { a: "photo", pid, pkey, img: "data:image/jpeg;base64,…" | null } → { photo }   (your profile photo, cropped on the phone; null removes it)
@@ -472,6 +472,21 @@ async function player(pid: unknown, pkey: unknown) {
   if (data.banned) throw new Oops("This profile was removed by the app's owner. Contact huxsiraj@gmail.com if you think this is a mistake.");
   return data as { id: string; h: string; name: string; tag: string; stats: Record<string, number>; seen: string; photo: string | null };
 }
+// Saves a player's photo (img: a JPEG data address, or nothing to remove it), and deletes the one it replaces
+async function savePhoto(id: string, old: string | null | undefined, img: unknown) {
+  let name: string | null = null;
+  if (img) {
+    const m = /^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/.exec(String(img)); if (!m) throw new Oops("That picture couldn't be used");
+    const bytes = Uint8Array.from(atob(m[1]), c => c.charCodeAt(0));
+    if (bytes.length > 60000 || bytes[0] !== 0xff || bytes[1] !== 0xd8) throw new Oops("That picture couldn't be used");
+    name = newKey().slice(0, 24);
+    const { error } = await db.storage.from(PHOTOS).upload(name + ".jpg", bytes, { contentType: "image/jpeg", cacheControl: "31536000", upsert: false });
+    if (error) throw new Error("Couldn't save the photo, try again");
+  }
+  await db.from("digu_players").update({ photo: name }).eq("id", id);
+  if (old) await db.storage.from(PHOTOS).remove([old + ".jpg"]).catch(() => {});
+  return name;
+}
 async function needPlayer(b: Record<string, unknown>) { const p = await player(b.pid, b.pkey); if (!p) throw new Oops("Your profile wasn't found — set your name again"); return p; }
 // The app's owner: friend codes (or profile ids) in the DIGU_OWNER secret
 const isAdmin = (p: { id: string; tag?: string } | null | undefined) => {
@@ -536,17 +551,8 @@ async function friendAction(a: string, b: Record<string, unknown>) {
     return { ok: true };
   }
   if (a === "photo") { // a profile photo, cropped and made small on the phone (a fresh image: no location or other hidden data)
-    let name: string | null = null;
-    if (b.img) {
-      const m = /^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/.exec(String(b.img)); if (!m) throw new Oops("That picture couldn't be used");
-      const bytes = Uint8Array.from(atob(m[1]), c => c.charCodeAt(0));
-      if (bytes.length > 60000 || bytes[0] !== 0xff || bytes[1] !== 0xd8) throw new Oops("That picture couldn't be used");
-      name = newKey().slice(0, 24);
-      const { error } = await db.storage.from(PHOTOS).upload(name + ".jpg", bytes, { contentType: "image/jpeg", cacheControl: "31536000", upsert: false });
-      if (error) throw new Error("Couldn't save the photo, try again");
-    }
-    await db.from("digu_players").update({ photo: name, seen: new Date().toISOString() }).eq("id", me.id);
-    if (me.photo) await db.storage.from(PHOTOS).remove([me.photo + ".jpg"]).catch(() => {});
+    const name = await savePhoto(me.id, me.photo, b.img);
+    await db.from("digu_players").update({ seen: new Date().toISOString() }).eq("id", me.id);
     return { photo: name };
   }
   if (a === "history") {
@@ -575,11 +581,12 @@ async function friendAction(a: string, b: Record<string, unknown>) {
       if (!/^[0-9a-f-]{36}$/.test(id)) throw new Oops("Unknown player");
       const { data: tp } = await db.from("digu_players").select("id,tag,photo").eq("id", id).maybeSingle();
       if (!tp) throw new Oops("That player wasn't found");
-      if (isAdmin(tp) && act !== "rename" && act !== "nophoto") throw new Oops("That's an owner profile");
+      if (isAdmin(tp) && act !== "rename" && act !== "nophoto" && act !== "photo") throw new Oops("That's an owner profile");
       if (act === "rename") { const name = clean(b.name); if (!name) throw new Oops("Type a name"); await db.from("digu_players").update({ name }).eq("id", id); }
       else if (act === "hide" || act === "unhide") await db.from("digu_players").update({ hidden: act === "hide" }).eq("id", id);
       else if (act === "ban" || act === "unban") await db.from("digu_players").update({ banned: act === "ban", push: null }).eq("id", id);
-      else if (act === "nophoto") { await db.from("digu_players").update({ photo: null }).eq("id", id); if (tp.photo) await db.storage.from(PHOTOS).remove([tp.photo + ".jpg"]).catch(() => {}); }
+      else if (act === "nophoto") await savePhoto(id, tp.photo, null);
+      else if (act === "photo") await savePhoto(id, tp.photo, b.img); // the owner sets a player's photo
       else if (act === "delete") { await db.from("digu_players").delete().eq("id", id); if (tp.photo) await db.storage.from(PHOTOS).remove([tp.photo + ".jpg"]).catch(() => {}); } // their friends, invites and history go with them
       else throw new Oops("Unknown action");
       return { ok: true };

@@ -1,4 +1,9 @@
 {
+ "3.82": {
+  "items": [
+   "Owner admin: Set photo on any player to upload and crop a picture for them."
+  ]
+ },
  "3.81": {
   "items": [
    "Photo upload needs Android app 2.5 or newer: older apps now show a button to get the new app."
