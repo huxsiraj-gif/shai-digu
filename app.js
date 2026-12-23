@@ -1,6 +1,6 @@
 /* Digu: a small host around the game (lib/digu.js).
    It gives the game a toast, full screen (Android app), sideways play, updates and offline use. */
-const APP_VER = "3.76";
+const APP_VER = "3.77";
 const GAME = { g: "Digu", src: "lib/digu.js", build: 106 }; // g is the game's global name (window.Digu); build must match lib/digu.js
 // The Digu server (Supabase edge function "digu"). The address and publishable key are public by design:
 // the tables are only read and written by the function itself.
@@ -26,13 +26,13 @@ const canFullscreen = () => !!appBridge;
 
 /* ----- Sideways play ----- */
 // The phone's screen is turned where it allows that; otherwise the table is turned on the screen.
-// The menu and the screens over the table (name, friends, tables, updates) always stay upright:
+// The menu and the screens over the table (name, friends, tables, updates, Bondi's setup and results) always stay upright:
 // sideways only applies while you play.
 const game = $("#game"), root = $("#diguRoot");
 let gameTurnLocked = false, turnOn = false, canLock = true;
 const gameWantTurn = () => pref("turn", "") === "1";
 const gameTurned = () => game.classList.contains("turned");
-const uprightNow = () => !!root.querySelector(".dg-menu:not(.hidden), .dg-online:not(.hidden)") || !$("#splash")?.classList.contains("out") || !$("#pop").classList.contains("hidden");
+const uprightNow = () => !!root.querySelector(".dg-menu:not(.hidden), .dg-online:not(.hidden), .bd-screen:not(.hidden) .bd-sheet:not(.hidden), .bd-screen:not(.hidden) .bd-over:not(.hidden)") || !$("#splash")?.classList.contains("out") || !$("#pop").classList.contains("hidden");
 function applyGameTurn(){
   const on = turnOn && !gameTurnLocked && innerHeight > innerWidth;
   game.classList.toggle("turned", on); document.body.classList.toggle("turned", on);

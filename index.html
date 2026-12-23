@@ -1797,6 +1797,14 @@ html.lang-dv #diguRoot [dir=rtl]:is(li,p,span){text-align-last:right}
   #diguRoot .dg-me .dg-emob+.dg-chatb span{display:none}#diguRoot .dg-me .dg-emob+.dg-chatb{padding:0;width:42px;justify-content:center;margin-left:6px}}
 @media (max-width:440px){#game .sol-top .sol-pill,#game .bd-top .sol-pill{letter-spacing:.05em!important;padding-left:8px!important;padding-right:8px!important;font-size:11px!important}#game .sol-top .sol-pills{gap:4px}}
 @media (max-width:440px){#game .bd-top .sb{min-width:38px!important;height:38px!important;padding:0 8px!important}#game .bd-top .sol-tools{gap:4px!important;padding:3px!important}#game .bd-top{gap:6px!important;padding-left:10px!important;padding-right:10px!important}}
+/* Bondi on a short table (sideways, or the table turned on the screen): no extra message line, compact seats */
+#game .bd-area.short .bd-msg{display:none}
+#game .bd-area.short .bd-seat small{font-size:10px}#game .bd-area.short .bd-seat .dg-av{width:34px;height:34px}
+#game .bd-area.short .bd-mid{gap:2px}#game .bd-area.short .bd-trick{min-height:calc(var(--tc)*1.4 + 16px);gap:6px 10px}
+#game .bd-mid{overflow:hidden}
+#game .bd-seats.many{gap:2px;padding-left:4px;padding-right:4px}#game .bd-seats.many .bd-seat{flex:1 1 0}
+#game .bd-seats.many .bd-seat b{font-size:11px;letter-spacing:-.01em;text-overflow:clip}
+#game .bd-seats.many .bd-seat small{font-size:8.5px;letter-spacing:.06em}
 /* THEME-356-END */
 </style>
 </head>
