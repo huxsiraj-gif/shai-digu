@@ -1,4 +1,9 @@
 {
+ "3.67": {
+  "items": [
+   "Fix: if your phone was offline when you first typed your name, your profile is now made as soon as you're back online, so friends can find you under Players."
+  ]
+ },
  "3.66": {
   "items": [
    "Main page: the language, About and Leave buttons now sit neatly in one row, and nothing is cut off at the bottom."
