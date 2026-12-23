@@ -20,11 +20,26 @@
 <meta name="apple-mobile-web-app-title" content="Digu">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Digu</title>
+<script src="lib/lang-dv.js"></script>
+<script src="lib/lang.js"></script>
 <style>
 @font-face{font-family:"Outfit";src:url(fonts/Outfit-600.woff2) format("woff2");font-weight:600;font-display:swap}
 @font-face{font-family:"Barlow";src:url(fonts/Barlow-600.woff2) format("woff2");font-weight:600;font-display:swap}
 @font-face{font-family:"Barlow";src:url(fonts/Barlow-700.woff2) format("woff2");font-weight:700;font-display:swap}
 @font-face{font-family:"Outfit";src:url(fonts/Outfit-700.woff2) format("woff2");font-weight:700;font-display:swap}
+/* Dhivehi (Thaana letters) in every font of the app: Thaana Noor (OFL), the same as the Vaahaka app */
+@font-face{font-family:"Outfit";src:url(fonts/ThaanaNoor-Regular.woff2) format("woff2");font-weight:400;font-display:swap;size-adjust:128%;unicode-range:U+0780-07BF,U+060C,U+061B,U+061F,U+FDF2}
+@font-face{font-family:"Outfit";src:url(fonts/ThaanaNoor-Bold.woff2) format("woff2");font-weight:600;font-display:swap;size-adjust:128%;unicode-range:U+0780-07BF,U+060C,U+061B,U+061F,U+FDF2}
+@font-face{font-family:"Outfit";src:url(fonts/ThaanaNoor-Bold.woff2) format("woff2");font-weight:700;font-display:swap;size-adjust:128%;unicode-range:U+0780-07BF,U+060C,U+061B,U+061F,U+FDF2}
+@font-face{font-family:"Barlow";src:url(fonts/ThaanaNoor-Regular.woff2) format("woff2");font-weight:400;font-display:swap;size-adjust:128%;unicode-range:U+0780-07BF,U+060C,U+061B,U+061F,U+FDF2}
+@font-face{font-family:"Barlow";src:url(fonts/ThaanaNoor-Bold.woff2) format("woff2");font-weight:600;font-display:swap;size-adjust:128%;unicode-range:U+0780-07BF,U+060C,U+061B,U+061F,U+FDF2}
+@font-face{font-family:"Barlow";src:url(fonts/ThaanaNoor-Bold.woff2) format("woff2");font-weight:700;font-display:swap;size-adjust:128%;unicode-range:U+0780-07BF,U+060C,U+061B,U+061F,U+FDF2}
+@font-face{font-family:"Chakra Petch";src:url(fonts/ThaanaNoor-Regular.woff2) format("woff2");font-weight:400;font-display:swap;size-adjust:128%;unicode-range:U+0780-07BF,U+060C,U+061B,U+061F,U+FDF2}
+@font-face{font-family:"Chakra Petch";src:url(fonts/ThaanaNoor-Bold.woff2) format("woff2");font-weight:600;font-display:swap;size-adjust:128%;unicode-range:U+0780-07BF,U+060C,U+061B,U+061F,U+FDF2}
+@font-face{font-family:"Chakra Petch";src:url(fonts/ThaanaNoor-Bold.woff2) format("woff2");font-weight:700;font-display:swap;size-adjust:128%;unicode-range:U+0780-07BF,U+060C,U+061B,U+061F,U+FDF2}
+@font-face{font-family:"Thaana Noor";src:url(fonts/ThaanaNoor-Regular.woff2) format("woff2");font-weight:400;font-display:swap;size-adjust:128%;unicode-range:U+0780-07BF,U+060C,U+061B,U+061F,U+FDF2}
+@font-face{font-family:"Thaana Noor";src:url(fonts/ThaanaNoor-Bold.woff2) format("woff2");font-weight:600;font-display:swap;size-adjust:128%;unicode-range:U+0780-07BF,U+060C,U+061B,U+061F,U+FDF2}
+@font-face{font-family:"Thaana Noor";src:url(fonts/ThaanaNoor-Bold.woff2) format("woff2");font-weight:700;font-display:swap;size-adjust:128%;unicode-range:U+0780-07BF,U+060C,U+061B,U+061F,U+FDF2}
 :root{
   --brand:#0b4652;--heart:#d94a3a;
   --bg:#f4ede1;--paper:#fffaf1;--card:#fffdf8;--ink:#2b1d12;--mute:#7b6656;--line:rgba(43,29,18,.12);
@@ -1253,7 +1268,7 @@ button.dg-near{border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .da-row{display:flex;flex-wrap:wrap;gap:8px}.da-row .dg-btn{flex:1 1 140px;text-decoration:none;justify-content:center}
 .da-how{align-self:flex-start}
 .da-ver{margin:0;text-align:center;font:600 11.5px Outfit,system-ui,sans-serif;color:rgba(244,241,232,.45)}
-.dp-links{display:flex;gap:8px;margin-top:8px}
+.dp-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .dg-menubox .dm-foot{display:grid!important;grid-template-columns:1fr 1fr;gap:4px}
 .da-top .dg-btn{background:linear-gradient(180deg,rgba(243,201,92,.22),rgba(243,201,92,.1));border-color:rgba(243,201,92,.4);color:#ffe8a8}
 .dg-menubox .dm-foot button{white-space:nowrap;justify-content:center}.dp-links .dg-btn{flex:1;justify-content:center}
