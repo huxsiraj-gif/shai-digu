@@ -1,4 +1,9 @@
 {
+ "3.90": {
+  "items": [
+   "Digu scoring: when someone calls Digu, everyone else's cards in groups of three count plus and the cards left over count minus. In the game and the Score sheet."
+  ]
+ },
  "3.89": {
   "items": [
    "Score sheet: pick the real cards (no card in two hands). Groups of three don't count against a loser, and the winner's Digu is checked."

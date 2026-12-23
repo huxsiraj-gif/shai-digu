@@ -106,7 +106,7 @@ type S = {
   n: number; rounds: number; round: number; status: "lobby" | "play" | "closed"; created: number;
   seats: Seat[]; score: number[]; hands: number[][]; disc: number[]; stock: number[];
   turn: number; phase: "draw" | "throw" | "over"; took: number | null; picked: number[][]; last: number;
-  over: null | { w: number; rows: { p: number; left: number; groups: number[][]; rest: number[] }[]; delta: number[]; final: boolean; flush?: boolean };
+  over: null | { w: number; rows: { p: number; left: number; plus?: number; groups: number[][]; rest: number[] }[]; delta: number[]; final: boolean; flush?: boolean };
   msg: string; ev: number; statsDone?: boolean; order?: number[]; near?: boolean[]; told?: boolean[];
   chat?: { i: number; p: number; name: string; t: string; at: number }[]; chatN?: number;
   game?: "digu" | "bondi"; ranga?: boolean; b?: B; // a Bondi table
@@ -160,12 +160,12 @@ function reshuffle(s: S) {
 const refill = (s: S) => !!s.stock.length || reshuffle(s);
 function endRound(s: S, w: number, thrown?: number) {
   if (w >= 0 && thrown != null) { const h = s.hands[w]; h.splice(h.indexOf(thrown), 1); s.disc.push(thrown); }
-  const rows = s.hands.map((h, p) => { const c = cover(h, false, p !== w); return { p, left: p === w ? 0 : c.pts, groups: c.used, rest: c.left }; });
+  const rows = s.hands.map((h, p) => { const c = cover(h, false, p !== w); return { p, left: p === w ? 0 : c.pts, plus: p === w ? 0 : c.used.flat().reduce((a, id) => a + value(id), 0), groups: c.used, rest: c.left }; });
   const delta = Array(sides(s)).fill(0);
   const flush = w >= 0 && oneSuit(s.hands[w]); // all 10 in one suit: 1000 points, and the game ends here
   if (w >= 0) {
     const ws = side(s, w); delta[ws] = flush ? SUIT_WIN : BONUS + s.hands[w].reduce((a, id) => a + value(id), 0); // the winner gets 100 plus the points of their own ten cards
-    rows.forEach(r => { const sd = side(s, r.p); if (sd !== ws && !isLeft(s, r.p)) delta[sd] -= r.left; }); // someone who left loses nothing more
+    rows.forEach(r => { const sd = side(s, r.p); if (sd !== ws && !isLeft(s, r.p)) delta[sd] += r.plus - r.left; }); // groups of three count plus, cards left over minus; someone who left scores nothing more
   }
   delta.forEach((d, i) => s.score[i] = (s.score[i] || 0) + d);
   ((s as any).hist ||= [])[s.round - 1] = delta.slice(); // each round's points, for the scorecard
