@@ -1,15 +1,15 @@
 {
- "version": "3.85",
+ "version": "3.86",
  "apk": 18,
  "minApk": 1,
  "apkUrl": "https://huxsiraj-gif.github.io/shai-digu/shai-digu.apk?v=18",
  "files": {
   "index.html": {
-   "sha256": "fb9dc09822ce1fe03094b7337cf9b170b8a0ac85777ce58074003bfd6e9ba92d",
-   "size": 235906
+   "sha256": "58e1af13c27db81a94e397e9cd95ce609e594d8e90b7bf0f2b89e35f73375599",
+   "size": 235919
   },
   "app.js": {
-   "sha256": "767cc5567f6baf155da8d983b6ff94056b1220973280070a8924b9a3edce65ae",
+   "sha256": "c6fc588ed716a95c64f539952f354427f5b6ca161971247af83d61c20ee36aba",
    "size": 16343
   },
   "manifest.webmanifest": {
@@ -33,8 +33,8 @@
    "size": 32137
   },
   "whatsnew.json": {
-   "sha256": "e5c49a5708b86582541265348e168e929ae1fba942768d8fa13fa9af9f44c410",
-   "size": 22349
+   "sha256": "5fc8499f522e26a1d7fe282229685c844b37432cd22aac5738334630c8f83d55",
+   "size": 22438
   },
   "lib/bondi.js": {
    "sha256": "bdb2105a3da756bcfb292df3ec4d083ad64e66e2222af44484c0b74e851ab41c",
@@ -45,8 +45,8 @@
    "size": 157080
   },
   "lib/lang-dv.js": {
-   "sha256": "6d579732cf1ffded94f8806929db4126026a274e23409306eb69ce60d960ec72",
-   "size": 70897
+   "sha256": "cd8d796691f50a32bb8bb63050d220f55575025c05ac2b2e3b1de692d2ae62b4",
+   "size": 71063
   },
   "lib/lang.js": {
    "sha256": "4ca7a8a0888c4c7712d54e1fec9f4c6cc1efc995ceb0e00de336239f7d008185",
