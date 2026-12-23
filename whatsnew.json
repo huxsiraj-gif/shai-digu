@@ -1,4 +1,9 @@
 {
+ "3.74": {
+  "items": [
+   "Longer text (How to play, About, notes) is now justified in English and Dhivehi, so every line runs edge to edge."
+  ]
+ },
  "3.73": {
   "items": [
    "Dhivehi: How to play and About read more neatly: lines run edge to edge with even margins, and list numbers sit on the right."

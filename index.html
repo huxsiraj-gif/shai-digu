@@ -1752,8 +1752,12 @@ html.lang-dv #diguRoot .dh-steps{padding-right:0!important}
 html.lang-dv #diguRoot .bd-rules li[dir=rtl],html.lang-dv #diguRoot .da-sec li[dir=rtl],html.lang-dv #diguRoot .da-sec p[dir=rtl]{text-align:justify!important;text-align-last:right;word-spacing:.04em}
 html.lang-dv #game .bd-rules{font-size:14.5px;gap:12px}
 html.lang-dv #game .bd-rules li::marker{color:var(--kg);font-weight:700}
-html.lang-dv #diguRoot .dh-steps span[dir=rtl],html.lang-dv #diguRoot .dh-pts span[dir=rtl],html.lang-dv #diguRoot .dg-note span[dir=rtl]{text-align:right!important}
 html.lang-dv #diguRoot .da-ded p[dir=rtl]{text-align:center!important;text-align-last:center}
+/* 3.74 long sentences justified, English and Dhivehi (headings, buttons and labels stay as they are) */
+#diguRoot .bd-rules li,#diguRoot .da-sec li,#diguRoot .da-sec p,#diguRoot .dh-steps li span,#diguRoot .dh-pts span,#diguRoot .dg-note span,#diguRoot .dh-goal>span,#diguRoot .dj-hint,#diguRoot .dg-solo p,#diguRoot .df-empty span,#diguRoot .dg-cbox p{text-align:justify!important;text-justify:inter-word;hyphens:auto;-webkit-hyphens:auto}
+html:not(.lang-dv) #diguRoot .bd-rules li,html:not(.lang-dv) #diguRoot .da-sec li,html:not(.lang-dv) #diguRoot .da-sec p,html:not(.lang-dv) #diguRoot .dh-steps li span,html:not(.lang-dv) #diguRoot .dh-pts span,html:not(.lang-dv) #diguRoot .dg-note span,html:not(.lang-dv) #diguRoot .dh-goal>span,html:not(.lang-dv) #diguRoot .dj-hint,html:not(.lang-dv) #diguRoot .dg-solo p,html:not(.lang-dv) #diguRoot .df-empty span,html:not(.lang-dv) #diguRoot .dg-cbox p{text-align-last:left}
+html.lang-dv #diguRoot [dir=rtl]:is(li,p,span){text-align-last:right}
+#diguRoot .da-ded p{text-align:center!important;text-align-last:center!important}
 /* THEME-356-END */
 </style>
 </head>
