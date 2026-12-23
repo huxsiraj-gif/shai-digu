@@ -1992,6 +1992,30 @@ html.lang-dv #diguRoot .sc-calc,html.lang-dv #diguRoot .sc-prt .sc-res{direction
 #diguRoot .sc-cnt{flex:none;font:700 12px/1 Outfit,system-ui,sans-serif;color:#9fd6ef;padding:4px 7px;border-radius:999px;background:rgba(95,179,217,.15)}
 #diguRoot .sc-box .sc-kp button[disabled]{opacity:.3;box-shadow:none;cursor:default}
 html.lang-dv #diguRoot .sc-rcol{align-items:flex-start}html.lang-dv #diguRoot .sc-tapped{direction:ltr;text-align:right}
+/* 3.89: real cards (suit + rank), no card in two hands, groups shown */
+#diguRoot .sc-suits{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#diguRoot .sc-suits button{position:relative;height:40px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:rgba(0,0,0,.25);color:#e9e6de;font:700 20px/1 system-ui,sans-serif;cursor:pointer}
+#diguRoot .sc-suits button.r{color:#ff8a7d}
+#diguRoot .sc-suits button.on{background:linear-gradient(180deg,#fbf6ea,#e9e0cb);color:#1c2430;border-color:#e8b645;box-shadow:0 0 0 2px rgba(232,182,69,.45)}
+#diguRoot .sc-suits button.on.r{color:#c0352d}
+#diguRoot .sc-suits i{position:absolute;top:-6px;inset-inline-end:-4px;min-width:16px;height:16px;padding:0 4px;box-sizing:border-box;border-radius:999px;background:#5fb3d9;color:#0d1b22;font:800 10px/16px Outfit,system-ui,sans-serif;font-style:normal}
+#diguRoot .sc-suits i:empty{display:none}
+#diguRoot .sc-box .sc-kp button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;height:46px;color:#1c2430!important;line-height:1}
+#diguRoot .sc-box .sc-kp button.r{color:#b4302a!important}
+#diguRoot .sc-kp button small{font-size:11px;line-height:1;opacity:.85}
+#diguRoot .sc-box .sc-kp button.on{background:linear-gradient(180deg,#f6d77d,#e3b24c);box-shadow:0 0 0 2px #fff3c8 inset,0 3px 0 rgba(0,0,0,.35)}
+#diguRoot .sc-box .sc-kp button.gone{background:rgba(255,255,255,.08);color:#6b6f74!important;opacity:1}
+#diguRoot .sc-kp button em{position:absolute;top:2px;inset-inline-end:3px;font:800 9px/1 Outfit,system-ui,sans-serif;font-style:normal;color:#9a9ea3}
+#diguRoot .sc-hand{display:flex;flex-wrap:wrap;gap:5px;align-items:center;padding-inline-start:42px}
+#diguRoot .sc-c{display:inline-grid;place-items:center;min-width:30px;height:26px;padding:0 4px;box-sizing:border-box;border-radius:6px;background:#f3ecdc;color:#1c2430;font:800 12px/1 Outfit,system-ui,sans-serif}
+#diguRoot .sc-c.r{color:#b4302a}
+#diguRoot .sc-grp{display:inline-flex;gap:2px;padding:2px;border-radius:8px;background:rgba(127,212,154,.18);border:1px solid rgba(127,212,154,.5)}
+#diguRoot .sc-grp .sc-c{opacity:.75}
+#diguRoot .sc-pr>small{padding-inline-start:42px}
+#diguRoot .sc-ok{color:#7fd49a;font-size:12.5px;font-weight:700}#diguRoot .sc-bad{color:#ff9488;font-size:12.5px;font-weight:700}
+#diguRoot .sc-pickc{align-self:flex-start;margin-inline-start:42px;height:30px;padding:0 12px;border-radius:999px;border:1px solid rgba(95,179,217,.45);background:rgba(95,179,217,.12);color:#bfe6f7;font:700 12px Outfit,system-ui,sans-serif;cursor:pointer}
+html.lang-dv #diguRoot .sc-hand{direction:ltr;justify-content:flex-end}
+html.lang-dv #diguRoot .sc-suits{direction:ltr}
 /* THEME-356-END */
 </style>
 </head>
