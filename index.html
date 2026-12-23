@@ -1863,6 +1863,14 @@ html.lang-dv #game .bd-area.short .bd-seat b{margin-top:8px}
 #diguRoot .dp-upload .dg-photoin{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}
 #diguRoot a.dp-upload{text-decoration:none;color:#20180a}#diguRoot a.dp-upload b{text-decoration:none}
 #diguRoot .da-setph{position:relative;overflow:hidden;cursor:pointer}#diguRoot .da-setph .dg-photoin{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}
+/* profile photo row: two small, even buttons */
+#diguRoot .dp-photo{display:grid;grid-template-columns:minmax(0,1fr);grid-auto-columns:max-content;grid-auto-flow:column;gap:10px;align-items:stretch;margin:2px 0 4px}
+#diguRoot .dp-photo>*{min-width:0;width:auto!important;margin:0!important}
+#diguRoot .dm-card .dp-photo .dp-upload{min-height:42px!important;height:auto;padding:8px 12px!important;border-radius:12px!important;display:flex;align-items:center;justify-content:center;gap:7px;width:auto;font-size:14px}
+#diguRoot .dp-photo .dp-upload svg{width:18px;height:18px;flex:0 0 auto}
+#diguRoot .dp-photo .dp-upload b{font:700 14px/1.2 var(--kf,Outfit);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#diguRoot .dp-photo a.dp-upload b{white-space:normal;text-align:center}
+#diguRoot .dp-photo>.dg-sbtn{min-height:42px;padding:8px 12px;border-radius:12px;font:600 14px/1.2 var(--kf,Outfit);display:flex;align-items:center;justify-content:center;white-space:nowrap}
 /* THEME-356-END */
 </style>
 </head>
