@@ -1,4 +1,9 @@
 {
+ "3.85": {
+  "items": [
+   "Score sheet stays upright when the table is turned sideways, and the keyboard's Enter key moves to the next box."
+  ]
+ },
  "3.84": {
   "items": [
    "Score sheet: count the points of a Digu game played with real cards. Set the players and rounds, tap the cards to add up points, and see totals and standings. Any total can be changed by hand."
