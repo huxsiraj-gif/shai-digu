@@ -1,4 +1,9 @@
 {
+ "3.75": {
+  "items": [
+   "Bondi: new Sideways button to play in landscape, bigger cards with less empty space, and the whole app was checked so no words or icons overlap."
+  ]
+ },
  "3.74": {
   "items": [
    "Longer text (How to play, About, notes) is now justified in English and Dhivehi, so every line runs edge to edge."

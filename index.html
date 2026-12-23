@@ -1758,6 +1758,26 @@ html.lang-dv #diguRoot .da-ded p[dir=rtl]{text-align:center!important;text-align
 html:not(.lang-dv) #diguRoot .bd-rules li,html:not(.lang-dv) #diguRoot .da-sec li,html:not(.lang-dv) #diguRoot .da-sec p,html:not(.lang-dv) #diguRoot .dh-steps li span,html:not(.lang-dv) #diguRoot .dh-pts span,html:not(.lang-dv) #diguRoot .dg-note span,html:not(.lang-dv) #diguRoot .dh-goal>span,html:not(.lang-dv) #diguRoot .dj-hint,html:not(.lang-dv) #diguRoot .dg-solo p,html:not(.lang-dv) #diguRoot .df-empty span,html:not(.lang-dv) #diguRoot .dg-cbox p{text-align-last:left}
 html.lang-dv #diguRoot [dir=rtl]:is(li,p,span){text-align-last:right}
 #diguRoot .da-ded p{text-align:center!important;text-align-last:center!important}
+/* 3.75 Bondi sideways: its own top bar (not Digu's), compact seats, more of the hand in view, sheets that scroll */
+#game.dg .bd-top{position:relative!important;pointer-events:auto!important;flex-shrink:0}
+#game .bd-top .sb.bd-turn.on{background:rgba(232,182,69,.18);border-color:rgba(232,182,69,.55);color:var(--kg)}
+#game .bd-area{flex:1;min-height:0}
+#game .bd-area.wide{grid-template-columns:minmax(0,1fr) 140px;grid-template-rows:auto minmax(0,1fr) auto}
+#game .bd-area.wide .bd-seats{gap:clamp(4px,1.6vw,18px);padding:0 8px}
+#game .bd-area.wide .bd-seat .dg-av{width:36px;height:36px}
+#game .bd-area.wide .bd-hand{margin-bottom:calc(var(--hw)*-.1);padding-top:2px;padding-bottom:calc(var(--hw)*.12);min-height:0}
+#game .bd-area.wide .bd-ctrl{padding-right:calc(10px + env(safe-area-inset-right,0px))}
+#game .bd-sheet>div,#game .bd-over>div,#game .bd-ask>div{max-height:calc(100% - 16px);overflow-y:auto;overscroll-behavior:contain}
+#game .bd-sheet>div>*{flex-shrink:0}
+@media (max-height:480px){#game .bd-sheet>div{gap:8px}#game .bd-sheet .dg-mbtn{min-height:54px;padding-top:8px;padding-bottom:8px}#game .bd-sheet .dm-head{margin-bottom:0}}
+#game .bd-mid{--tc:clamp(56px,19vw,96px)}
+#game .bd-area.wide .bd-mid{--tc:clamp(46px,17vh,80px);gap:4px}
+#game .bd-area.wide .bd-seat b{margin-top:9px;font-size:13px}#game .bd-area.wide .bd-seat small{font-size:10px}
+#game .bd-area:not(.wide) .bd-hand.two .bd-row+.bd-row{margin-top:calc(var(--hw)*-.5)}
+/* buttons at the end of a panel stay in the flow: nothing slides under them, and two never stack */
+#diguRoot .dh-box .dg-mbtn{position:relative!important;bottom:auto!important;box-shadow:0 6px 16px rgba(0,0,0,.3)!important}
+#game .bd-sheet .dg-mbtn{flex-shrink:0;min-height:58px}
+@media (max-width:380px){#game .bd-top .sol-title>b{display:none}#game .bd-top{gap:6px}#game .bd-top .sb{min-width:38px;padding:0 8px}}
 /* THEME-356-END */
 </style>
 </head>
