@@ -1718,6 +1718,14 @@ html,body{background:#141518!important}
 #splash .sp-ded{text-transform:none!important;letter-spacing:.01em!important;position:absolute;bottom:calc(46px + env(safe-area-inset-bottom,0px));left:16px;right:16px;z-index:1;display:flex;align-items:center;justify-content:center;gap:7px;margin:0;font:600 13px "Chakra Petch",Outfit,system-ui,sans-serif;color:rgba(244,241,232,.82);animation:spDed .9s .3s both}
 #splash .sp-ded b{color:#e8b645}#splash .sp-ded svg{width:16px;height:16px;flex:none;fill:#d02e2e;filter:drop-shadow(0 0 5px rgba(208,46,46,.55))}
 @keyframes spDed{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+/* 3.66 main page foot: one bar, three equal parts (language · about · leave) */
+#game.dg .dg-menubox .dm-foot{grid-template-columns:repeat(3,1fr)!important;gap:0!important;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.08);border-radius:16px;overflow:hidden;flex-shrink:0}
+#game.dg .dg-menubox .dm-foot button{flex-direction:column;justify-content:center;gap:5px;min-height:58px;padding:9px 4px;border-radius:0;font-size:11px!important;letter-spacing:.1em;min-width:0}
+#game.dg .dg-menubox .dm-foot button+button{border-left:1px solid rgba(255,255,255,.07)}
+#game.dg .dg-menubox .dm-foot button svg{width:19px;height:19px;color:var(--kg,#e8b645)}
+#game.dg .dg-menubox .dm-foot button span{overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#game.dg .dg-menubox .dm-foot button.notr span{letter-spacing:0;font-size:13px}
+#game.dg .dg-menubox>.dg-about{margin-top:0!important;padding-bottom:6px;flex-shrink:0}
 /* THEME-356-END */
 </style>
 </head>
