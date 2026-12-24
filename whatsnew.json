@@ -1,4 +1,10 @@
 {
+ "3.93": {
+  "items": [
+   "Safety and polish check: invites to the same friend wait a few seconds (no notification floods), and names in confirm boxes are always shown as plain text.",
+   "Main page: the cards no longer touch the Against bot label. Bondi How to play explains the new match winner (most rounds won). Match history boxes are in Dhivehi too."
+  ]
+ },
  "3.92": {
   "items": [
    "Friends table: bots are off by default, so seats wait for your friends. Invite again button, and invites arrive faster.",

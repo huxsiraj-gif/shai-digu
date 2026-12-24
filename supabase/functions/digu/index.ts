@@ -644,6 +644,8 @@ async function friendAction(a: string, b: Record<string, unknown>) {
     }
     const t = await read(code);
     if (!t || t.state.status !== "lobby" || !t.state.seats.some(x => x?.pid === me.id)) throw new Oops("Invite from your table's lobby");
+    const { data: last } = await db.from("digu_invites").select("created_at").eq("to_id", fid).eq("from_id", me.id).order("created_at", { ascending: false }).limit(1).maybeSingle();
+    if (last && Date.now() - Date.parse(last.created_at) < 8000) throw new Oops("Wait a few seconds before inviting again"); // 3.93: no notification floods
     await db.from("digu_invites").delete().eq("to_id", fid).eq("from_id", me.id);
     const iid = crypto.randomUUID();
     await db.from("digu_invites").insert({ id: iid, to_id: fid, from_id: me.id, code });
