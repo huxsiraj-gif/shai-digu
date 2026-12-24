@@ -9,14 +9,23 @@ if (file("google-services.json").exists()) apply plugin: "com.google.gms.google-
 
 android {
     namespace "mv.shaidigu.app"
-    compileSdk 34
+    compileSdk 36
     defaultConfig {
         applicationId "mv.shaidigu.app"
         minSdk 21
-        targetSdk 34
+        targetSdk 36
         versionCode 22
         versionName "3.1"
     }
+    // Two builds from the same code: "site" is the APK on the website (it can offer its own app updates),
+    // "play" goes to the Google Play Store (Play updates the app; it never downloads an APK itself).
+    // Both still pick up game updates (the web files) on their own.
+    flavorDimensions = ["store"]
+    productFlavors {
+        site { dimension "store"; buildConfigField "boolean", "PLAY", "false" }
+        play { dimension "store"; buildConfigField "boolean", "PLAY", "true" }
+    }
+    buildFeatures { buildConfig true }
     sourceSets {
         main {
             manifest.srcFile "AndroidManifest.xml"

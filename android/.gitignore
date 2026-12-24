@@ -4,3 +4,4 @@ build/
 *.keystore
 .gradle/
 local.properties
+*.aab

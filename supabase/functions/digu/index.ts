@@ -16,6 +16,7 @@
 //   POST { a: "invites", pid, pkey } → { invites }   (the Android app's background check; doesn't mark you online)
 //   POST { a: "history", pid, pkey } → { history }   (your saved matches, newest first)
 //   POST { a: "hclear", pid, pkey } → { ok }
+//   POST { a: "deleteme", pid, pkey } → { ok }   (deletes your own profile, with its friends, invites, history and photo)
 //   Only games with real players (friends tables) are saved, by the server itself, for everyone at the table with a profile.
 //   Owner only (friend codes or profile ids listed in the DIGU_OWNER secret, comma separated):
 //   POST { a: "admin", pid, pkey, q? } → { stats, players, tables }
@@ -561,6 +562,11 @@ async function friendAction(a: string, b: Record<string, unknown>) {
     return { history: (data || []).map((r: any) => ({ ...r.entry, uid: r.uid, at: Date.parse(r.at) })) };
   }
   if (a === "hclear") { await db.from("digu_history").delete().eq("pid", me.id); return { ok: true }; }
+  if (a === "deleteme") { // 3.98: a player deletes their own profile: friends, invites and match history go with it
+    await db.from("digu_players").delete().eq("id", me.id);
+    if (me.photo) await db.storage.from(PHOTOS).remove([me.photo + ".jpg"]).catch(() => {});
+    return { ok: true };
+  }
   if (a === "admin" || a === "aplayer" || a === "atable") {
     if (!isAdmin(me)) throw new Oops("Only the app's owner can do that");
     if (a === "admin") {
@@ -711,7 +717,7 @@ Deno.serve(async req => {
   try { b = await req.json(); } catch { return json({ error: "Bad request" }, 400); }
   const a = String(b.a || "");
   try {
-    if (["profile", "me", "add", "answer", "unfriend", "invite", "dismiss", "invites", "push", "photo", "history", "hclear", "admin", "aplayer", "atable"].includes(a)) return json(await friendAction(a, b));
+    if (["profile", "me", "add", "answer", "unfriend", "invite", "dismiss", "invites", "push", "photo", "history", "hclear", "deleteme", "admin", "aplayer", "atable"].includes(a)) return json(await friendAction(a, b));
     if (a === "create") {
       const name = clean(b.name); if (!name) throw new Oops("Type your name first");
       const n = [2, 3, 4].includes(Number(b.n)) ? Number(b.n) : 4, rounds = [3, 5, 7, 10, 0].includes(Number(b.rounds)) ? Number(b.rounds) : 5;

@@ -87,7 +87,7 @@ public class MainActivity extends Activity {
             lastCheck = System.currentTimeMillis();
             updater.check(new Updater.Listener() {
                 public void ready(String version) { }
-                public void apkAvailable(String url, String version) { tellPage("window.__apkUpdate && window.__apkUpdate(" + JSONObject.quote(url) + "," + JSONObject.quote(version) + ")"); }
+                public void apkAvailable(String url, String version) { if (!BuildConfig.PLAY) tellPage("window.__apkUpdate && window.__apkUpdate(" + JSONObject.quote(url) + "," + JSONObject.quote(version) + ")"); }
             }, new Runnable() {
                 public void run() {
                     runOnUiThread(new Runnable() { public void run() { pageLoaded = false; web.reload(); } });
@@ -130,6 +130,7 @@ public class MainActivity extends Activity {
         } else {
             decor.setSystemUiVisibility(0); // light icons on the dark table
         }
+        if (web != null) web.requestApplyInsets();
     }
 
     @Override
@@ -155,6 +156,16 @@ public class MainActivity extends Activity {
         web = new WebView(this);
         web.setBackgroundColor(0xFF141518);
         setContentView(web);
+        // Android 15+ draws apps edge to edge: keep the game clear of the status bar, navigation bar, camera cut-out and keyboard.
+        if (Build.VERSION.SDK_INT >= 30) {
+            getWindow().setDecorFitsSystemWindows(false);
+            web.setOnApplyWindowInsetsListener((v, in) -> {
+                int types = android.view.WindowInsets.Type.displayCutout() | (fullscreen ? 0 : android.view.WindowInsets.Type.systemBars() | android.view.WindowInsets.Type.ime());
+                android.graphics.Insets b = in.getInsets(types);
+                v.setPadding(b.left, b.top, b.right, b.bottom);
+                return android.view.WindowInsets.CONSUMED;
+            });
+        }
 
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
@@ -162,7 +173,7 @@ public class MainActivity extends Activity {
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
         s.setMediaPlaybackRequiresUserGesture(false); // the turn chime
-        s.setUserAgentString(s.getUserAgentString() + " ShaiDiguApp/" + versionName);
+        s.setUserAgentString(s.getUserAgentString() + " ShaiDiguApp/" + versionName + (BuildConfig.PLAY ? " ShaiDiguPlay" : ""));
         // Only the app's own pages are ever shown here (other links open in the browser).
         web.addJavascriptInterface(new Bridge(), "ShaiDiguApp");
         // Picking a photo for your profile: the phone's own picker (gallery or files)
@@ -222,7 +233,7 @@ public class MainActivity extends Activity {
         lastCheck = System.currentTimeMillis();
         updater.check(new Updater.Listener() {
             public void ready(String version) { tellPage("window.__appUpdated && window.__appUpdated(" + JSONObject.quote(version) + ")"); }
-            public void apkAvailable(String url, String version) { tellPage("window.__apkUpdate && window.__apkUpdate(" + JSONObject.quote(url) + "," + JSONObject.quote(version) + ")"); }
+            public void apkAvailable(String url, String version) { if (!BuildConfig.PLAY) tellPage("window.__apkUpdate && window.__apkUpdate(" + JSONObject.quote(url) + "," + JSONObject.quote(version) + ")"); }
         });
     }
 
