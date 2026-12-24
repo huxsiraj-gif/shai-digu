@@ -1,4 +1,9 @@
 {
+ "3.91": {
+  "items": [
+   "The main page fits the screen: it shrinks a little on smaller phones instead of being cut off at the bottom."
+  ]
+ },
  "3.90": {
   "items": [
    "Digu scoring: when someone calls Digu, everyone else's cards in groups of three count plus and the cards left over count minus. In the game and the Score sheet."

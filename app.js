@@ -1,7 +1,7 @@
 /* Digu: a small host around the game (lib/digu.js).
    It gives the game a toast, full screen (Android app), sideways play, updates and offline use. */
-const APP_VER = "3.90";
-const GAME = { g: "Digu", src: "lib/digu.js", build: 113 }; // g is the game's global name (window.Digu); build must match lib/digu.js
+const APP_VER = "3.91";
+const GAME = { g: "Digu", src: "lib/digu.js", build: 114 }; // g is the game's global name (window.Digu); build must match lib/digu.js
 // The Digu server (Supabase edge function "digu"). The address and publishable key are public by design:
 // the tables are only read and written by the function itself.
 const SB_URL = "https://kxwuhibzlhdfaytufksu.supabase.co", SB_KEY = "sb_publishable_ac1NB_PiDL6bAqJlCjlyyg_A-ijh2SL";
