@@ -2065,10 +2065,44 @@ html.lang-dv #diguRoot .sc-suits{direction:ltr}
   #diguRoot .dk-wide{max-width:76px}
   #diguRoot .dk-k.dk-dv{font-size:23px}
 }
+/* 3.100: the chat turns with the table (its own keyboard needs no upright screen): the same side-by-side layout */
+#game.turned #diguRoot .dg-chat{align-items:stretch!important;justify-content:stretch!important}
+#game.turned #diguRoot .dg-cpanel{width:100%!important;max-width:none!important;height:100%!important;max-height:none!important;border-radius:0!important;border:0!important;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-rows:auto minmax(0,1fr) auto auto;column-gap:16px;row-gap:8px;padding:10px calc(14px + env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) calc(14px + env(safe-area-inset-left,0px))!important}
+#game.turned #diguRoot .dg-cpanel .dc-grab{display:none}
+#game.turned #diguRoot .dg-cpanel .dg-chead{grid-column:1;grid-row:1}
+#game.turned #diguRoot .dg-cpanel .dg-clist{grid-column:1;grid-row:2;min-height:0}
+#game.turned #diguRoot .dg-cpanel .dg-quick{grid-column:1;grid-row:3}
+#game.turned #diguRoot .dg-cpanel .dg-cform{grid-column:1;grid-row:4}
+#game.turned #diguRoot .dg-cpanel .dg-kb{grid-column:2;grid-row:1 / 5;align-self:end;margin:0;padding:0;border-top:0;gap:7px}
+#game.turned #diguRoot .dk-k{height:clamp(34px,calc((var(--th,100vh) - 70px) / 4.6),52px);max-width:52px;font-size:17px}
+#game.turned #diguRoot .dk-k[data-k="phone"]{display:none}
+#game.turned #diguRoot .dk-wide{max-width:76px}
+#game.turned #diguRoot .dk-k.dk-dv{font-size:23px}
+
 /* 3.98: delete my profile */
 #diguRoot .dp-delete{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:6px 0 2px;padding:12px;border-radius:14px;border:1px solid rgba(224,86,74,.35);background:rgba(224,86,74,.08);color:#ff9b90;font:700 14px Outfit,system-ui,sans-serif;cursor:pointer}
 #diguRoot .dp-delete svg{width:18px;height:18px}
 #diguRoot .da-legal{text-align:center;margin:10px 0 0;font-size:13px;color:rgba(244,241,232,.6)}#diguRoot .da-legal a{color:#f3c95c}
+/* 3.100: Bondi results: name and points on top, the round's facts on a line of their own */
+#game.dg .bd-over .do-row{grid-template-areas:"rank av who delta total" "rank av meta meta meta" "cards cards cards cards cards"!important;row-gap:6px!important}
+#game.dg .bd-over .do-who b{flex-wrap:wrap;row-gap:4px}
+#diguRoot .bd-meta{grid-area:meta;display:flex;flex-wrap:wrap;gap:5px 6px;min-width:0}
+#diguRoot .bd-meta span{white-space:nowrap;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.06);font:600 12px/1.2 Outfit,system-ui,sans-serif;color:rgba(244,241,232,.7)}
+#diguRoot .bd-meta span b{color:#f3c95c;font-weight:800}
+#diguRoot .bd-meta span.up{color:#6fdc98;background:rgba(76,208,125,.1)}
+#diguRoot .bd-meta span.down{color:#ff8d82;background:rgba(224,86,74,.12)}
+/* 3.100: Digu points: a small pill under the name, outside the picture */
+#game.dg .dg-seat .dg-chip{position:static!important;transform:none!important;display:inline-block;margin:3px auto 0;padding:2px 8px;font:700 11px/1.2 var(--kf);letter-spacing:.04em;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12)}
+#game.dg .dg-seat .dg-chip.up{color:#6fdc98;border-color:rgba(76,208,125,.35)}
+#game.dg .dg-seat .dg-chip.down{color:#ff8d82;border-color:rgba(224,86,74,.35)}
+/* 4.0: the player picking up the cards */
+#diguRoot .bd-seat{position:relative}
+#diguRoot .bd-seat.got .dg-av{box-shadow:0 0 0 3px #e0564a,0 0 22px rgba(224,86,74,.75)!important;animation:gotPulse .7s ease-in-out 4}
+#diguRoot .bd-seat.got>b{color:#ff8d82!important}
+#diguRoot .bd-gotn{position:absolute;top:-4px;left:calc(50% + 14px);z-index:4;min-width:24px;padding:2px 7px;border-radius:999px;background:#e0564a;color:#fff;font:800 12px/1.3 Outfit,system-ui,sans-serif;font-style:normal;box-shadow:0 4px 10px rgba(0,0,0,.4);animation:gotIn .35s ease}
+@keyframes gotPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+@keyframes gotIn{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#diguRoot .bd-seat.got .dg-av,#diguRoot .bd-gotn{animation:none}}
 /* THEME-356-END */
 </style>
 </head>

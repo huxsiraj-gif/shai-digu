@@ -1,4 +1,12 @@
 {
+ "4.0": {
+  "items": [
+   "Bondi: whoever has to pick up the cards glows red with a +cards badge, and the last cards stay on the table longer so everyone sees them.",
+   "Bondi: the players no longer show points; Digu shows each player's points in a small pill under their name.",
+   "Bondi results: tidier rows, with rounds won, bondibui and place on one line.",
+   "Chat turns with the table when you play sideways."
+  ]
+ },
  "3.99": {
   "items": [
    "Bondi: the Haha is now a small line above the table, so the cards on the table stay in view."
