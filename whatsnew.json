@@ -1,4 +1,13 @@
 {
+ "3.92": {
+  "items": [
+   "Friends table: bots are off by default, so seats wait for your friends. Invite again button, and invites arrive faster.",
+   "A friend still at an earlier table now gets your invite and can join straight away.",
+   "After a match the host can tap Invite friends: back to the waiting room, with the bot seats free for friends.",
+   "Chat: messages show on the Bondi table, and the chat stays upright when the table is turned.",
+   "Bondi results: each player's rounds won and times bondibui, ranked by rounds won."
+  ]
+ },
  "3.91": {
   "items": [
    "The main page fits the screen: it shrinks a little on smaller phones instead of being cut off at the bottom."

@@ -4,7 +4,8 @@
 // The digu_tables table is locked (RLS on, no policies): only this function, with the service key, reads or writes it.
 //   POST { a: "create", name, n: 2|3|4, rounds: 3|5|7|10|0, av? }   → { code, seat, key, view }
 //   POST { a: "join", code, name, av? }                              → { code, seat, key, view }
-//   POST { a: "state"|"ready"|"start"|"draw"|"throw"|"digu"|"next"|"again"|"leave", code, key, ... } → { view }
+//   POST { a: "state"|"ready"|"start"|"draw"|"throw"|"digu"|"next"|"again"|"relobby"|"leave", code, key, ... } → { view }
+//   (relobby: the host takes a finished table back to the waiting room; bot seats open up for friends)
 //   POST { a: "tell", code, key } → { view }   (tell the table you're one card from Digu; otherwise only you know)
 //   POST { a: "chat", code, key, text } → { view }   (table chat: the last 40 messages travel in the view)
 // Friends (a guest profile: an id, a private key kept on the phone, a name and a short friend code):
@@ -669,14 +670,18 @@ function tableEntry(s: S, code: string, me: number, left: boolean) {
     pen: pen && pen.some(Boolean) ? rot.map(p => pen[p] || 0) : null,
     result: left ? "left" : tops.length > 1 && tops.some(x => x.me) ? "draw" : players[0].total === best ? "won" : "lost", flush: !!s.over?.flush };
 }
-// One player's view of a Bondi match (the same shape as a Digu one, with kind "bondi"; highest total wins)
+// One player's view of a Bondi match (the same shape as a Digu one, with kind "bondi")
 function bondiEntry(s: S, code: string, me: number, left: boolean) {
   const n = s.n, rot = Array.from({ length: n }, (_, r) => (me + r) % n);
-  const players = rot.map((p, r) => ({ name: r === 0 ? "You" : s.seats[p]!.name.replace(" (left)", ""), me: r === 0, bot: !!s.seats[p]?.bot && !s.seats[p]?.left, total: s.score[p] || 0 }));
-  const best = Math.max(...players.map(x => x.total)), tops = players.filter(x => x.total === best);
+  // 3.92: ranked by rounds won (out first), then fewer times the bondibui, then points
+  const T = s.seats.map(() => ({ w: 0, b: 0 }));
+  for (const row of (s.b?.hist || []) as (number[] | null)[]) { if (!row) continue; const mx = Math.max(...row); if (mx > 0) T[row.indexOf(mx)].w++; row.forEach((d, p) => { if (d < 0 && T[p]) T[p].b++; }); }
+  const players = rot.map((p, r) => ({ name: r === 0 ? "You" : s.seats[p]!.name.replace(" (left)", ""), me: r === 0, bot: !!s.seats[p]?.bot && !s.seats[p]?.left, total: s.score[p] || 0, won: T[p].w, bb: T[p].b }));
+  const cmp = (x: typeof players[0], y: typeof players[0]) => y.won - x.won || x.bb - y.bb || y.total - x.total;
+  const sorted = players.slice().sort(cmp), tops = players.filter(x => cmp(x, sorted[0]) === 0), best = sorted[0];
   return { kind: "bondi", code, rounds: s.rounds, played: s.round, ranga: !!s.ranga, players,
     hist: ((s.b?.hist || []) as (number[] | null)[]).slice(0, s.round).map(row => row ? rot.map(p => row[p] ?? 0) : null),
-    result: left ? "left" : tops.length > 1 && tops.some(x => x.me) ? "draw" : players[0].total === best ? "won" : "lost" };
+    result: left ? "left" : tops.length > 1 && tops.some(x => x.me) ? "draw" : cmp(players[0], best) === 0 ? "won" : "lost" };
 }
 async function recordBondi(s: S, code: string) { // the end of a Bondi match: saved for everyone at the table with a profile
   for (let p = 0; p < s.n; p++) { const seat = s.seats[p]; if (seat?.pid && !seat.left) await addHistory(seat.pid, matchUid(s, code), Date.now(), bondiEntry(s, code, p, false)).catch(() => {}); }
@@ -800,6 +805,15 @@ Deno.serve(async req => {
         if (!host) throw new Oops("Waiting for the host");
         if (!s.b?.over?.final) throw new Oops("Not now");
         s.round = 0; s.score = s.score.map(() => 0); s.b.hist = []; (s as any).games = ((s as any).games || 0) + 1; (s as any).bSaved = false; bDeal(s); changed = true;
+      }
+      else if (a === "relobby") { // 3.92: after a match, back to the waiting room: bot seats open up so friends can be invited
+        if (!host) throw new Oops("Waiting for the host");
+        if (!(s.game === "bondi" ? s.b?.over?.final : s.over?.final)) throw new Oops("Not now");
+        s.seats = s.seats.map(x => !x || x.bot || x.left ? null : { ...x, ready: true });
+        s.status = "lobby"; s.round = 0; s.score = s.score.map(() => 0); s.hands = []; s.disc = []; s.stock = []; s.over = null; s.picked = []; s.took = null; s.phase = "draw"; s.turn = 0;
+        delete (s as any).b; (s as any).hist = []; (s as any).pen = null; s.statsDone = false; (s as any).bSaved = false; s.near = undefined; s.told = undefined;
+        (s as any).games = ((s as any).games || 0) + 1; (s as any).digus = Array(s.n).fill(0); // the next match is saved as a new one
+        s.msg = "Back in the waiting room"; s.ev++; changed = true;
       }
       else if (a === "again") {
         if (!host) throw new Oops("Waiting for the host");
