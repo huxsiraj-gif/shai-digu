@@ -2038,6 +2038,33 @@ html.lang-dv #diguRoot .sc-suits{direction:ltr}
 #diguRoot .bd-seat.bd-hit{animation:heheShake .5s ease 3}
 @keyframes heheShake{0%,100%{transform:none}25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
 @media (prefers-reduced-motion:reduce){#diguRoot .bd-hehepop,#diguRoot .bd-seat.bd-hit{animation:none}}
+/* 3.97: the chat's own keyboard */
+#diguRoot .dg-kb{display:flex;flex-direction:column;gap:6px;flex:none;padding:8px 4px 2px;margin:0 -6px;border-top:1px solid rgba(255,255,255,.08);user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#diguRoot .dk-row{display:flex;gap:5px;justify-content:center}
+#diguRoot .dk-k{flex:1 1 0;min-width:0;max-width:44px;height:44px;padding:0;border:0;border-radius:9px;background:rgba(255,255,255,.12);color:#f4f1e8;font:600 18px/1 Outfit,"Noto Sans Thaana",system-ui,sans-serif;box-shadow:0 2px 0 rgba(0,0,0,.35);cursor:pointer;-webkit-tap-highlight-color:transparent}
+#diguRoot .dk-k:active{background:rgba(243,201,92,.45);transform:translateY(1px);box-shadow:none}
+#diguRoot .dk-wide{flex:1.5 1 0;max-width:66px;background:rgba(255,255,255,.07)}
+#diguRoot .dk-wide.on{background:#f3c95c;color:#2b1d12}
+#diguRoot .dk-sm{font-size:13px;font-weight:700}
+#diguRoot .dk-space{flex:5 1 0;max-width:none;font-size:13px;color:rgba(244,241,232,.6)}
+#diguRoot .dk-k.dk-dv{font-weight:400;font-size:25px;line-height:1.1;padding-bottom:2px}
+#diguRoot .dk-send{background:linear-gradient(180deg,#f6d77d,#e3b24c);color:#2b1d12;font-size:20px}
+#diguRoot .dg-cpanel{max-height:min(720px,96%)!important}
+#diguRoot .dg-cpanel .dg-clist{min-height:90px}
+@media (max-height:700px){#diguRoot .dk-k{height:38px;font-size:16px}#diguRoot .dg-kb{gap:5px}}
+@media (orientation:landscape) and (max-height:520px){
+  #diguRoot .dg-chat{align-items:stretch!important;justify-content:stretch!important}
+  #diguRoot .dg-cpanel{width:100%!important;max-width:none!important;height:100%!important;max-height:none!important;border-radius:0!important;border:0!important;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-rows:auto minmax(0,1fr) auto auto;column-gap:16px;row-gap:8px;padding:10px calc(14px + env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) calc(14px + env(safe-area-inset-left,0px))!important}
+  #diguRoot .dg-cpanel .dc-grab{display:none}
+  #diguRoot .dg-cpanel .dg-chead{grid-column:1;grid-row:1}
+  #diguRoot .dg-cpanel .dg-clist{grid-column:1;grid-row:2;min-height:0}
+  #diguRoot .dg-cpanel .dg-quick{grid-column:1;grid-row:3}
+  #diguRoot .dg-cpanel .dg-cform{grid-column:1;grid-row:4}
+  #diguRoot .dg-cpanel .dg-kb{grid-column:2;grid-row:1 / 5;align-self:end;margin:0;padding:0;border-top:0;gap:7px}
+  #diguRoot .dk-k{height:clamp(34px,calc((100vh - 70px) / 4.6),52px);max-width:52px;font-size:17px}
+  #diguRoot .dk-wide{max-width:76px}
+  #diguRoot .dk-k.dk-dv{font-size:23px}
+}
 /* THEME-356-END */
 </style>
 </head>
