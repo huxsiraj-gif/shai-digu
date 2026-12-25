@@ -1,4 +1,9 @@
 {
+ "4.6": {
+  "items": [
+   "Bondi: double-tap a card to play it again. A slow second tap still unpicks it."
+  ]
+ },
  "4.5": {
   "items": [
    "Bondi: the Haha pop-up is gone; the player who picks up the cards still glows red with a +cards badge."
