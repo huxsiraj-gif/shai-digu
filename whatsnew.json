@@ -1,4 +1,9 @@
 {
+ "5.0": {
+  "items": [
+   "Bondi with friends: the next trick shows at once, so you always see the card you have to follow. The trick that just ended stays small underneath for a moment."
+  ]
+ },
  "4.9": {
   "items": [
    "Fixed the app getting stuck: if a table stops updating or the computer players stop, they start again on their own within a few seconds, also on a weak connection."
