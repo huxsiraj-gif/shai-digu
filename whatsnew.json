@@ -1,4 +1,9 @@
 {
+ "4.9": {
+  "items": [
+   "Fixed the app getting stuck: if a table stops updating or the computer players stop, they start again on their own within a few seconds, also on a weak connection."
+  ]
+ },
  "4.8": {
   "items": [
    "Messaging is easier: the chat never turns the screen or opens the phone's keyboard. The message box sits right above the keys, also when you play sideways.",
