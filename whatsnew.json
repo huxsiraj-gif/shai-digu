@@ -1,4 +1,12 @@
 {
+ "5.1": {
+  "items": [
+   "Bondi matches now count in Played and Won, with friends and against the computer. Your earlier Bondi matches with friends were added too.",
+   "Bondi: the last card played stays on the table long enough to see, and glows.",
+   "Private messages: in the chat, pick who it goes to, everyone or one player. Messages from friends now show beside their picture, never over the cards, and Bondi has a chat button by your cards.",
+   "A fresh look for the Bondi table: bigger player pictures, card counts in pills and a soft table in the middle."
+  ]
+ },
  "5.0": {
   "items": [
    "Bondi with friends: the next trick shows at once, so you always see the card you have to follow. The trick that just ended stays small underneath for a moment."

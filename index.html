@@ -2141,6 +2141,38 @@ html.lang-dv #diguRoot .sc-suits{direction:ltr}
 #game .bd-lastmini small{width:100%;font:700 11px/1.2 Outfit,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#f3c95c}
 #game .bd-lmp{display:inline-flex;align-items:center;gap:4px}#game .bd-lmp i{font-style:normal;color:rgba(244,241,232,.6)}
 #game .bd-mc{display:inline-block;padding:1px 5px;border-radius:5px;background:#f4f1e8;color:#1d1f22;font:700 12.5px/1.25 Georgia,serif}#game .bd-mc.red{color:#d63b2f}
+/* 5.1 Bondi table restyle: the same look as the Digu table */
+#game .bd-area:not(.wide):not(.short) .bd-seats:not(.many) .bd-seat .dg-av{width:clamp(46px,14vw,60px);height:clamp(46px,14vw,60px)}
+#game .bd-area:not(.wide):not(.short) .bd-seats:not(.many) .bd-seat b{font-size:13.5px;margin-top:12px}
+#game .bd-seat b{color:#e4e2dc}
+#game .bd-seat small{margin-top:5px;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);font-weight:700;letter-spacing:.06em;color:#c9ccd0}
+#game .bd-seats:not(.many) .bd-seat small{font-size:10.5px}
+#game .bd-seat.on>small{background:rgba(243,201,92,.14);border-color:rgba(243,201,92,.5)}
+#game .bd-seat.out>small{background:rgba(80,200,120,.12);border-color:rgba(80,200,120,.4);color:#8fe0a8}
+#game .bd-mid{margin:0 12px;padding:16px 10px 12px;border-radius:28px;background:radial-gradient(ellipse at 50% 40%,rgba(255,255,255,.055),rgba(255,255,255,.012) 72%);border:1px solid rgba(255,255,255,.07);box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+#game .bd-area.short .bd-mid{padding:8px 8px 6px;border-radius:20px}
+#game .bd-empty{border:1.5px solid rgba(243,201,92,.3)!important;background:rgba(243,201,92,.05);color:#e9c766!important}
+#game .bd-area.wide .bd-mid{margin:0;padding:0;background:none;border:0;box-shadow:none}
+#game .bd-pl.lastc .sol-card{box-shadow:0 0 0 3px #f0c354,0 0 22px rgba(240,195,84,.55),0 10px 22px rgba(0,0,0,.45)!important}
+#game .bd-pl.lastc>small{color:#f6d77d}
+#game .bd-area.short .bd-seat small,#game .bd-area.wide .bd-seat small{padding:1px 7px;margin-top:3px}
+/* 5.1 chat: send to everyone or one person; private messages; bubbles beside the sender */
+#diguRoot .dg-cto{display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none;flex:none}#diguRoot .dg-cto::-webkit-scrollbar{display:none}#diguRoot .dg-cto.hidden{display:none}
+#diguRoot .dg-cto small{flex:none;font:700 11px Outfit,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:rgba(244,241,232,.55)}
+#diguRoot .dg-cto button{flex:none;height:30px;padding:0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#e4e2dc;font:600 12.5px Outfit,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+#diguRoot .dg-cto button.on{background:#f3c95c;border-color:#f3c95c;color:#2b1d12}
+#diguRoot .dg-cm.pv .dc-b>span{border:1px dashed rgba(243,201,92,.7)!important}
+#diguRoot .dg-cm .dc-pv{color:#f6d77d!important;font-size:10.5px!important}
+#diguRoot .dg-cm.me .dc-pv{margin:2px 10px 3px 0!important}
+@media (orientation:landscape) and (max-height:520px){#diguRoot .dg-cpanel .dg-cto{grid-column:2;grid-row:1;align-self:center}}
+#game.turned #diguRoot .dg-cpanel .dg-cto{grid-column:2;grid-row:1;align-self:center}
+#diguRoot .dg-say.side{transform:translateY(-50%);max-width:200px}
+#diguRoot .dg-say.side.r{border-top-left-radius:4px}#diguRoot .dg-say.side.l{border-top-right-radius:4px}
+#game .bd-ctrl .bd-chatb{position:relative;flex:none;width:46px;min-height:46px;display:grid;place-items:center;border-radius:14px;border:1px solid rgba(243,201,92,.35);background:rgba(0,0,0,.28);color:#f6d77d;cursor:pointer;padding:0}
+#game .bd-ctrl .bd-chatb svg{width:22px;height:22px}#game .bd-ctrl .bd-chatb.hidden{display:none}
+#game .bd-ctrl .bd-chatb .bd-badge{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;border-radius:999px;background:#e0564a;color:#fff;font:800 10.5px/18px Outfit,system-ui,sans-serif;font-style:normal;text-align:center;padding:0 4px}
+#game .bd-ctrl .bd-chatb .bd-badge:empty{display:none}
+#game .bd-area.wide .bd-ctrl .bd-chatb{width:100%}
 /* THEME-356-END */
 </style>
 </head>

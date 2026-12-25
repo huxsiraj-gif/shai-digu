@@ -7,7 +7,7 @@
 //   POST { a: "state"|"ready"|"start"|"draw"|"throw"|"digu"|"next"|"again"|"relobby"|"leave", code, key, ... } → { view }
 //   (relobby: the host takes a finished table back to the waiting room; bot seats open up for friends)
 //   POST { a: "tell", code, key } → { view }   (tell the table you're one card from Digu; otherwise only you know)
-//   POST { a: "chat", code, key, text } → { view }   (table chat: the last 40 messages travel in the view)
+//   POST { a: "chat", code, key, text, to? } → { view }   (table chat: the last 40 messages travel in the view; to: a seat, for a private message)
 // Friends (a guest profile: an id, a private key kept on the phone, a name and a short friend code):
 //   POST { a: "profile", name, pid?, pkey? } → { pid, pkey?, tag, name }
 //   POST { a: "profile", ... , av? } also saves the picture the player picked
@@ -110,7 +110,7 @@ type S = {
   turn: number; phase: "draw" | "throw" | "over"; took: number | null; picked: number[][]; last: number;
   over: null | { w: number; rows: { p: number; left: number; plus?: number; groups: number[][]; rest: number[] }[]; delta: number[]; final: boolean; flush?: boolean };
   msg: string; ev: number; statsDone?: boolean; order?: number[]; near?: boolean[]; told?: boolean[];
-  chat?: { i: number; p: number; name: string; t: string; at: number }[]; chatN?: number;
+  chat?: { i: number; p: number; name: string; t: string; at: number; to?: number; tn?: string }[]; chatN?: number;
   game?: "digu" | "bondi"; ranga?: boolean; b?: B; // a Bondi table
 };
 const side = (_s: S, p: number) => p;   // every player plays for themselves
@@ -133,6 +133,8 @@ async function sha(t: string) { const d = await crypto.subtle.digest("SHA-256", 
 const CHAT_MAX = 40, CHAT_LEN = 120;
 // "<" and ">" are kept (as in "<3"): phones always show chat as plain text, never as HTML.
 const chatText = (v: unknown) => String(v ?? "").replace(/[\u0000-\u001f\u007f]/g, "").replace(/\s+/g, " ").trim().slice(0, CHAT_LEN);
+// 5.1: a private message travels only to the player it is for (and back to its sender)
+const chatFor = (s: S, me: number) => (s.chat || []).filter(m => m.to == null || m.to === me || m.p === me).map(m => ({ i: m.i, p: m.p, name: m.name, t: m.t, ...(m.to != null ? { to: m.to, tn: m.tn } : {}) }));
 const newKey = () => [...crypto.getRandomValues(new Uint8Array(24))].map(b => b.toString(16).padStart(2, "0")).join("");
 
 function deal(s: S) {
@@ -402,7 +404,7 @@ function bView(s: S, code: string, v: number, me: number) {
   const now = Date.now(), b = s.b;
   return { game: "bondi", code, v, n: s.n, rounds: s.rounds, round: s.round, status: s.status, you: me, host: hostOf(s), ranga: !!s.ranga,
     seats: s.seats.map((x, i) => x ? { name: x.name, av: seatAv(x), bot: x.bot, ready: x.bot || x.ready || i === hostOf(s), online: x.bot || now - x.seen < ONLINE_MS, left: !!x.left } : null),
-    score: s.score, chat: (s.chat || []).map(m => ({ i: m.i, p: m.p, name: m.name, t: m.t })), ev: s.ev,
+    score: s.score, chat: chatFor(s, me), ev: s.ev,
     b: b ? { hand: b.hands[me] ?? [], counts: b.hands.map(h => h.length), trick: b.trick, led: b.led, seq: b.seq, turn: b.turn, out: b.out, gone: b.gone,
       last: b.last, offer: b.offer ? { kind: b.offer.kind, from: b.offer.from, to: b.offer.to, left: Math.max(0, B_OFFER_MS - (now - b.offer.at)) } : null,
       noOffer: b.noOffer, msg: b.msg, over: b.over, hist: b.hist, bb: b.bb || [],
@@ -418,7 +420,7 @@ function view(s: S, code: string, v: number, me: number) {
     seats: s.seats.map((x, i) => x ? { name: x.name, av: seatAv(x), bot: x.bot, ready: x.bot || x.ready || i === hostOf(s), online: x.bot || now - x.seen < ONLINE_MS, left: !!x.left, count: s.hands[i]?.length ?? 0, side: side(s, i) } : null),
     score: s.score, hist: (s as any).hist ?? [], pen: (s as any).pen ?? null, hand: s.hands[me] ?? [], top: s.disc.length ? s.disc[s.disc.length - 1] : null, discN: s.disc.length, stock: s.stock.length,
     turn: s.turn, order: s.order ?? null, nearMe: s.status === "play" && !!s.near?.[me], told: s.status === "play" ? s.told ?? null : null, phase: s.phase, took: s.turn === me ? s.took : null, msg: s.msg, ev: s.ev, over: s.over,
-    chat: (s.chat || []).map(m => ({ i: m.i, p: m.p, name: m.name, t: m.t })),
+    chat: chatFor(s, me),
     nextPicked: s.status === "play" ? s.picked[nextOf(s, me)] ?? [] : [], awayIn: s.status === "play" && s.phase !== "over" && !s.seats[s.turn]?.bot ? Math.max(0, AWAY_MS - (now - s.last)) : null,
   };
 }
@@ -696,7 +698,17 @@ function bondiEntry(s: S, code: string, me: number, left: boolean) {
     result: left ? "left" : tops.length > 1 && tops.some(x => x.me) ? "draw" : cmp(players[0], best) === 0 ? "won" : "lost" };
 }
 async function recordBondi(s: S, code: string) { // the end of a Bondi match: saved for everyone at the table with a profile
-  for (let p = 0; p < s.n; p++) { const seat = s.seats[p]; if (seat?.pid && !seat.left) await addHistory(seat.pid, matchUid(s, code), Date.now(), bondiEntry(s, code, p, false)).catch(() => {}); }
+  for (let p = 0; p < s.n; p++) {
+    const seat = s.seats[p]; if (!seat?.pid || seat.left) continue;
+    const e = bondiEntry(s, code, p, false);
+    await addHistory(seat.pid, matchUid(s, code), Date.now(), e).catch(() => {});
+    // 5.1: a finished Bondi match counts in Played and Won (bmatches/bwins keep Bondi's own count)
+    const { data } = await db.from("digu_players").select("stats").eq("id", seat.pid).maybeSingle();
+    const st = { matches: 0, wins: 0, rounds: 0, digus: 0, ...(data?.stats || {}) } as Record<string, number>;
+    st.matches++; st.bmatches = (st.bmatches || 0) + 1; st.rounds += s.round;
+    if (e.result === "won") { st.wins++; st.bwins = (st.bwins || 0) + 1; }
+    await db.from("digu_players").update({ stats: st }).eq("id", seat.pid);
+  }
 }
 const matchUid = (s: S, code: string) => `t:${code}:${s.created}:${(s as any).games || 0}`;
 // When a match ends: matches, wins and Digu calls for each person at the table who has a profile
@@ -783,8 +795,10 @@ Deno.serve(async req => {
         const chat = s.chat ||= [], mine = chat.filter(m => m.p === me);
         if (mine.length && now - mine[mine.length - 1].at < 700) throw new Oops("Slow down a little");
         if (mine.filter(m => now - m.at < 15000).length >= 8) throw new Oops("Too many messages — wait a moment");
+        const to = b.to == null || b.to === "" ? null : Number(b.to), ts = to != null ? s.seats[to] : null;
+        if (to != null && (!Number.isInteger(to) || to === me || !ts || ts.bot || ts.left)) throw new Oops("You can't send a private message to that player");
         s.chatN = (s.chatN || 0) + 1;
-        chat.push({ i: s.chatN, p: me, name: seat.name.replace(" (left)", ""), t, at: now });
+        chat.push({ i: s.chatN, p: me, name: seat.name.replace(" (left)", ""), t, at: now, ...(to != null ? { to, tn: ts!.name.replace(" (left)", "") } : {}) });
         if (chat.length > CHAT_MAX) chat.splice(0, chat.length - CHAT_MAX);
         changed = true;
       }
