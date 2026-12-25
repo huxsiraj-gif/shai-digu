@@ -2057,11 +2057,11 @@ html.lang-dv #diguRoot .sc-suits{direction:ltr}
   #diguRoot .dg-cpanel{width:100%!important;max-width:none!important;height:100%!important;max-height:none!important;border-radius:0!important;border:0!important;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-rows:auto minmax(0,1fr) auto auto;column-gap:16px;row-gap:8px;padding:10px calc(14px + env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) calc(14px + env(safe-area-inset-left,0px))!important}
   #diguRoot .dg-cpanel .dc-grab{display:none}
   #diguRoot .dg-cpanel .dg-chead{grid-column:1;grid-row:1}
-  #diguRoot .dg-cpanel .dg-clist{grid-column:1;grid-row:2;min-height:0}
-  #diguRoot .dg-cpanel .dg-quick{grid-column:1;grid-row:3}
-  #diguRoot .dg-cpanel .dg-cform{grid-column:1;grid-row:4}
-  #diguRoot .dg-cpanel .dg-kb{grid-column:2;grid-row:1 / 5;align-self:end;margin:0;padding:0;border-top:0;gap:7px}
-  #diguRoot .dk-k{height:clamp(34px,calc((100vh - 70px) / 4.6),52px);max-width:52px;font-size:17px}
+  #diguRoot .dg-cpanel .dg-clist{grid-column:1;grid-row:2 / 5;min-height:0}
+  #diguRoot .dg-cpanel .dg-quick{grid-column:2;grid-row:2;align-self:end;min-width:0}
+  #diguRoot .dg-cpanel .dg-cform{grid-column:2;grid-row:3}
+  #diguRoot .dg-cpanel .dg-kb{grid-column:2;grid-row:4;align-self:end;margin:0;padding:0;border-top:0;gap:6px}
+  #diguRoot .dk-k{height:clamp(30px,calc((100vh - 150px) / 4.4),48px);max-width:52px;font-size:17px}
   #diguRoot .dk-wide{max-width:76px}
   #diguRoot .dk-k.dk-dv{font-size:23px}
 }
@@ -2070,11 +2070,11 @@ html.lang-dv #diguRoot .sc-suits{direction:ltr}
 #game.turned #diguRoot .dg-cpanel{width:100%!important;max-width:none!important;height:100%!important;max-height:none!important;border-radius:0!important;border:0!important;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-rows:auto minmax(0,1fr) auto auto;column-gap:16px;row-gap:8px;padding:10px calc(14px + env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) calc(14px + env(safe-area-inset-left,0px))!important}
 #game.turned #diguRoot .dg-cpanel .dc-grab{display:none}
 #game.turned #diguRoot .dg-cpanel .dg-chead{grid-column:1;grid-row:1}
-#game.turned #diguRoot .dg-cpanel .dg-clist{grid-column:1;grid-row:2;min-height:0}
-#game.turned #diguRoot .dg-cpanel .dg-quick{grid-column:1;grid-row:3}
-#game.turned #diguRoot .dg-cpanel .dg-cform{grid-column:1;grid-row:4}
-#game.turned #diguRoot .dg-cpanel .dg-kb{grid-column:2;grid-row:1 / 5;align-self:end;margin:0;padding:0;border-top:0;gap:7px}
-#game.turned #diguRoot .dk-k{height:clamp(34px,calc((var(--th,100vh) - 70px) / 4.6),52px);max-width:52px;font-size:17px}
+#game.turned #diguRoot .dg-cpanel .dg-clist{grid-column:1;grid-row:2 / 5;min-height:0}
+#game.turned #diguRoot .dg-cpanel .dg-quick{grid-column:2;grid-row:2;align-self:end;min-width:0}
+#game.turned #diguRoot .dg-cpanel .dg-cform{grid-column:2;grid-row:3}
+#game.turned #diguRoot .dg-cpanel .dg-kb{grid-column:2;grid-row:4;align-self:end;margin:0;padding:0;border-top:0;gap:6px}
+#game.turned #diguRoot .dk-k{height:clamp(30px,calc((var(--th,100vh) - 150px) / 4.4),48px);max-width:52px;font-size:17px}
 #game.turned #diguRoot .dk-k[data-k="phone"]{display:none}
 #game.turned #diguRoot .dk-wide{max-width:76px}
 #game.turned #diguRoot .dk-k.dk-dv{font-size:23px}
@@ -2121,6 +2121,21 @@ html.lang-dv #diguRoot .sc-suits{direction:ltr}
 #game.dg .bd-over .do-delta small,#game.dg .bd-over .do-total small{letter-spacing:.14em!important}
 #game.dg .bd-over .bd-won{color:var(--kg)!important}
 #game.dg .bd-over .bd-bb{color:#efede7!important}#game.dg .bd-over .bd-bb.down{color:#ff8d82!important}
+/* 4.8 chat: only the app's keyboard, emoji keys */
+#diguRoot .dg-cin[readonly]{caret-color:transparent;cursor:default;border-color:rgba(243,201,92,.45)!important;box-shadow:0 0 0 3px rgba(243,201,92,.12)}
+#diguRoot .dg-cin[readonly]::placeholder{color:rgba(255,255,255,.45)}
+#diguRoot .dk-row.dk-emo .dk-k{font-size:23px;background:rgba(255,255,255,.07)}
+#diguRoot .dk-row.dk-emo .dk-k[data-k="back"]{background:rgba(255,255,255,.12);font-size:18px}
+#diguRoot .dk-k.dk-emok{font-size:19px}
+#diguRoot .dk-row .dk-k.dk-space{max-width:none;flex:4 1 0}
+#diguRoot .dk-row .dk-k.dk-sm{flex:1.2 1 0}
+/* 4.8 chat restyle: the message box sits right above the keys; bigger messages */
+#diguRoot .dg-cm .dc-b>span{font-size:15.5px!important}
+#diguRoot .dg-cempty b{font-size:16px}
+@media (orientation:landscape) and (max-height:520px){#diguRoot .dg-cpanel .dg-cin{height:44px!important}#diguRoot .dg-cpanel .dg-cform .btn{top:2px;width:40px!important;height:40px!important}#diguRoot .dg-cpanel .dg-quick button{height:32px!important}}
+#game.turned #diguRoot .dg-cpanel .dg-cin{height:44px!important}#game.turned #diguRoot .dg-cpanel .dg-cform .btn{top:2px;width:40px!important;height:40px!important}#game.turned #diguRoot .dg-cpanel .dg-quick button{height:32px!important}
+#diguRoot .dg-quick button.dq-emo{padding:0 9px!important;font-size:19px!important;border-color:rgba(255,255,255,.12)!important;background:rgba(255,255,255,.06)!important}
+#game.turned #diguRoot .dk-row .dk-k.dk-space{max-width:none;flex:4 1 0}
 /* THEME-356-END */
 </style>
 </head>

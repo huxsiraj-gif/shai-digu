@@ -1,7 +1,7 @@
 /* Digu: a small host around the game (lib/digu.js).
    It gives the game a toast, full screen (Android app), sideways play, updates and offline use. */
-const APP_VER = "4.7";
-const GAME = { g: "Digu", src: "lib/digu.js", build: 131 }; // g is the game's global name (window.Digu); build must match lib/digu.js
+const APP_VER = "4.8";
+const GAME = { g: "Digu", src: "lib/digu.js", build: 132 }; // g is the game's global name (window.Digu); build must match lib/digu.js
 // The Digu server (Supabase edge function "digu"). The address and publishable key are public by design:
 // the tables are only read and written by the function itself.
 const SB_URL = "https://kxwuhibzlhdfaytufksu.supabase.co", SB_KEY = "sb_publishable_ac1NB_PiDL6bAqJlCjlyyg_A-ijh2SL";
@@ -33,8 +33,12 @@ let gameTurnLocked = false, turnOn = false, canLock = true;
 const gameWantTurn = () => pref("turn", "") === "1";
 const gameTurned = () => game.classList.contains("turned");
 const uprightNow = () => !!root.querySelector(".dg-menu:not(.hidden), .dg-online:not(.hidden), .sc-pg:not(.hidden), .dg-adminpg:not(.hidden), .bd-screen:not(.hidden) .bd-sheet:not(.hidden), .bd-screen:not(.hidden) .bd-over:not(.hidden)") || !$("#splash")?.classList.contains("out") || !$("#pop").classList.contains("hidden");
+// 4.8: while a text box has the phone's own keyboard open, the screen gets short and wide; that is not the phone turning
+const typingNow = () => { const a = document.activeElement; return !!a && ((a.tagName === "INPUT" && !a.readOnly && a.inputMode !== "none") || a.tagName === "TEXTAREA"); };
+let turnSize = null;
 function applyGameTurn(){
-  const on = turnOn && !gameTurnLocked && innerHeight > innerWidth;
+  if (typingNow() && turnSize && game.classList.contains("turned")) return; // keep the table as it is until the keyboard closes
+  const on = turnOn && !gameTurnLocked && innerHeight > innerWidth; turnSize = [innerWidth, innerHeight];
   game.classList.toggle("turned", on); document.body.classList.toggle("turned", on);
   game.style.setProperty("--tw", innerHeight + "px"); game.style.setProperty("--th", innerWidth + "px");
 }
