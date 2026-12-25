@@ -1,4 +1,9 @@
 {
+ "4.3": {
+  "items": [
+   "Bondi score sheet: counted in rounds won and times bondibui, no points. The round results show Won and Bondibui, and match history shows each round's place (1st, 2nd…) or B."
+  ]
+ },
  "4.2": {
   "items": [
    "Bondi: tap a picked card again to unpick it, or tap another card to switch. Only the Play button plays.",
