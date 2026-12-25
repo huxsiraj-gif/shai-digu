@@ -1,4 +1,9 @@
 {
+ "4.4": {
+  "items": [
+   "Bondi: at the end of the match, the Winner badge goes to the player with the most rounds won."
+  ]
+ },
  "4.3": {
   "items": [
    "Bondi score sheet: counted in rounds won and times bondibui, no points. The round results show Won and Bondibui, and match history shows each round's place (1st, 2nd…) or B."
