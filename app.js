@@ -1,7 +1,7 @@
 /* Digu: a small host around the game (lib/digu.js).
    It gives the game a toast, full screen (Android app), sideways play, updates and offline use. */
-const APP_VER = "4.0";
-const GAME = { g: "Digu", src: "lib/digu.js", build: 123 }; // g is the game's global name (window.Digu); build must match lib/digu.js
+const APP_VER = "4.1";
+const GAME = { g: "Digu", src: "lib/digu.js", build: 124 }; // g is the game's global name (window.Digu); build must match lib/digu.js
 // The Digu server (Supabase edge function "digu"). The address and publishable key are public by design:
 // the tables are only read and written by the function itself.
 const SB_URL = "https://kxwuhibzlhdfaytufksu.supabase.co", SB_KEY = "sb_publishable_ac1NB_PiDL6bAqJlCjlyyg_A-ijh2SL";
@@ -239,3 +239,6 @@ window.shaiBack = () => {
   const p = $("#pop"); if (p && !p.classList.contains("hidden")) { p.classList.add("hidden"); return true; }
   try { return !!window.Digu?.back?.(); } catch { return false; }
 };
+// 4.1: the phone's (or computer's) clock on the game tables, for when the table is turned or full screen and the phone's own clock is hidden
+function tickClock(){ const t = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }).replace(/\s?[AaPp]\.?\s?[Mm]\.?$/, "").replace(/^[AaPp]\.?[Mm]\.?\s?/, ""); /* short: no AM/PM */ document.querySelectorAll(".sd-clock").forEach(e => { if (e.textContent !== t) e.textContent = t; }); }
+setInterval(tickClock, 5000); new MutationObserver(() => { if (document.querySelector(".sd-clock:empty")) tickClock(); }).observe(document.body, { childList: true, subtree: true });

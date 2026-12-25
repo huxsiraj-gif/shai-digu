@@ -2103,6 +2103,13 @@ html.lang-dv #diguRoot .sc-suits{direction:ltr}
 @keyframes gotPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
 @keyframes gotIn{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){#diguRoot .bd-seat.got .dg-av,#diguRoot .bd-gotn{animation:none}}
+/* 4.1: the clock pill */
+#game .sd-clock{font-variant-numeric:tabular-nums;letter-spacing:.06em!important;white-space:nowrap}
+@media (max-width:380px) and (orientation:portrait){#game:not(.turned) .bd-screen .sd-clock{display:none}} /* no room upright on small phones, where the phone shows its own clock */
+/* 4.1: sideways, the players' pictures (and their ring) were cut off at the top */
+#diguRoot .bd-area.wide .bd-seats{padding-top:12px!important}
+#game .bd-area{overflow:clip!important;overflow-clip-margin:14px}
+#game .dg-area{overflow:clip!important;overflow-clip-margin:14px}
 /* THEME-356-END */
 </style>
 </head>
