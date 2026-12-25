@@ -1,4 +1,11 @@
 {
+ "4.7": {
+  "items": [
+   "Bondi points: going out 1st scores 15, 2nd 10, 3rd 5, and the bondibui 0 (with more players, shared out from 15 down). Results show Won, Points and Bondibui.",
+   "The match goes to the most rounds won; a tie goes to more points, then fewer times bondibui.",
+      "Every player who gets out wins the round, and points add up each round; no rounds won means 0 points."
+  ]
+ },
  "4.6": {
   "items": [
    "Bondi: double-tap a card to play it again. A slow second tap still unpicks it."

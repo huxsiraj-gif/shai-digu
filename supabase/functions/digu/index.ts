@@ -226,8 +226,8 @@ function advance(s: S) {
 // ---------- Bondi (the same tables, a second game: the same rules as the phone's lib/bondi.js) ----------
 // All 52 cards dealt; whoever holds the A♠ leads any card; follow suit (Aces high). Everyone followed: the trick is set
 // aside and the highest card leads. Can't follow: play any card (Ranga: several of one suit); the trick stops and the
-// highest card of the led suit picks it all up and leads. Going out scores (1st: one less than the players, down to 1);
-// the last player holding cards (the bondibui) loses a point a card, at most 5. Take my cards: on your turn, while 3 or
+// highest card of the led suit picks it all up and leads. Going out scores 1st 15, 2nd 10, 3rd 5 (more players: by ratio);
+// the last player holding cards (the bondibui) scores 0. Take my cards: on your turn, while 3 or
 // more hold cards, offer to take the next player's cards (5 or fewer) or give yours (5 or fewer) to the nearest player
 // before you; yes: the giver goes out; no: those two can't offer each other again this round. Give up: with 3 or more
 // players, when only 2 hold cards, either may become the bondibui.
@@ -235,7 +235,9 @@ type BPlay = { p: number; ids: number[] };
 type B = { hands: number[][]; leader: number; trick: BPlay[]; led: number | null; seq: number[]; out: number[]; gone: number;
   turn: number; last: null | { kind: string; trick: BPlay[]; winner: number; by?: number; count?: number; led: number | null; n: number };
   lastN: number; over: null | { loser: number; pts: number; delta: number[]; out: number[]; hand: number[]; final: boolean };
-  offer: null | { kind: string; from: number; to: number; at: number }; noOffer: string[]; msg: string; hist: number[][] };
+  offer: null | { kind: string; from: number; to: number; at: number }; noOffer: string[]; msg: string; hist: number[][]; bb?: number[] };
+// 4.7 points: going out 1st 15, 2nd 10, 3rd 5 (up to 4 players); with more players, shared out by ratio from 15 down; the bondibui gets 0
+const bPts = (n: number, i: number) => n <= 4 ? ([15, 10, 5][i] ?? 0) : Math.round(15 * (n - 1 - i) / (n - 1));
 const bPower = (id: number) => { const r = id % 13 + 1; return r === 1 ? 14 : r; };
 const bSuit = (id: number) => Math.floor(id / 13);
 const bName = (s: S, p: number) => s.seats[p]!.name.replace(" (left)", "");
@@ -246,7 +248,7 @@ function bDeal(s: S) {
   const act = Array.from({ length: s.n }, (_, p) => p).filter(p => !isLeft(s, p)); // only players still at the table
   const start = rnd(act.length); deck.forEach((id, k) => hands[act[(start + k) % act.length]].push(id));
   const lead = hands.findIndex(h => h.includes(0));
-  s.b = { hands, leader: lead, trick: [], led: null, seq: [], out: [], gone: 0, turn: lead, last: null, lastN: (s.b?.lastN || 0) + 1, over: null, offer: null, noOffer: [], msg: `${bName(s, lead)} has the A♠ and starts round ${s.round}`, hist: s.b?.hist || [] };
+  s.b = { hands, leader: lead, trick: [], led: null, seq: [], out: [], gone: 0, turn: lead, last: null, lastN: (s.b?.lastN || 0) + 1, over: null, offer: null, noOffer: [], msg: `${bName(s, lead)} has the A♠ and starts round ${s.round}`, hist: s.b?.hist || [], bb: s.b?.bb || [] };
   bStart(s, lead); s.last = Date.now(); s.ev++;
 }
 function bStart(s: S, leader: number) {
@@ -273,10 +275,10 @@ function bEnd(s: S, loserGiven?: number) {
   const b = s.b!, hs = bHolders(b);
   if (loserGiven == null && hs.length > 1) return false;
   const loser = loserGiven ?? (hs.length ? hs[0] : -1), left = loser >= 0 ? b.hands[loser].length : 0, minus = Math.min(5, left);
-  const na = activeN(s), delta = Array(s.n).fill(0); b.out.forEach((p, i) => { delta[p] = Math.max(0, na - 1 - i); }); if (loser >= 0) delta[loser] = -minus;
-  delta.forEach((d, p) => { s.score[p] = (s.score[p] || 0) + d; }); b.hist[s.round - 1] = delta;
+  const na = activeN(s), delta = Array(s.n).fill(0); b.out.forEach((p, i) => { delta[p] = bPts(na, i); }); if (loser >= 0) delta[loser] = 0;
+  delta.forEach((d, p) => { s.score[p] = (s.score[p] || 0) + d; }); b.hist[s.round - 1] = delta; (b.bb ||= [])[s.round - 1] = loser;
   b.over = { loser, pts: minus, delta, out: b.out.slice(), hand: loser >= 0 ? b.hands[loser].slice() : [], final: !!s.rounds && s.round >= s.rounds };
-  b.msg = loser >= 0 ? `${bName(s, loser)} is the bondibui with ${left} card${left === 1 ? "" : "s"} left: −${minus}` : "Everyone went out together";
+  b.msg = loser >= 0 ? `${bName(s, loser)} is the bondibui with ${left} card${left === 1 ? "" : "s"} left` : "Everyone went out together";
   b.trick = []; b.turn = -1; b.offer = null; s.last = Date.now(); s.ev++;
   return true;
 }
@@ -403,7 +405,7 @@ function bView(s: S, code: string, v: number, me: number) {
     score: s.score, chat: (s.chat || []).map(m => ({ i: m.i, p: m.p, name: m.name, t: m.t })), ev: s.ev,
     b: b ? { hand: b.hands[me] ?? [], counts: b.hands.map(h => h.length), trick: b.trick, led: b.led, seq: b.seq, turn: b.turn, out: b.out, gone: b.gone,
       last: b.last, offer: b.offer ? { kind: b.offer.kind, from: b.offer.from, to: b.offer.to, left: Math.max(0, B_OFFER_MS - (now - b.offer.at)) } : null,
-      noOffer: b.noOffer, msg: b.msg, over: b.over, hist: b.hist,
+      noOffer: b.noOffer, msg: b.msg, over: b.over, hist: b.hist, bb: b.bb || [],
       awayIn: s.status === "play" && !b.over && !b.offer && b.turn >= 0 && !s.seats[b.turn]?.bot ? Math.max(0, AWAY_MS - (now - s.last)) : null } : null };
 }
 
@@ -681,14 +683,16 @@ function tableEntry(s: S, code: string, me: number, left: boolean) {
 // One player's view of a Bondi match (the same shape as a Digu one, with kind "bondi")
 function bondiEntry(s: S, code: string, me: number, left: boolean) {
   const n = s.n, rot = Array.from({ length: n }, (_, r) => (me + r) % n);
-  // 3.92: ranked by rounds won (out first), then fewer times the bondibui, then points
-  const T = s.seats.map(() => ({ w: 0, b: 0 }));
-  for (const row of (s.b?.hist || []) as (number[] | null)[]) { if (!row) continue; const mx = Math.max(...row); if (mx > 0) T[row.indexOf(mx)].w++; row.forEach((d, p) => { if (d < 0 && T[p]) T[p].b++; }); }
+  // ranked by rounds won (got out), then points, then fewer times the bondibui (4.7)
+  const T = s.seats.map(() => ({ w: 0, b: 0 })), bb = s.b?.bb || [];
+  ((s.b?.hist || []) as (number[] | null)[]).forEach((row, k) => { if (!row) return; row.forEach((d, p) => { if (d > 0 && T[p]) T[p].w++; }); // every player who gets out wins the round
+    if (bb[k] != null) { if (bb[k] >= 0 && T[bb[k]]) T[bb[k]].b++; } else row.forEach((d, p) => { if (d < 0 && T[p]) T[p].b++; }); });
   const players = rot.map((p, r) => ({ name: r === 0 ? "You" : s.seats[p]!.name.replace(" (left)", ""), me: r === 0, bot: !!s.seats[p]?.bot && !s.seats[p]?.left, total: s.score[p] || 0, won: T[p].w, bb: T[p].b }));
-  const cmp = (x: typeof players[0], y: typeof players[0]) => y.won - x.won || x.bb - y.bb || y.total - x.total;
+  const cmp = (x: typeof players[0], y: typeof players[0]) => y.won - x.won || y.total - x.total || x.bb - y.bb;
   const sorted = players.slice().sort(cmp), tops = players.filter(x => cmp(x, sorted[0]) === 0), best = sorted[0];
   return { kind: "bondi", code, rounds: s.rounds, played: s.round, ranga: !!s.ranga, players,
     hist: ((s.b?.hist || []) as (number[] | null)[]).slice(0, s.round).map(row => row ? rot.map(p => row[p] ?? 0) : null),
+    losers: bb.length ? bb.slice(0, s.round).map(l => l == null || l < 0 ? null : (l - me + n) % n) : undefined,
     result: left ? "left" : tops.length > 1 && tops.some(x => x.me) ? "draw" : cmp(players[0], best) === 0 ? "won" : "lost" };
 }
 async function recordBondi(s: S, code: string) { // the end of a Bondi match: saved for everyone at the table with a profile
@@ -812,7 +816,7 @@ Deno.serve(async req => {
       else if (a === "again" && s.game === "bondi") {
         if (!host) throw new Oops("Waiting for the host");
         if (!s.b?.over?.final) throw new Oops("Not now");
-        s.round = 0; s.score = s.score.map(() => 0); s.b.hist = []; (s as any).games = ((s as any).games || 0) + 1; (s as any).bSaved = false; bDeal(s); changed = true;
+        s.round = 0; s.score = s.score.map(() => 0); s.b.hist = []; s.b.bb = []; (s as any).games = ((s as any).games || 0) + 1; (s as any).bSaved = false; bDeal(s); changed = true;
       }
       else if (a === "relobby") { // 3.92: after a match, back to the waiting room: bot seats open up so friends can be invited
         if (!host) throw new Oops("Waiting for the host");

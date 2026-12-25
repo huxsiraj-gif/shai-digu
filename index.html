@@ -2089,6 +2089,8 @@ html.lang-dv #diguRoot .sc-suits{direction:ltr}
 #diguRoot .bd-meta{grid-area:meta;display:flex;flex-wrap:wrap;gap:5px 6px;min-width:0}
 #diguRoot .bd-meta span{white-space:nowrap;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.06);font:600 12px/1.2 Outfit,system-ui,sans-serif;color:rgba(244,241,232,.7)}
 #diguRoot .bd-meta span b{color:#f3c95c;font-weight:800}
+#diguRoot .bd-meta .do-tag{margin:0!important;align-self:center}
+#game.dg .bd-over .do-who b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block!important}
 #diguRoot .bd-meta span.up{color:#6fdc98;background:rgba(76,208,125,.1)}
 #diguRoot .bd-meta span.down{color:#ff8d82;background:rgba(224,86,74,.12)}
 /* 3.100: Digu points: a small pill under the name, outside the picture */
@@ -2111,7 +2113,12 @@ html.lang-dv #diguRoot .sc-suits{direction:ltr}
 #game .bd-area{overflow:clip!important;overflow-clip-margin:14px}
 #game .dg-area{overflow:clip!important;overflow-clip-margin:14px}
 /* 4.3: Bondi results: Won and Bondibui columns */
-#game.dg .bd-over .do-row{grid-template-areas:"rank av who total delta" "rank av meta meta meta" "cards cards cards cards cards"!important}
+#game.dg .bd-over .do-row{grid-template-columns:auto auto minmax(0,1fr) auto auto auto!important;grid-template-areas:"rank av who total delta bbn" "rank av meta meta meta meta" "cards cards cards cards cards cards"!important;column-gap:10px!important}
+#game.dg .bd-over .bd-bbn{grid-area:bbn;display:flex;flex-direction:column;align-items:flex-end;gap:3px;min-width:46px;font:700 22px/1 var(--kf);color:#efede7}#game.dg .bd-over .bd-bbn.down{color:#ff8d82}
+#game.dg .bd-over .bd-bbn small{font:600 9.5px/1 var(--kf);letter-spacing:.14em;text-transform:uppercase;color:var(--km)}
+#game.dg .bd-over .bd-pts{color:#efede7!important}
+#game.dg .bd-over .do-delta,#game.dg .bd-over .do-total{min-width:42px!important}
+#game.dg .bd-over .do-delta small,#game.dg .bd-over .do-total small{letter-spacing:.14em!important}
 #game.dg .bd-over .bd-won{color:var(--kg)!important}
 #game.dg .bd-over .bd-bb{color:#efede7!important}#game.dg .bd-over .bd-bb.down{color:#ff8d82!important}
 /* THEME-356-END */
