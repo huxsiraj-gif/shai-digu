@@ -1,4 +1,9 @@
 {
+ "5.4": {
+  "items": [
+   "Safer servers: a limit on how fast new tables can be made."
+  ]
+ },
  "5.3": {
   "items": [
    "Sideways, the Play card on the main page now shows the rounds picker without scrolling."

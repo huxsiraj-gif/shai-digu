@@ -742,6 +742,14 @@ Deno.serve(async req => {
       const game = b.game === "bondi" ? "bondi" : "digu";
       const s: S = { game, ranga: game === "bondi" && !!b.ranga, n, rounds, round: 0, status: "lobby", created: now, seats: Array(n).fill(null), score: Array(n).fill(0), hands: [], disc: [], stock: [], turn: 0, phase: "draw", took: null, picked: [], last: now, over: null, msg: "", ev: 0 };
       const pr = await player(b.pid, b.pkey);
+      // 5.3: a limit on new tables, so nobody can flood the server: per profile, and (looser, as phones on one mobile network share an address) per network address
+      const ip = (req.headers.get("x-forwarded-for") || req.headers.get("cf-connecting-ip") || "").split(",")[0].trim();
+      const ih = ip ? (await sha("digu-ip:" + ip)).slice(0, 24) : null; // only a scrambled form of the address is kept, with the table, for a day at most
+      const since = (ms: number) => String(now - ms);
+      const made = async (col: string, val: string, ms: number) => (await db.from("digu_tables").select("code", { count: "exact", head: true }).eq(col, val).gt("state->>created", since(ms))).count || 0;
+      if (pr && (await made("state->seats->0->>pid", pr.id, 60000) >= 3 || await made("state->seats->0->>pid", pr.id, 3600000) >= 20)) throw new Oops("You've made a lot of tables just now. Wait a little, then try again.");
+      if (ih && (await made("state->>ih", ih, 60000) >= 10 || await made("state->>ih", ih, 3600000) >= 60)) throw new Oops("Too many new tables from this network just now. Wait a little, then try again.");
+      if (ih) (s as any).ih = ih;
       s.seats[0] = { name, h, bot: false, ready: true, seen: now, ...avOf(b.av), ...(pr ? { pid: pr.id } : {}), ...(pr?.photo ? { ph: pr.photo } : {}) };
       for (let i = 0; i < 8; i++) {
         const code = String(100000 + rnd(900000));
