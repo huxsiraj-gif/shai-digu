@@ -1,4 +1,9 @@
 {
+ "5.8": {
+  "items": [
+   "Bondi: when a round ends in the middle of a trick, its last cards stay on the table for everyone to see before the results come up."
+  ]
+ },
  "5.7": {
   "items": [
    "Fewer \"server error\" messages: when a phone's connection drops for a few seconds, your move is sent again on its own, and a small \"reconnecting\" note shows until the connection is back."

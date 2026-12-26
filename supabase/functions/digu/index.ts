@@ -281,6 +281,7 @@ function bEnd(s: S, loserGiven?: number) {
   delta.forEach((d, p) => { s.score[p] = (s.score[p] || 0) + d; }); b.hist[s.round - 1] = delta; (b.bb ||= [])[s.round - 1] = loser;
   b.over = { loser, pts: minus, delta, out: b.out.slice(), hand: loser >= 0 ? b.hands[loser].slice() : [], final: !!s.rounds && s.round >= s.rounds };
   b.msg = loser >= 0 ? `${bName(s, loser)} is the bondibui with ${left} card${left === 1 ? "" : "s"} left` : "Everyone went out together";
+  if (b.trick.length && b.last?.trick !== b.trick) b.last = { kind: "end", trick: b.trick, winner: b.trick[b.trick.length - 1].p, led: b.led, n: ++b.lastN }; // 5.8: the round ended mid-trick: its last cards travel to every phone
   b.trick = []; b.turn = -1; b.offer = null; s.last = Date.now(); s.ev++;
   return true;
 }
