@@ -2189,6 +2189,11 @@ html.lang-dv #diguRoot .sc-suits{direction:ltr}
 #game.dg .dg-area.wide .dg-info{max-width:210px;align-self:center!important}
 #game.dg .dg-area.wide .dg-ytbar{flex-wrap:nowrap}
 #game.dg .dg-area:not(.wide) .dg-hand{margin-bottom:9px}
+/* 5.7 weak connection note */
+#diguRoot .dg-netnote{position:absolute;z-index:2100;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;background:rgba(20,22,25,.92);border:1px solid rgba(243,201,92,.45);color:#f6d77d;font:600 12.5px/1.2 Outfit,system-ui,sans-serif;box-shadow:0 8px 20px rgba(0,0,0,.45);pointer-events:none;white-space:nowrap}
+#diguRoot .dg-netnote i{width:12px;height:12px;border-radius:50%;border:2px solid rgba(243,201,92,.35);border-top-color:#f3c95c;animation:netSpin .8s linear infinite}
+@keyframes netSpin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#diguRoot .dg-netnote i{animation:none}}
 /* THEME-356-END */
 </style>
 </head>
