@@ -7,7 +7,7 @@
 //   POST { a: "state"|"ready"|"start"|"draw"|"throw"|"digu"|"next"|"again"|"relobby"|"leave", code, key, ... } → { view }
 //   (relobby: the host takes a finished table back to the waiting room; bot seats open up for friends)
 //   POST { a: "tell", code, key } → { view }   (tell the table you're one card from Digu; otherwise only you know)
-//   POST { a: "chat", code, key, text, to? } → { view }   (table chat: the last 40 messages travel in the view; to: a seat, for a private message)
+//   POST { a: "chat", code, key, text } → { view }   (table chat: the last 40 messages travel in the view)
 // Friends (a guest profile: an id, a private key kept on the phone, a name and a short friend code):
 //   POST { a: "profile", name, pid?, pkey? } → { pid, pkey?, tag, name }
 //   POST { a: "profile", ... , av? } also saves the picture the player picked
@@ -795,8 +795,7 @@ Deno.serve(async req => {
         const chat = s.chat ||= [], mine = chat.filter(m => m.p === me);
         if (mine.length && now - mine[mine.length - 1].at < 700) throw new Oops("Slow down a little");
         if (mine.filter(m => now - m.at < 15000).length >= 8) throw new Oops("Too many messages — wait a moment");
-        const to = b.to == null || b.to === "" ? null : Number(b.to), ts = to != null ? s.seats[to] : null;
-        if (to != null && (!Number.isInteger(to) || to === me || !ts || ts.bot || ts.left)) throw new Oops("You can't send a private message to that player");
+        const to = null as number | null, ts = null as Seat; // 5.2: every message is for the whole table (private messages were taken out)
         s.chatN = (s.chatN || 0) + 1;
         chat.push({ i: s.chatN, p: me, name: seat.name.replace(" (left)", ""), t, at: now, ...(to != null ? { to, tn: ts!.name.replace(" (left)", "") } : {}) });
         if (chat.length > CHAT_MAX) chat.splice(0, chat.length - CHAT_MAX);
