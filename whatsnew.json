@@ -1,4 +1,9 @@
 {
+ "5.3": {
+  "items": [
+   "Sideways, the Play card on the main page now shows the rounds picker without scrolling."
+  ]
+ },
  "5.2": {
   "items": [
    "Table chat is for everyone at the table again: private messages were taken out."

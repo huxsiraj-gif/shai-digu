@@ -2173,6 +2173,9 @@ html.lang-dv #diguRoot .sc-suits{direction:ltr}
 #game .bd-ctrl .bd-chatb .bd-badge{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;border-radius:999px;background:#e0564a;color:#fff;font:800 10.5px/18px Outfit,system-ui,sans-serif;font-style:normal;text-align:center;padding:0 4px}
 #game .bd-ctrl .bd-chatb .bd-badge:empty{display:none}
 #game .bd-area.wide .bd-ctrl .bd-chatb{width:100%}
+/* 5.3 sideways main menu: the Play card keeps its own height at the top and stays in view while the right side scrolls */
+@media (orientation:landscape) and (max-height:560px){.dg-menubox>.sx-felt{align-self:start!important;position:sticky;top:0;z-index:1}}
+#game.turned .dg-menubox>.sx-felt{align-self:start!important;position:sticky;top:0;z-index:1}
 /* THEME-356-END */
 </style>
 </head>
