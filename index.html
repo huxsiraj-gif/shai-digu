@@ -2184,6 +2184,11 @@ html.lang-dv #diguRoot .sc-suits{direction:ltr}
 #diguRoot .dg-turnban.narrow.out{animation-name:tbOutN!important}
 @keyframes tbInN{to{transform:translate(0,0)}}@keyframes tbOutN{from{transform:translate(0,0);opacity:1}to{transform:translate(0,-140%);opacity:0}}
 @media (prefers-reduced-motion:reduce){#diguRoot .dg-turnban.narrow{transform:none!important}}
+/* 5.6 Digu sideways: "Your turn" sits beside the pack and discard (the empty left side), not under them where the hand covered it */
+#game.dg .dg-area.wide .dg-table{padding:0 150px 0 10px!important;grid-template-columns:auto auto!important;grid-template-areas:"opps opps" "info mid"!important;column-gap:16px!important;justify-content:center!important;align-items:center}
+#game.dg .dg-area.wide .dg-info{max-width:210px;align-self:center!important}
+#game.dg .dg-area.wide .dg-ytbar{flex-wrap:nowrap}
+#game.dg .dg-area:not(.wide) .dg-hand{margin-bottom:9px}
 /* THEME-356-END */
 </style>
 </head>

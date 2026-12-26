@@ -1,4 +1,10 @@
 {
+ "5.6": {
+  "items": [
+   "Digu sideways: \"Your turn\" now sits beside the pack and discard, so your cards never cover it; the players stay clear of the round and clock, and every profile picture stays in view.",
+   "Upright, your cards no longer touch the buttons below them."
+  ]
+ },
  "5.5": {
   "items": [
    "The \"Your turn\" pop-up is now a slim pill in the top bar, so it no longer covers players, cards or buttons.",
