@@ -57,6 +57,17 @@ public class MainActivity extends Activity {
             });
         }
 
+        /** 3.2: sideways play turns the phone itself (its own status bar, with the time, stays across the top).
+         *  "landscape": either sideways way up, by the sensor; anything else: back to the phone's usual setting. */
+        @JavascriptInterface
+        public void setOrientation(final String mode) {
+            runOnUiThread(new Runnable() {
+                public void run() {
+                    setRequestedOrientation("landscape".equals(mode) ? android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE : android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
+                }
+            });
+        }
+
         /** "Leave" in the game: the game is already saved, so the app closes. */
         @JavascriptInterface
         public void exit() {

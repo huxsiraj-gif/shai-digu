@@ -1,7 +1,7 @@
 /* Digu: a small host around the game (lib/digu.js).
    It gives the game a toast, full screen (Android app), sideways play, updates and offline use. */
-const APP_VER = "6.0";
-const GAME = { g: "Digu", src: "lib/digu.js", build: 144 }; // g is the game's global name (window.Digu); build must match lib/digu.js
+const APP_VER = "6.1";
+const GAME = { g: "Digu", src: "lib/digu.js", build: 145 }; // g is the game's global name (window.Digu); build must match lib/digu.js
 // The Digu server (Supabase edge function "digu"). The address and publishable key are public by design:
 // the tables are only read and written by the function itself.
 const SB_URL = "https://kxwuhibzlhdfaytufksu.supabase.co", SB_KEY = "sb_publishable_ac1NB_PiDL6bAqJlCjlyyg_A-ijh2SL";
@@ -47,7 +47,12 @@ function turnTo(on, hint){
   turning = turning.then(async () => {
     if (on === turnOn) return;
     turnOn = on;
-    if (on && canLock && screen.orientation?.lock) {
+    const nat = window.ShaiDiguApp && typeof window.ShaiDiguApp.setOrientation === "function" ? window.ShaiDiguApp : null;
+    if (nat) { // 6.1: the Android app (3.2+) turns the phone itself, so its own status bar (time, battery) stays across the top
+      try { nat.setOrientation(on ? "landscape" : "auto"); } catch {}
+      if (on) { for (let i = 0; i < 12 && innerWidth <= innerHeight; i++) await new Promise(r => setTimeout(r, 100)); gameTurnLocked = innerWidth > innerHeight; }
+      else gameTurnLocked = false;
+    } else if (on && canLock && screen.orientation?.lock) {
       try {
         await Promise.race([screen.orientation.lock("landscape"), new Promise((_, no) => setTimeout(no, 900))]);
         await new Promise(r => setTimeout(r, 500));
