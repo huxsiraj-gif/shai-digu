@@ -2194,6 +2194,18 @@ html.lang-dv #diguRoot .sc-suits{direction:ltr}
 #diguRoot .dg-netnote i{width:12px;height:12px;border-radius:50%;border:2px solid rgba(243,201,92,.35);border-top-color:#f3c95c;animation:netSpin .8s linear infinite}
 @keyframes netSpin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){#diguRoot .dg-netnote i{animation:none}}
+/* 5.9 dragging cards: on a turned table the hand runs up the screen, so the phone must not take that drag for scrolling */
+#game.turned .dg-hand,#game.turned .dg-hand .dg-c{touch-action:none}
+#game .dg-hand .dg-c{touch-action:pan-y}
+/* 5.9 dealing, and smooth arranging */
+#diguRoot .dg-hand .sol-card.dealt{animation:dgDeal .5s cubic-bezier(.25,.8,.25,1) var(--dd,0ms) backwards!important}
+@keyframes dgDeal{0%{transform:translate(var(--fx,0px),var(--fy,0px)) scale(.62) rotate(0deg);opacity:0}2%{opacity:1}74%{transform:translateY(var(--y,0px)) rotate(var(--r,0deg)) scaleX(1)}87%{transform:translateY(var(--y,0px)) rotate(var(--r,0deg)) scaleX(.12)}100%{transform:translateY(var(--y,0px)) rotate(var(--r,0deg)) scaleX(1)}}
+#diguRoot .dg-hand .sol-card .dg-dback{position:absolute;inset:0;z-index:5;border-radius:inherit;background:repeating-linear-gradient(135deg,#1f5e3f 0 4px,#184c33 4px 8px);box-shadow:inset 0 0 0 1.5px #e3b24c;pointer-events:none;animation:dgBack .5s linear var(--dd,0ms) both}
+@keyframes dgBack{0%,86%{opacity:1}87%,100%{opacity:0}}
+#diguRoot .dg-fly{position:absolute;z-index:1700;width:30px;height:42px;border-radius:5px;background:repeating-linear-gradient(135deg,#1f5e3f 0 4px,#184c33 4px 8px);border:1.5px solid #e3b24c;box-shadow:0 2px 5px rgba(0,0,0,.35);pointer-events:none}
+#diguRoot .dg-hand.dragging .sol-card:not(.drag){transition:margin-left .17s cubic-bezier(.2,.8,.2,1)!important}
+#diguRoot .dg-hand .sol-card.drag{transform:translate(var(--dx,0px),calc(-24px + var(--dy,0px))) scale(1.07) rotate(0deg)!important}
+@media (prefers-reduced-motion:reduce){#diguRoot .dg-hand .sol-card.dealt{animation:none!important}}
 /* THEME-356-END */
 </style>
 </head>
