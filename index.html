@@ -2176,6 +2176,14 @@ html.lang-dv #diguRoot .sc-suits{direction:ltr}
 /* 5.3 sideways main menu: the Play card keeps its own height at the top and stays in view while the right side scrolls */
 @media (orientation:landscape) and (max-height:560px){.dg-menubox>.sx-felt{align-self:start!important;position:sticky;top:0;z-index:1}}
 #game.turned .dg-menubox>.sx-felt{align-self:start!important;position:sticky;top:0;z-index:1}
+/* 5.5 the "Your turn" banner: a slim pill inside the top bar, never over the players or cards */
+#diguRoot .dg-turnban{top:calc(6px + env(safe-area-inset-top,0px))!important;min-width:0!important;gap:8px!important;padding:5px 14px 5px 5px!important;border-radius:999px!important}
+#diguRoot .dg-turnban .tb-bell{width:30px!important;height:30px!important}#diguRoot .dg-turnban .tb-bell svg{width:16px!important;height:16px!important}
+#diguRoot .dg-turnban b{font-size:14px!important;white-space:nowrap}#diguRoot .dg-turnban small{display:none!important}
+#diguRoot .dg-turnban.narrow{left:calc(54px + env(safe-area-inset-left,0px))!important;transform:translate(0,-140%);animation-name:tbInN!important}
+#diguRoot .dg-turnban.narrow.out{animation-name:tbOutN!important}
+@keyframes tbInN{to{transform:translate(0,0)}}@keyframes tbOutN{from{transform:translate(0,0);opacity:1}to{transform:translate(0,-140%);opacity:0}}
+@media (prefers-reduced-motion:reduce){#diguRoot .dg-turnban.narrow{transform:none!important}}
 /* THEME-356-END */
 </style>
 </head>

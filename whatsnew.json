@@ -1,4 +1,10 @@
 {
+ "5.5": {
+  "items": [
+   "The \"Your turn\" pop-up is now a slim pill in the top bar, so it no longer covers players, cards or buttons.",
+   "Bondi table: no more cards touching players or buttons on small and sideways screens."
+  ]
+ },
  "5.4": {
   "items": [
    "Safer servers: a limit on how fast new tables can be made."
