@@ -1,4 +1,9 @@
 {
+ "6.5": {
+  "items": [
+   "Bondi deal: the pack now sits in the middle of the table, clear of your cards, and your hand grows out from the middle with nothing overlapping. The \"who leads\" box stays hidden until the deal is done."
+  ]
+ },
  "6.4": {
   "items": [
    "Bondi's deal now matches Digu's real-table pace: a card about every 0.15 s, each player's card count goes up as cards land, and your-turn notice waits until the deal is done. Sideways, the deal waits for the table to turn first, and the Digu deal no longer runs hidden behind Bondi."
