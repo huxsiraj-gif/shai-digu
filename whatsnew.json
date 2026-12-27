@@ -1,4 +1,9 @@
 {
+ "6.3": {
+  "items": [
+   "The deal is slower and calmer, like a real table: about one card every moment, big cards fly to each player, your card lands face down at the end of your hand and then turns over, and your points count up as the cards arrive."
+  ]
+ },
  "6.2": {
   "items": [
    "A new deal for Digu and Bondi, like a real one: your hand starts empty and fills card by card as the cards fly round the table, then your cards slide into order. It waits until a turned table has finished turning. Tap the table to skip."
@@ -87,7 +92,7 @@
   "items": [
    "Bondi points: going out 1st scores 15, 2nd 10, 3rd 5, and the bondibui 0 (with more players, shared out from 15 down). Results show Won, Points and Bondibui.",
    "The match goes to the most rounds won; a tie goes to more points, then fewer times bondibui.",
-      "Every player who gets out wins the round, and points add up each round; no rounds won means 0 points."
+   "Every player who gets out wins the round, and points add up each round; no rounds won means 0 points."
   ]
  },
  "4.6": {
