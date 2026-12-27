@@ -1,7 +1,7 @@
 /* Digu: a small host around the game (lib/digu.js).
    It gives the game a toast, full screen (Android app), sideways play, updates and offline use. */
-const APP_VER = "6.3";
-const GAME = { g: "Digu", src: "lib/digu.js", build: 147 }; // g is the game's global name (window.Digu); build must match lib/digu.js
+const APP_VER = "6.4";
+const GAME = { g: "Digu", src: "lib/digu.js", build: 148 }; // g is the game's global name (window.Digu); build must match lib/digu.js
 // The Digu server (Supabase edge function "digu"). The address and publishable key are public by design:
 // the tables are only read and written by the function itself.
 const SB_URL = "https://kxwuhibzlhdfaytufksu.supabase.co", SB_KEY = "sb_publishable_ac1NB_PiDL6bAqJlCjlyyg_A-ijh2SL";
@@ -68,6 +68,7 @@ function turnTo(on, hint){
   return turning;
 }
 const syncTurn = () => turnTo(gameWantTurn() && !uprightNow());
+window.__turnSettled = () => (gameWantTurn() && !uprightNow()) === turnOn; // 6.4: false while a turn is still to come
 async function setGameTurn(want){ setPref("turn", want ? "1" : ""); await turnTo(want && !uprightNow(), true); }
 // Follow the menu and other screens opening and closing.
 let syncT; new MutationObserver(() => { clearTimeout(syncT); syncT = setTimeout(syncTurn, 60); }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ["class"] });
