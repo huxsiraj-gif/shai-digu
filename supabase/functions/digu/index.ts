@@ -80,23 +80,24 @@ function oneAway(hand: number[]) {
   for (let c = 0; c < 52; c++) if (!have.has(c) && cover([...hand, c], true).left.length === 1) return true;
   return false;
 }
-function worth(hand: number[]) {
+// 6.7: trained weights, the same as the phone's bots (late: 0 at the deal, 1 after about 28 throws)
+function worth(hand: number[], late = 0) {
   const c = cover(hand, true); let near = 0; const left = c.left.map(card);
   for (let a = 0; a < left.length; a++) for (let b = a + 1; b < left.length; b++) {
     const x = left[a], y = left[b];
     if (x.r === y.r) near += 3;
-    else if (x.s === y.s) { const d = Math.abs(x.r - y.r); if (d === 1 || d === 12) near += 2.5; else if (d === 2 || d === 11) near += 1.5; }
+    else if (x.s === y.s) { const d = Math.abs(x.r - y.r); if (d === 1 || d === 12) near += 2.14; else if (d === 2 || d === 11) near += 1.5; }
   }
-  return (10 - c.left.length) * 10 + near - c.pts * 0.15;
+  return (10 - c.left.length) * 10 + near - c.pts * (0.15 - 0.23 * late);
 }
 const helps = (id: number, avoid: number[]) => { const c = card(id); return avoid.some(a => { const x = card(a); return x.r === c.r || (x.s === c.s && Math.abs(x.r - c.r) <= 2); }); };
-function bestThrow(hand11: number[], keep: number | null, avoid: number[]) {
+function bestThrow(hand11: number[], keep: number | null, avoid: number[], late = 0) {
   let best: { id: number; w?: number; digu?: boolean } | null = null;
   for (const id of hand11) {
     if (id === keep) continue;
     const rest = hand11.filter(x => x !== id);
     if (isDigu(rest)) return { id, digu: true };
-    const w = worth(rest) + value(id) * 0.05 - (helps(id, avoid) ? 2 : 0);
+    const w = worth(rest, late) - value(id) * 0.01 - (helps(id, avoid) ? 2 : 0);
     if (!best || w > (best.w as number)) best = { id, w };
   }
   return best!;
@@ -147,7 +148,7 @@ function deal(s: S) {
   // each round the players are put in a new random playing order; the first in it starts, and play goes along it
   const o = Array.from({ length: s.n }, (_, i) => i); for (let i = s.n - 1; i > 0; i--) { const j = rnd(i + 1); [o[i], o[j]] = [o[j], o[i]]; }
   if (s.round === 1) { const f = (s as any).first || 0; o.splice(o.indexOf(f), 1); o.unshift(f); }
-  s.order = o; s.turn = o.find(p => !isLeft(s, p)) ?? o[0]; s.hands[s.turn].push(s.stock.pop()!); s.phase = "throw"; s.took = null; s.over = null; s.picked = s.seats.map(() => []); (s as any).shuffles = 0; // who starts round 1 is random
+  s.order = o; s.turn = o.find(p => !isLeft(s, p)) ?? o[0]; s.hands[s.turn].push(s.stock.pop()!); s.phase = "throw"; s.took = null; s.over = null; s.picked = s.seats.map(() => []); (s as any).shuffles = 0; (s as any).tn = 0; // who starts round 1 is random
   s.near = s.hands.map(oneAway); s.told = s.hands.map(() => false); // told: players who chose to tell the table they're one card from Digu
   s.msg = `${s.seats[s.turn]!.name} starts round ${s.round} with 11 cards`; s.last = Date.now(); s.ev++;
 }
@@ -185,7 +186,7 @@ function draw(s: S, p: number, fromDisc: boolean) {
   return id;
 }
 function throwCard(s: S, p: number, id: number) {
-  const h = s.hands[p]; h.splice(h.indexOf(id), 1); s.disc.push(id);
+  const h = s.hands[p]; h.splice(h.indexOf(id), 1); s.disc.push(id); (s as any).tn = ((s as any).tn || 0) + 1; // throws this round (the bots' sense of time)
   (s.near ||= s.hands.map(() => false))[p] = oneAway(h);
   if (!s.near[p] && s.told) s.told[p] = false; // no longer one away: anything they said no longer stands
   s.took = null; s.phase = "draw"; s.turn = nextOf(s, p); s.last = Date.now(); s.ev++;
@@ -196,13 +197,13 @@ function throwCard(s: S, p: number, id: number) {
 function autoStep(s: S, p: number, away: boolean) {
   const h = s.hands[p], nm = s.seats[p]!.name;
   if (s.phase === "draw") {
-    const top = s.disc[s.disc.length - 1]; let take = false;
-    if (top != null) { const b = bestThrow([...h, top], top, []); take = !!b.digu || (b.w ?? 0) > worth(h) + 2; }
+    const top = s.disc[s.disc.length - 1]; let take = false; const late = Math.min(1, ((s as any).tn || 0) / 28.36);
+    if (top != null) { const b = bestThrow([...h, top], top, [], late); take = !!b.digu || (b.w ?? 0) > worth(h, late) + 2; }
     draw(s, p, take); if (away && s.phase === "throw") s.msg = `${nm} is away — played for them: ` + s.msg.replace(nm + " ", "");
     return;
   }
   const nx = nextOf(s, p), avoid = side(s, nx) !== side(s, p) ? s.picked[nx] : [];
-  const b = bestThrow(h, s.took, avoid);
+  const b = bestThrow(h, s.took, avoid, Math.min(1, ((s as any).tn || 0) / 28.36));
   if (b.digu) { endRound(s, p, b.id); return; }
   throwCard(s, p, b.id); if (away) s.msg = `${nm} is away — played for them`;
 }
@@ -237,7 +238,10 @@ type BPlay = { p: number; ids: number[] };
 type B = { hands: number[][]; leader: number; trick: BPlay[]; led: number | null; seq: number[]; out: number[]; gone: number;
   turn: number; last: null | { kind: string; trick: BPlay[]; winner: number; by?: number; count?: number; led: number | null; n: number };
   lastN: number; over: null | { loser: number; pts: number; delta: number[]; out: number[]; hand: number[]; final: boolean };
-  offer: null | { kind: string; from: number; to: number; at: number }; noOffer: string[]; msg: string; hist: number[][]; bb?: number[] };
+  offer: null | { kind: string; from: number; to: number; at: number }; noOffer: string[]; msg: string; hist: number[][]; bb?: number[];
+  mem?: BMem }; // 6.7: what everyone at the table has seen this round (for the bots)
+type BMem = { gone: number[]; void: number[][]; known: number[][] };
+const bMem = (s: S): BMem => { const b = s.b!; if (!b.mem || b.mem.void.length !== s.n) b.mem = { gone: [], void: Array.from({ length: s.n }, () => [0, 0, 0, 0]), known: Array.from({ length: s.n }, () => []) }; return b.mem; };
 // 4.7 points: going out 1st 15, 2nd 10, 3rd 5 (up to 4 players); with more players, shared out by ratio from 15 down; the bondibui gets 0
 const bPts = (n: number, i: number) => n <= 4 ? ([15, 10, 5][i] ?? 0) : Math.round(15 * (n - 1 - i) / (n - 1));
 const bPower = (id: number) => { const r = id % 13 + 1; return r === 1 ? 14 : r; };
@@ -289,7 +293,7 @@ function bNext(s: S) { // next player in the trick, or set it aside
   const b = s.b!, next = b.seq.find(q => !b.trick.some(t => t.p === q));
   if (next != null) { b.turn = next; bMarkOut(s); bEnd(s); return; }
   let w = b.trick[0].p, best = -1; for (const t of b.trick) if (bPower(t.ids[0]) > best) { best = bPower(t.ids[0]); w = t.p; }
-  b.gone += b.trick.flatMap(t => t.ids).length;
+  b.gone += b.trick.flatMap(t => t.ids).length; bMem(s).gone.push(...b.trick.flatMap(t => t.ids));
   b.last = { kind: "away", trick: b.trick, winner: w, led: b.led, n: ++b.lastN };
   b.msg = `Everyone followed — trick set aside. ${bName(s, w)} ${b.hands[w].length ? "leads next" : "is out"}`;
   bMarkOut(s); if (bEnd(s)) return;
@@ -299,7 +303,7 @@ function bNext(s: S) { // next player in the trick, or set it aside
 function bPlay(s: S, p: number, ids: number[]) {
   if (!bCanPlay(s, p, ids)) throw new Oops("You can't play that now");
   const b = s.b!; b.hands[p] = b.hands[p].filter(id => !ids.includes(id));
-  const cut = b.trick.length > 0 && bSuit(ids[0]) !== b.led;
+  const cut = b.trick.length > 0 && bSuit(ids[0]) !== b.led, M = bMem(s); M.known[p] = M.known[p].filter(id => !ids.includes(id));
   if (!b.trick.length) b.led = bSuit(ids[0]);
   b.trick.push({ p, ids: ids.slice() });
   if (!b.hands[p].length && !b.out.includes(p)) b.out.push(p);
@@ -307,6 +311,7 @@ function bPlay(s: S, p: number, ids: number[]) {
   if (cut) {
     let w = -1, best = -1; for (const t of b.trick) for (const id of t.ids) if (bSuit(id) === b.led && bPower(id) > best) { best = bPower(id); w = t.p; }
     const all = b.trick.flatMap(t => t.ids); b.hands[w].push(...all);
+    M.void[p][b.led!] = 1; M.known[w].push(...all); all.forEach(id => { M.void[w][bSuit(id)] = 0; });
     b.last = { kind: "cut", trick: b.trick, winner: w, by: p, count: all.length, led: b.led, n: ++b.lastN };
     b.msg = `${bName(s, p)} cut with ${ids.length > 1 ? ids.length + " cards" : cname(ids[0])} — ${bName(s, w)} picks up ${all.length} card${all.length === 1 ? "" : "s"}`;
     bMarkOut(s); if (bEnd(s)) return; bStart(s, w); return;
@@ -327,6 +332,7 @@ function bAnswer(s: S, yes: boolean) {
   const b = s.b!, o = b.offer; if (!o) return; b.offer = null; s.last = Date.now(); s.ev++;
   if (!yes) { b.noOffer.push(bPair(o.from, o.to)); b.msg = `${bName(s, o.to)} said no`; return; }
   const giver = o.kind === "ask" ? o.to : o.from, taker = o.kind === "ask" ? o.from : o.to, n = b.hands[giver].length;
+  { const M = bMem(s); M.known[taker].push(...M.known[giver]); M.known[giver] = []; M.void[taker] = M.void[taker].map((v, x) => v && M.void[giver][x] ? 1 : 0); }
   bMarkOut(s); b.hands[taker].push(...b.hands[giver]); b.hands[giver] = []; b.out.push(giver);
   b.seq = b.seq.filter(q => q !== giver || b.trick.some(t => t.p === q));
   b.msg = `${bName(s, taker)} took ${bName(s, giver)}'s ${n} card${n === 1 ? "" : "s"} — ${bName(s, giver)} is out`;
@@ -338,22 +344,36 @@ function bGiveUp(s: S, p: number) {
   const b = s.b!; if (!bCanGiveUp(s, p)) throw new Oops("You can't give up now");
   const other = bHolders(b).find(q => q !== p)!; bMarkOut(s); b.out.push(other); bEnd(s, p); b.msg = `${bName(s, p)} gave up and is the bondibui`;
 }
-function bBot(s: S, p: number) { // the same choices as the phone's bots
-  const b = s.b!, h = b.hands[p];
+// 6.7: the same trained bot as the phone's (lib/bondi.js): it remembers what the table saw and judges how likely a cut is
+const BW = { lowCut: 0.31, lowBad: 1.29, len: -0.9, lowSafe: 0.13, highSafe: 1.66, highBad: 2.01, cutT: 0.33, rCount: 0.36, rPow: 1.7, voidMe: 0.36, noise: 0.02 };
+function bBot(s: S, p: number): number[] {
+  const b = s.b!, h = b.hands[p], M = bMem(s), w = BW, noise = () => (Math.random() - .5) * w.noise;
+  const mine = new Set(h), table = new Set(b.trick.flatMap(t => t.ids)), gone = new Set(M.gone);
+  const kn = (q: number) => M.known[q].filter(id => b.hands[q].includes(id)), seen = new Set<number>(); for (let q = 0; q < s.n; q++) if (q !== p) kn(q).forEach(id => seen.add(id));
+  let U = 0; const ux = [0, 0, 0, 0]; for (let id = 0; id < 52; id++) if (!mine.has(id) && !table.has(id) && !gone.has(id) && !seen.has(id)) { U++; ux[bSuit(id)]++; }
+  const pVoid = (q: number, x: number) => { const k = kn(q); if (k.some(id => bSuit(id) === x)) return 0; if (M.void[q][x]) return 1; let pr = 1; for (let i = 0; i < b.hands[q].length - k.length; i++) pr *= Math.max(0, U - ux[x] - i) / Math.max(1, U - i); return pr; };
+  const higherOut = (x: number, c: number) => { let k = 0; for (let id = x * 13; id < x * 13 + 13; id++) if (bPower(id) > bPower(c) && !mine.has(id) && !gone.has(id) && !table.has(id)) k++; return k; };
+  const best = <T,>(arr: T[], f: (x: T) => number) => arr.reduce((a, c) => f(c) > f(a) ? c : a);
   if (!b.trick.length) {
-    const by = [0, 1, 2, 3].map(x => h.filter(id => bSuit(id) === x)).filter(x => x.length).sort((a, c) => c.length - a.length || Math.min(...a.map(bPower)) - Math.min(...c.map(bPower)));
-    return [by[0].reduce((a, c) => bPower(a) < bPower(c) ? a : c)];
+    const others = b.seq.filter(q => q !== p), opts: { id: number; s: number }[] = [];
+    for (let x = 0; x < 4; x++) {
+      const f = h.filter(id => bSuit(id) === x); if (!f.length) continue;
+      const pc = 1 - others.reduce((a, q) => a * (1 - pVoid(q, x)), 1), lo = best(f, id => -bPower(id)), hi = best(f, id => bPower(id)), kh = higherOut(x, lo);
+      opts.push({ id: lo, s: w.lowCut * pc * Math.min(1, kh / 2) - w.lowBad * pc * (kh === 0 ? 1 : 0) + w.len * f.length / 13 + w.lowSafe * (1 - pc) * (1 - bPower(lo) / 14) + noise() });
+      opts.push({ id: hi, s: w.highSafe * (1 - pc) * bPower(hi) / 14 - w.highBad * pc * (higherOut(x, hi) === 0 ? 1 : 0.5) + noise() });
+    }
+    return [best(opts, o => o.s).id];
   }
   const f = h.filter(id => bSuit(id) === b.led);
   if (f.length) {
-    const high = Math.max(...b.trick.flatMap(t => t.ids).filter(id => bSuit(id) === b.led).map(bPower));
-    const lastP = b.seq.filter(q => !b.trick.some(t => t.p === q)).length === 1;
-    if (lastP) return [f.reduce((a, c) => bPower(a) > bPower(c) ? a : c)];
-    const under = f.filter(id => bPower(id) < high);
-    return [(under.length ? under : f).reduce((a, c) => bPower(a) > bPower(c) ? a : c)];
+    const rest = b.seq.filter(q => q !== p && !b.trick.some(t => t.p === q)), pc = 1 - rest.reduce((a, q) => a * (1 - pVoid(q, b.led!)), 1);
+    const high = Math.max(...b.trick.flatMap(t => t.ids).filter(id => bSuit(id) === b.led).map(bPower)), under = f.filter(id => bPower(id) < high);
+    if (pc > w.cutT) return [under.length ? best(under, id => bPower(id)) : best(f, id => -bPower(id))];
+    return [best(f, id => bPower(id))];
   }
-  if (s.ranga) { const by = [0, 1, 2, 3].filter(x => x !== b.led).map(x => h.filter(id => bSuit(id) === x)).filter(x => x.length).sort((a, c) => c.reduce((t, id) => t + value(id), 0) - a.reduce((t, id) => t + value(id), 0)); return by[0]; }
-  return [h.reduce((a, c) => value(a) > value(c) || (value(a) === value(c) && bPower(a) > bPower(c)) ? a : c)];
+  const cnt = (x: number) => h.filter(id => bSuit(id) === x).length;
+  if (s.ranga) { const by = [0, 1, 2, 3].filter(x => x !== b.led).map(x => h.filter(id => bSuit(id) === x)).filter(g => g.length); return best(by, g => g.length * w.rCount + Math.max(...g.map(bPower)) * w.rPow / 14 + noise()); }
+  return [best(h, id => bPower(id) / 14 + w.voidMe * (cnt(bSuit(id)) === 1 ? 1 : 0) + noise() * .1)];
 }
 const B_NEXT_MS = 10000, B_OFFER_MS = 10000;
 // Someone left a match in play: their turns are skipped from now on (no bot takes over). With fewer than 2 players left, the match ends.
@@ -388,14 +408,14 @@ function bAdvance(s: S) { // moves that happen on their own
   if (b.over) { if (!b.over.final && now - s.last >= B_NEXT_MS) { bDeal(s); return true; } return false; }
   if (b.offer) {
     const to = s.seats[b.offer.to]!;
-    if (to.bot && now - s.last >= 1300) { bAnswer(s, b.offer.kind === "ask" || (b.hands[b.offer.to].length + b.hands[b.offer.from].length <= 6 && rnd(2) === 0)); return true; }
+    if (to.bot && now - s.last >= 1300) { bAnswer(s, b.offer.kind === "ask"); return true; } // 6.7: a bot goes out when asked; it doesn't take others' cards
     if (!to.bot && now - b.offer.at >= B_OFFER_MS) { bAnswer(s, false); return true; }
     return false;
   }
   const p = b.turn, st = s.seats[p]!;
   if (st.bot && now - s.last >= BOT_MS) {
     const g = bOffers(s, p).find(o => o.kind === "give");
-    if (g && rnd(100) < 55) { b.offer = { ...g, at: now }; b.msg = `${bName(s, p)} offers ${bName(s, g.to)} their cards`; s.last = now; s.ev++; return true; }
+    if (g) { b.offer = { ...g, at: now }; b.msg = `${bName(s, p)} offers ${bName(s, g.to)} their cards`; s.last = now; s.ev++; return true; }
     bPlay(s, p, bBot(s, p)); return true;
   }
   if (!st.bot && now - s.last >= AWAY_MS) { const nm = bName(s, p); bPlay(s, p, bBot(s, p)); b.msg = `${nm} is away — played for them`; return true; }

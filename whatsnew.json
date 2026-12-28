@@ -1,4 +1,10 @@
 {
+ "6.7": {
+  "items": [
+   "Smarter Bondi bots, trained over thousands of games: they remember who ran out of which suit and which cards each player picked up, shed their high cards when it's safe, slip under when a cut is coming, and no longer keep leading a suit only they hold. They now end up as the bondibui about a third as often as before. The same bots play at online tables.",
+   "Smarter Digu bots, trained the same way: they win about 28% of rounds against the old bots' 25%."
+  ]
+ },
  "6.6": {
   "items": [
    "Digu: arrange your cards any time, even while others are playing — the table no longer drops the card under your finger.",
