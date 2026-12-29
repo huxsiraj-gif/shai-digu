@@ -35,8 +35,8 @@ const BONUS = 100, SUIT_WIN = 1000, QUIT_PTS = 100, NEXT_MS = 10000, BOT_MS = 15
 // 6.8: the phones show the deal (about 7 seconds); nobody's clock runs and no bot moves until it's over. Bondi bots move quicker.
 const DEAL_MS = 7500, B_BOT_MS = 1100;
 // 6.8: at friends tables nobody's turn is played for them while their phone is connected, however long they take.
-// Only a phone that has been gone a whole minute (app closed, no network) is played for, so the table doesn't stop for good.
-const GONE_MS = 60000;
+// Only a phone that has been gone half a minute (app closed, no network) is played for, so the table doesn't stop for good.
+const GONE_MS = 30000; // 7.8: 30 seconds with no word from the phone at all (app closed, screen locked, no network)
 const goneFor = (s: S, p: number, now: number) => { const x = s.seats[p]; return x && !x.bot ? now - x.seen : 0; };
 // the countdown every phone shows for whoever's turn it is: 25 seconds a move, for show only (nothing happens at 0 while they're connected)
 const awayLeft = (s: S, p: number, now: number) => { const g = goneFor(s, p, now); return g >= ONLINE_MS ? Math.max(0, GONE_MS - g) : Math.min(AWAY_MS, Math.max(0, AWAY_MS - (now - s.last))); };
