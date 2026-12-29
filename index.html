@@ -2217,6 +2217,23 @@ html.lang-dv #diguRoot .sc-suits{direction:ltr}
 @media (max-width:360px){.dm-brand b{width:auto;max-width:100%;white-space:normal;line-height:1.1;font-size:19px}
 .dg-frow{flex-wrap:wrap}.dg-frow .dg-fwho{flex:1 1 120px;min-width:0}.dg-frow .dg-fwho b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
 .dg-frow .dg-fwho+.dg-sbtn{margin-left:auto}}
+/* 6.9 Bondi setup: friends first */
+#game .bd-fr{display:flex;align-items:center;gap:14px;width:100%;padding:16px 16px;border:0;border-radius:20px;cursor:pointer;text-align:start;color:#2a1c05;background:linear-gradient(180deg,#f6d77a,#e3b24c);box-shadow:0 10px 26px rgba(227,178,76,.28),inset 0 1px 0 rgba(255,255,255,.45)}
+#game .bd-fr:active{transform:scale(.985)}
+#game .bd-fr-ic{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:15px;background:rgba(42,28,5,.12)}
+#game .bd-fr-ic svg{width:26px;height:26px}
+#game .bd-fr-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+#game .bd-fr-t b{font:800 19px/1.1 Outfit,system-ui,sans-serif;letter-spacing:.01em}
+#game .bd-fr-t small{font:600 12.5px/1.25 Outfit,system-ui,sans-serif;opacity:.78}
+#game .bd-fr-go svg{width:22px;height:22px;opacity:.7}
+#game .bd-or2{display:flex;align-items:center;gap:10px;margin:4px 0 0;font:600 10.5px var(--kf);letter-spacing:.16em;text-transform:uppercase;color:var(--km)}
+#game .bd-or2::before,#game .bd-or2::after{content:"";flex:1;height:1px;background:rgba(255,255,255,.1)}
+#game .bd-opts{display:flex;flex-direction:column;gap:12px;padding:14px;border-radius:18px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07)}
+#game .bd-opt.col{flex-direction:column;align-items:stretch;gap:7px}
+#game .bd-opt.col .dm-seg{display:flex;width:100%;max-width:none;margin:0}
+#game .bd-opt.col .dm-seg button{flex:1 1 0;min-width:0;padding-left:0;padding-right:0}
+#game .bd-opts .bd-tog{margin:0}
+#game .bd-hand .sol-card.going{transform:translateY(calc(var(--y,0px) - var(--hw)*.5)) rotate(var(--r,0deg)) scale(1.04);box-shadow:0 0 0 2.5px #f3c95c,0 0 20px rgba(243,201,92,.65);z-index:5}
 /* THEME-356-END */
 </style>
 </head>

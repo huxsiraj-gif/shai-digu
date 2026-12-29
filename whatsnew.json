@@ -1,4 +1,13 @@
 {
+ "6.9": {
+  "items": [
+   "Friends tables: a 25-second ring shows how long the player whose turn it is has been thinking, in Digu and Bondi. It's only for show: nothing is played for anyone while their phone is connected.",
+   "Friends tables start by themselves as soon as everyone has joined. Nobody has to tap Ready, and nobody is asked.",
+   "Against the computer, Leave is now End: end the game and start a new one straight away, or go back to the main page.",
+   "Bondi's start screen puts Play with friends first, and the player numbers always fit on the screen.",
+   "Taps no longer get lost: a tap right after the deal plays as normal, a Bondi card you play while the last trick is still shown lifts at once, and a touch the phone loses can no longer freeze your Digu hand."
+  ]
+ },
  "6.8": {
   "items": [
    "Friends tables: your turn is never played for you while your phone is connected, however long you take. Only a phone that has been gone for a whole minute is played for, so the table doesn't stop for good.",

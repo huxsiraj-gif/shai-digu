@@ -38,7 +38,8 @@ const DEAL_MS = 7500, B_BOT_MS = 1100;
 // Only a phone that has been gone a whole minute (app closed, no network) is played for, so the table doesn't stop for good.
 const GONE_MS = 60000;
 const goneFor = (s: S, p: number, now: number) => { const x = s.seats[p]; return x && !x.bot ? now - x.seen : 0; };
-const awayLeft = (s: S, p: number, now: number) => { const g = goneFor(s, p, now); return g < ONLINE_MS ? null : Math.max(0, GONE_MS - g); };
+// the countdown every phone shows for whoever's turn it is: 25 seconds a move, for show only (nothing happens at 0 while they're connected)
+const awayLeft = (s: S, p: number, now: number) => { const g = goneFor(s, p, now); return g >= ONLINE_MS ? Math.max(0, GONE_MS - g) : Math.min(AWAY_MS, Math.max(0, AWAY_MS - (now - s.last))); };
 const BOT_NAMES = ["Maain", "Humaid", "Layaan", "Nanna", "Onbe", "Shai", "Sahaa"];
 const SUITS = ["♠", "♥", "♦", "♣"], RANKS = ["", "A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
 
@@ -595,6 +596,7 @@ async function friendAction(a: string, b: Record<string, unknown>) {
   }
   if (a === "hclear") { await db.from("digu_history").delete().eq("pid", me.id); return { ok: true }; }
   if (a === "deleteme") { // 3.98: a player deletes their own profile: friends, invites and match history go with it
+    if (isAdmin(me)) throw new Oops("The owner's profile can't be deleted"); // 6.9
     await db.from("digu_players").delete().eq("id", me.id);
     if (me.photo) await db.storage.from(PHOTOS).remove([me.photo + ".jpg"]).catch(() => {});
     return { ok: true };
@@ -799,7 +801,9 @@ Deno.serve(async req => {
         const key = newKey();
         const pr = await player(b.pid, b.pkey);
         if (pr && s.seats.some(x => x?.pid === pr.id)) throw new Oops("You're already at this table");
-        s.seats[free] = { name, h: await sha(key), bot: false, ready: false, seen: now, ...avOf(b.av), ...(pr ? { pid: pr.id } : {}), ...(pr?.photo ? { ph: pr.photo } : {}) };
+        s.seats[free] = { name, h: await sha(key), bot: false, ready: true, seen: now, ...avOf(b.av), ...(pr ? { pid: pr.id } : {}), ...(pr?.photo ? { ph: pr.photo } : {}) };
+        // 6.9: joining is being ready; when the last seat is taken, the match starts by itself (nobody is asked)
+        if (s.seats.every(Boolean)) { s.status = "play"; (s as any).first = rnd(s.n); if (s.game === "bondi") bDeal(s); else deal(s); }
         const nv = await write(code, row.v, s); if (nv == null) continue;
         return json({ code, seat: free, key, view: view(s, code, nv, free) });
       }
