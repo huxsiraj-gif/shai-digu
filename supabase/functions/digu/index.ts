@@ -125,6 +125,7 @@ type S = {
 const side = (_s: S, p: number) => p;   // every player plays for themselves
 const isLeft = (s: S, p: number) => !!s.seats[p]?.left;
 const activeN = (s: S) => s.seats.filter(x => x && !x.left).length; // players still at the table (bots count)
+const humansN = (s: S) => s.seats.filter(x => x && !x.bot && !x.left).length; // people still at the table
 const nextOf = (s: S, p: number) => { // who plays after p this round; anyone who left the match is skipped
   let q = p;
   for (let k = 0; k < s.n; k++) { q = s.order && s.order.length === s.n ? s.order[(s.order.indexOf(q) + 1) % s.n] : (q + 1) % s.n; if (!isLeft(s, q)) return q; }
@@ -394,7 +395,8 @@ function bBot(s: S, p: number): number[] {
 const B_NEXT_MS = 10000, B_OFFER_MS = 10000;
 // Someone left a match in play: their turns are skipped from now on (no bot takes over). With fewer than 2 players left, the match ends.
 function skipLeaver(s: S, p: number) {
-  const nm = s.seats[p]!.name.replace(" (left)", ""), alone = activeN(s) < 2;
+  // 7.1: when the other people have left and only one person is left with bots, the match ends
+  const nm = s.seats[p]!.name.replace(" (left)", ""), alone = activeN(s) < 2 || humansN(s) < 2;
   if (s.game === "bondi") {
     const b = s.b; if (!b) return;
     if (b.over) { if (alone) b.over.final = true; return; }
@@ -899,7 +901,7 @@ Deno.serve(async req => {
         if (s.status === "lobby") { if (host) s.status = "closed"; else s.seats[me] = null; }
         else if (s.seats.every((x, i) => i === me || !x || x.bot || x.left)) s.status = "closed"; // the last person to leave closes it
         else { seat.left = true; seat.name = seat.name + " (left)"; if (s.status === "play") skipLeaver(s, me); } // their turns are skipped from now on; the next person becomes host
-        const ended = !!(s.over?.final || s.b?.over?.final) && activeN(s) < 2;
+        const ended = !!(s.over?.final || s.b?.over?.final) && (activeN(s) < 2 || humansN(s) < 2);
         s.ev++; if (!ended) { s.msg = `${seat.name.replace(" (left)", "")} left the ${quit ? `game (−${QUIT_PTS} points)` : "table"}`; if (s.b) s.b.msg = s.msg; } else if (s.b) s.msg = s.b.msg;
         let lrec = false, lbrec = false; // the match ended because too few are left: save it like any finished match
         if (s.status === "play" && s.game !== "bondi" && s.over?.final && !s.statsDone) { s.statsDone = true; lrec = true; }

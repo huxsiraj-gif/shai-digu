@@ -2235,6 +2235,17 @@ html.lang-dv #diguRoot .sc-suits{direction:ltr}
 #game .bd-opts .bd-tog{margin:0}
 #game .bd-hand .sol-card.going{transform:translateY(calc(var(--y,0px) - var(--hw)*.5)) rotate(var(--r,0deg)) scale(1.04);box-shadow:0 0 0 2.5px #f3c95c,0 0 20px rgba(243,201,92,.65);z-index:5}
 #game .bd-opts .bd-solo{margin:2px 0 0}
+/* 7.0 Digu menu: friends first */
+.sx-cards.two{grid-template-columns:repeat(2,1fr)}
+#game .sx-cards.two .sx-card{aspect-ratio:auto!important;min-height:0!important;height:auto!important;padding:12px 10px!important;flex-direction:row;gap:10px;justify-content:center}
+#game .sx-cards.two .sx-card .sx-ix{display:none}
+#game .sx-cards.two .sx-card>svg{width:24px;height:24px;margin:0}
+#game .sx-cards.two .sx-card b{font-size:15px}
+#game .sx-cards.two .sx-card small{display:none}
+#diguRoot .dg-menubox>.bd-fr{margin:2px 0 0}
+@media (orientation:landscape) and (max-height:560px){.dg-menubox>.bd-fr,.dg-menubox>.sx-or{grid-column:2!important;grid-row:auto!important}}
+#game.turned .dg-menubox>.bd-fr,#game.turned .dg-menubox>.sx-or{grid-column:2!important;grid-row:auto!important}
+#diguRoot .dg-confirm .dk-alt{background:rgba(255,255,255,.07)!important;color:#f4f1e8!important;border:1px solid rgba(255,255,255,.14)!important;box-shadow:none!important}
 /* THEME-356-END */
 </style>
 </head>
