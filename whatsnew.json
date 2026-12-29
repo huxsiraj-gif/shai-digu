@@ -1,4 +1,9 @@
 {
+ "7.4": {
+  "items": [
+   "Score sheet is now called Digu score sheet: keep score when you play Digu with real cards."
+  ]
+ },
  "7.3": {
   "items": [
    "Main page: Join and Friends are now two clear rows under a Friends heading: Have a table code? (type the 6 numbers a friend sent you) and My friends (add friends and invite them).",
