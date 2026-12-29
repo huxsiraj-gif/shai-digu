@@ -1,4 +1,10 @@
 {
+ "7.2": {
+  "items": [
+   "New main page: Digu and Bondi are two equal cards, each with its own With friends and With bots buttons. Join a table and Friends are below them.",
+   "Bondi With bots now opens only the bots settings (players, rounds, Ranga); screens are titled Digu with friends, Bondi with friends, Digu with bots and Bondi with bots."
+  ]
+ },
  "7.1": {
   "items": [
    "Ending a game with bots is clearer: End game, End and start again, or Keep playing.",

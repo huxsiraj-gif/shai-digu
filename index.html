@@ -2246,6 +2246,32 @@ html.lang-dv #diguRoot .sc-suits{direction:ltr}
 @media (orientation:landscape) and (max-height:560px){.dg-menubox>.bd-fr,.dg-menubox>.sx-or{grid-column:2!important;grid-row:auto!important}}
 #game.turned .dg-menubox>.bd-fr,#game.turned .dg-menubox>.sx-or{grid-column:2!important;grid-row:auto!important}
 #diguRoot .dg-confirm .dk-alt{background:rgba(255,255,255,.07)!important;color:#f4f1e8!important;border:1px solid rgba(255,255,255,.14)!important;box-shadow:none!important}
+/* 7.2: main page: two equal game cards, each with With friends and With bots */
+.gx-lbl{margin:6px 2px -2px;font:700 11px/1.2 Outfit,system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:rgba(244,241,232,.55)}
+.gx-game{display:flex;flex-direction:column;gap:12px;padding:14px;border-radius:22px;background:radial-gradient(120% 120% at 0% 0%,rgba(232,182,69,.14),transparent 60%),linear-gradient(180deg,#26292d,#1d1f22);border:1px solid rgba(232,182,69,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 10px 24px rgba(0,0,0,.3)}
+.gx-game.bondi{background:radial-gradient(120% 120% at 0% 0%,rgba(208,94,86,.16),transparent 60%),linear-gradient(180deg,#2a2426,#1f1c1d);border-color:rgba(232,116,108,.38)}
+.gx-head{display:flex;align-items:center;gap:14px}
+.gx-fan{position:relative;flex:none;width:58px;height:50px}
+.gx-fan i{position:absolute;left:17px;top:2px;width:26px;height:38px;border-radius:5px;background:#fbf6ea;box-shadow:0 2px 6px rgba(0,0,0,.4);display:grid;place-items:center;transform-origin:50% 120%}
+.gx-fan i:nth-child(1){transform:rotate(-18deg)}.gx-fan i:nth-child(3){transform:rotate(18deg)}
+.gx-fan .sx-suit{font-size:15px;font-style:normal;color:#1c2430}.gx-fan .sx-suit.red{color:#d02e2e}
+.gx-t{display:flex;flex-direction:column;gap:2px;min-width:0}
+.gx-t b{font:800 26px/1.05 Outfit,system-ui,sans-serif;color:#f6d77d}
+.gx-game.bondi .gx-t b{color:#f2a29a}
+.gx-t small{font:500 13px/1.3 Outfit,system-ui,sans-serif;color:rgba(244,241,232,.7)}
+.gx-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gx-b{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:8px 10px;border-radius:14px;border:0;cursor:pointer;font:800 15px/1.15 Outfit,system-ui,sans-serif;text-align:center}
+.gx-b svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.gx-b.fr{background:linear-gradient(180deg,#ecc25a,#c8912d);color:#20180a;box-shadow:0 4px 0 #8f6420}
+.gx-b.bt{background:rgba(255,255,255,.07);color:#efede7;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+.gx-b:active{transform:translateY(2px)}
+.gx-new{align-self:center;margin-top:-4px;padding:4px 10px;border:0;background:none;color:rgba(244,241,232,.65);font:600 13px/1.2 Outfit,system-ui,sans-serif;text-decoration:underline;cursor:pointer}
+.gx-back{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border-radius:16px;border:1px solid rgba(110,200,140,.5);background:rgba(60,140,90,.18);color:#e9f5ec;cursor:pointer;text-align:start}
+.gx-back svg{width:22px;height:22px;fill:#7fd39b;stroke:none}.gx-back span{display:flex;flex-direction:column}.gx-back b{font:800 15px/1.2 Outfit,system-ui,sans-serif}.gx-back small{font:500 12px/1.2 Outfit,system-ui,sans-serif;opacity:.75}
+@media (max-width:340px){.gx-b{font-size:14px;gap:6px;padding:8px 6px}.gx-b svg{width:18px;height:18px}.gx-t b{font-size:23px}}
+@media (orientation:landscape) and (max-height:560px){.dg-menubox>.gx-game,.dg-menubox>.sx-cards,.dg-menubox>.sx-tally,.dg-menubox>.sx-rec,.dg-menubox>.dm-foot{grid-column:auto!important;grid-row:auto!important;margin:0!important}.dg-menubox>.gx-lbl,.dg-menubox>.gx-back,.dg-menubox>.dg-onl,.dg-menubox>.dg-about{grid-column:1/-1!important;grid-row:auto!important}.dg-menubox{align-content:start}}
+#game.turned .dg-menubox>.gx-game,#game.turned .dg-menubox>.sx-cards,#game.turned .dg-menubox>.sx-tally,#game.turned .dg-menubox>.sx-rec,#game.turned .dg-menubox>.dm-foot{grid-column:auto!important;grid-row:auto!important;margin:0!important}#game.turned .dg-menubox>.gx-lbl,#game.turned .dg-menubox>.gx-back,#game.turned .dg-menubox>.dg-onl,#game.turned .dg-menubox>.dg-about{grid-column:1/-1!important;grid-row:auto!important}#game.turned .dg-menubox{align-content:start}
+.gx-lbl{margin-bottom:-8px}
 /* THEME-356-END */
 </style>
 </head>
