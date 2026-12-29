@@ -1,7 +1,7 @@
 {
-  "name": "Digu",
-  "short_name": "Digu",
-  "description": "The Maldivian rummy card game. Play against bot or with friends.",
+  "name": "Digu & Bondi",
+  "short_name": "Digu & Bondi",
+  "description": "Digu and Bondi, Maldivian card games. Play with friends or with bots.",
   "start_url": "./",
   "scope": "./",
   "id": "./",
