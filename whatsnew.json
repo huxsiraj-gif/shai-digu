@@ -1,4 +1,10 @@
 {
+ "7.3": {
+  "items": [
+   "Main page: Join and Friends are now two clear rows under a Friends heading: Have a table code? (type the 6 numbers a friend sent you) and My friends (add friends and invite them).",
+   "Played, won and win rate are now shown inside each game's card: Digu's own record (with your Digus) and Bondi's own record."
+  ]
+ },
  "7.2": {
   "items": [
    "New main page: Digu and Bondi are two equal cards, each with its own With friends and With bots buttons. Join a table and Friends are below them.",

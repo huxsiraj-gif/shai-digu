@@ -2272,6 +2272,24 @@ html.lang-dv #diguRoot .sc-suits{direction:ltr}
 @media (orientation:landscape) and (max-height:560px){.dg-menubox>.gx-game,.dg-menubox>.sx-cards,.dg-menubox>.sx-tally,.dg-menubox>.sx-rec,.dg-menubox>.dm-foot{grid-column:auto!important;grid-row:auto!important;margin:0!important}.dg-menubox>.gx-lbl,.dg-menubox>.gx-back,.dg-menubox>.dg-onl,.dg-menubox>.dg-about{grid-column:1/-1!important;grid-row:auto!important}.dg-menubox{align-content:start}}
 #game.turned .dg-menubox>.gx-game,#game.turned .dg-menubox>.sx-cards,#game.turned .dg-menubox>.sx-tally,#game.turned .dg-menubox>.sx-rec,#game.turned .dg-menubox>.dm-foot{grid-column:auto!important;grid-row:auto!important;margin:0!important}#game.turned .dg-menubox>.gx-lbl,#game.turned .dg-menubox>.gx-back,#game.turned .dg-menubox>.dg-onl,#game.turned .dg-menubox>.dg-about{grid-column:1/-1!important;grid-row:auto!important}#game.turned .dg-menubox{align-content:start}
 .gx-lbl{margin-bottom:-8px}
+/* 7.3: Friends: two clear rows instead of the Join / Friends tiles */
+.gx-links{display:flex;flex-direction:column;gap:8px}
+.gx-link{position:relative;display:flex;align-items:center;gap:12px;width:100%;padding:11px 12px;border-radius:16px;border:1px solid rgba(255,255,255,.1);background:linear-gradient(180deg,#26292d,#1f2124);color:#efede7;cursor:pointer;text-align:start}
+.gx-li{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:rgba(232,182,69,.14);color:#e8b645}
+.gx-li svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.gx-lt{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.gx-lt b{font:800 16px/1.2 Outfit,system-ui,sans-serif}
+.gx-lt small{font:500 12.5px/1.3 Outfit,system-ui,sans-serif;color:rgba(244,241,232,.65)}
+.gx-lt .sx-on{display:inline-block;width:7px;height:7px;margin-inline-end:4px;border-radius:50%;background:#5fd38a;vertical-align:1px}
+.gx-lgo svg{width:18px;height:18px;fill:none;stroke:rgba(244,241,232,.5);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.gx-link .dg-badge{position:static;margin-inline-end:2px}
+@media (orientation:landscape) and (max-height:560px){.dg-menubox>.gx-links{grid-column:auto!important;grid-row:auto!important}}
+#game.turned .dg-menubox>.gx-links{grid-column:auto!important;grid-row:auto!important}
+#game .dg-menubox>.gx-lbl{margin:4px 4px -5px!important;padding:0!important;line-height:1.2!important;min-height:0!important;height:auto!important}
+.gx-rec{display:flex;border-top:1px solid rgba(255,255,255,.08);margin:0 -2px -4px;padding-top:9px}
+.gx-rec>span{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;border-inline-start:1px solid rgba(255,255,255,.07)}.gx-rec>span:first-child{border:0}
+.gx-rec b{font:800 16px/1.1 Outfit,system-ui,sans-serif;color:#f4f1e8}
+.gx-rec small{font:600 10px/1.2 Outfit,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:rgba(244,241,232,.5)}
 /* THEME-356-END */
 </style>
 </head>
