@@ -353,7 +353,7 @@ function bGiveUp(s: S, p: number) {
   const other = bHolders(b).find(q => q !== p)!; bMarkOut(s); b.out.push(other); bEnd(s, p); b.msg = `${bName(s, p)} gave up and is the bondibui`;
 }
 // 6.7: the same trained bot as the phone's (lib/bondi.js): it remembers what the table saw and judges how likely a cut is
-const BW = { lowCut: 0.31, lowBad: 1.29, len: -0.9, lowSafe: 0.13, highSafe: 1.66, highBad: 2.01, cutT: 0.33, rCount: 0.36, rPow: 1.7, voidMe: 0.36, noise: 0.02 };
+const BW = { oth: 1.01, slf: 2, shed: 1.5, len: -0.5, cutT: 0.33, rCount: 0.36, rPow: 1.7, voidMe: -0.05, noise: 0.02 }; // 7.0: retrained with seat-order leading
 function bBot(s: S, p: number): number[] {
   const b = s.b!, h = b.hands[p], M = bMem(s), w = BW, noise = () => (Math.random() - .5) * w.noise;
   const mine = new Set(h), table = new Set(b.trick.flatMap(t => t.ids)), gone = new Set(M.gone);
@@ -363,14 +363,22 @@ function bBot(s: S, p: number): number[] {
   const higherOut = (x: number, c: number) => { let k = 0; for (let id = x * 13; id < x * 13 + 13; id++) if (bPower(id) > bPower(c) && !mine.has(id) && !gone.has(id) && !table.has(id)) k++; return k; };
   const best = <T,>(arr: T[], f: (x: T) => number) => arr.reduce((a, c) => f(c) > f(a) ? c : a);
   if (!b.trick.length) {
-    const others = b.seq.filter(q => q !== p), opts: { id: number; s: number }[] = [];
-    for (let x = 0; x < 4; x++) {
-      const f = h.filter(id => bSuit(id) === x); if (!f.length) continue;
-      const pc = 1 - others.reduce((a, q) => a * (1 - pVoid(q, x)), 1), lo = best(f, id => -bPower(id)), hi = best(f, id => bPower(id)), kh = higherOut(x, lo);
-      opts.push({ id: lo, s: w.lowCut * pc * Math.min(1, kh / 2) - w.lowBad * pc * (kh === 0 ? 1 : 0) + w.len * f.length / 13 + w.lowSafe * (1 - pc) * (1 - bPower(lo) / 14) + noise() });
-      opts.push({ id: hi, s: w.highSafe * (1 - pc) * bPower(hi) / 14 - w.highBad * pc * (higherOut(x, hi) === 0 ? 1 : 0.5) + noise() });
-    }
-    return [best(opts, o => o.s).id];
+    // 7.0: leading is judged in seat order: if someone out of the suit sits before anyone who could beat the bot's card,
+    // the cut lands on the bot itself. And never lead a suit the very next player is known to be out of, if there's a choice.
+    const others = b.seq.filter(q => q !== p), mine2 = new Set(h), gone2 = new Set(M.gone);
+    const kn2 = (q: number) => M.known[q].filter(id => b.hands[q].includes(id)), seen2 = new Set<number>(); for (let q = 0; q < s.n; q++) if (q !== p) kn2(q).forEach(id => seen2.add(id));
+    let U2 = 0; for (let id = 0; id < 52; id++) if (!mine2.has(id) && !gone2.has(id) && !seen2.has(id)) U2++;
+    const judge = (c: number) => { const x = bSuit(c); let top = 1, reach = 1, self = 0, other = 0, hiUnk = 0;
+      for (let id = x * 13; id < x * 13 + 13; id++) if (bPower(id) > bPower(c) && !mine2.has(id) && !gone2.has(id) && !seen2.has(id)) hiUnk++;
+      for (const q of others) { const v = pVoid(q, x); self += reach * v * top; other += reach * v * (1 - top); reach *= 1 - v; if (reach <= 0) break;
+        const k = kn2(q); top *= k.some(id => bSuit(id) === x && bPower(id) > bPower(c)) ? 0 : Math.max(0, 1 - Math.min(1, hiUnk * (b.hands[q].length - k.length) / Math.max(1, U2))); }
+      return { self, other }; };
+    const opts: { id: number; s: number }[] = [], nx = others[0], intoVoid = (id: number) => nx != null && M.void[nx][bSuit(id)] && !kn2(nx!).some(k => bSuit(k) === bSuit(id));
+    for (let x = 0; x < 4; x++) { const f = h.filter(id => bSuit(id) === x); if (!f.length) continue;
+      for (const c of [best(f, id => -bPower(id)), best(f, id => bPower(id))]) { const j = judge(c), safe = Math.max(0, 1 - j.self - j.other);
+        opts.push({ id: c, s: w.oth * j.other - w.slf * j.self + w.shed * safe * bPower(c) / 14 + w.len * f.length / 13 + noise() }); } }
+    const ok = opts.filter(o => !intoVoid(o.id));
+    return [best(ok.length ? ok : opts, o => o.s).id];
   }
   const f = h.filter(id => bSuit(id) === b.led);
   if (f.length) {

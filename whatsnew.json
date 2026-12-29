@@ -1,4 +1,10 @@
 {
+ "7.0": {
+  "items": [
+   "Bondi bots no longer keep leading into a cut: they now look at who sits next before leading, and never lead a suit the next player is known to be out of when they have a choice. The same bots play at friends tables.",
+   "Bondi start screen: Play with friends first; players, rounds and Ranga are together in the Play with bots card."
+  ]
+ },
  "6.9": {
   "items": [
    "Friends tables: a 25-second ring shows how long the player whose turn it is has been thinking, in Digu and Bondi. It's only for show: nothing is played for anyone while their phone is connected.",
