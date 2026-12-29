@@ -31,7 +31,14 @@ const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...CORS, "Content-Type": "application/json; charset=utf-8" } });
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 
-const BONUS = 100, SUIT_WIN = 1000, QUIT_PTS = 100, NEXT_MS = 10000, BOT_MS = 2300, AWAY_MS = 25000, ONLINE_MS = 12000; // AWAY_MS: 25 seconds for each move
+const BONUS = 100, SUIT_WIN = 1000, QUIT_PTS = 100, NEXT_MS = 10000, BOT_MS = 1500, AWAY_MS = 25000, ONLINE_MS = 12000; // AWAY_MS: 25 seconds for each move
+// 6.8: the phones show the deal (about 7 seconds); nobody's clock runs and no bot moves until it's over. Bondi bots move quicker.
+const DEAL_MS = 7500, B_BOT_MS = 1100;
+// 6.8: at friends tables nobody's turn is played for them while their phone is connected, however long they take.
+// Only a phone that has been gone a whole minute (app closed, no network) is played for, so the table doesn't stop for good.
+const GONE_MS = 60000;
+const goneFor = (s: S, p: number, now: number) => { const x = s.seats[p]; return x && !x.bot ? now - x.seen : 0; };
+const awayLeft = (s: S, p: number, now: number) => { const g = goneFor(s, p, now); return g < ONLINE_MS ? null : Math.max(0, GONE_MS - g); };
 const BOT_NAMES = ["Maain", "Humaid", "Layaan", "Nanna", "Onbe", "Shai", "Sahaa"];
 const SUITS = ["♠", "♥", "♦", "♣"], RANKS = ["", "A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
 
@@ -150,7 +157,7 @@ function deal(s: S) {
   if (s.round === 1) { const f = (s as any).first || 0; o.splice(o.indexOf(f), 1); o.unshift(f); }
   s.order = o; s.turn = o.find(p => !isLeft(s, p)) ?? o[0]; s.hands[s.turn].push(s.stock.pop()!); s.phase = "throw"; s.took = null; s.over = null; s.picked = s.seats.map(() => []); (s as any).shuffles = 0; (s as any).tn = 0; // who starts round 1 is random
   s.near = s.hands.map(oneAway); s.told = s.hands.map(() => false); // told: players who chose to tell the table they're one card from Digu
-  s.msg = `${s.seats[s.turn]!.name} starts round ${s.round} with 11 cards`; s.last = Date.now(); s.ev++;
+  s.msg = `${s.seats[s.turn]!.name} starts round ${s.round} with 11 cards`; s.last = Date.now() + DEAL_MS; s.ev++;
 }
 // When the last card is taken from the pack: once that player has thrown, the discard pile is shuffled into a new pack,
 // all except the card just thrown, which stays on the discard pile: the next player may take it or a card from the new pack.
@@ -221,7 +228,7 @@ function advance(s: S) {
   if (s.status !== "play" || s.phase === "over") return false;
   const p = s.turn, st = s.seats[p]!, now = Date.now();
   if (st.bot && now - s.last >= BOT_MS) { autoStep(s, p, false); return true; }
-  if (!st.bot && now - s.last >= AWAY_MS) { missTurn(s, p); return true; }
+  if (!st.bot && now - s.last >= AWAY_MS && goneFor(s, p, now) >= GONE_MS) { missTurn(s, p); return true; }
   return false;
 }
 
@@ -255,7 +262,7 @@ function bDeal(s: S) {
   const start = rnd(act.length); deck.forEach((id, k) => hands[act[(start + k) % act.length]].push(id));
   const lead = hands.findIndex(h => h.includes(0));
   s.b = { hands, leader: lead, trick: [], led: null, seq: [], out: [], gone: 0, turn: lead, last: null, lastN: (s.b?.lastN || 0) + 1, over: null, offer: null, noOffer: [], msg: `${bName(s, lead)} has the A♠ and starts round ${s.round}`, hist: s.b?.hist || [], bb: s.b?.bb || [] };
-  bStart(s, lead); s.last = Date.now(); s.ev++;
+  bStart(s, lead); s.last = Date.now() + DEAL_MS; s.ev++;
 }
 function bStart(s: S, leader: number) {
   const b = s.b!; b.trick = []; b.led = null; b.seq = [];
@@ -413,12 +420,12 @@ function bAdvance(s: S) { // moves that happen on their own
     return false;
   }
   const p = b.turn, st = s.seats[p]!;
-  if (st.bot && now - s.last >= BOT_MS) {
+  if (st.bot && now - s.last >= B_BOT_MS) {
     const g = bOffers(s, p).find(o => o.kind === "give");
     if (g) { b.offer = { ...g, at: now }; b.msg = `${bName(s, p)} offers ${bName(s, g.to)} their cards`; s.last = now; s.ev++; return true; }
     bPlay(s, p, bBot(s, p)); return true;
   }
-  if (!st.bot && now - s.last >= AWAY_MS) { const nm = bName(s, p); bPlay(s, p, bBot(s, p)); b.msg = `${nm} is away — played for them`; return true; }
+  if (!st.bot && now - s.last >= AWAY_MS && goneFor(s, p, now) >= GONE_MS) { const nm = bName(s, p); bPlay(s, p, bBot(s, p)); b.msg = `${nm} is away — played for them`; return true; }
   return false;
 }
 function bView(s: S, code: string, v: number, me: number) {
@@ -429,7 +436,7 @@ function bView(s: S, code: string, v: number, me: number) {
     b: b ? { hand: b.hands[me] ?? [], counts: b.hands.map(h => h.length), trick: b.trick, led: b.led, seq: b.seq, turn: b.turn, out: b.out, gone: b.gone,
       last: b.last, offer: b.offer ? { kind: b.offer.kind, from: b.offer.from, to: b.offer.to, left: Math.max(0, B_OFFER_MS - (now - b.offer.at)) } : null,
       noOffer: b.noOffer, msg: b.msg, over: b.over, hist: b.hist, bb: b.bb || [],
-      awayIn: s.status === "play" && !b.over && !b.offer && b.turn >= 0 && !s.seats[b.turn]?.bot ? Math.max(0, AWAY_MS - (now - s.last)) : null } : null };
+      awayIn: s.status === "play" && !b.over && !b.offer && b.turn >= 0 && !s.seats[b.turn]?.bot ? awayLeft(s, b.turn, now) : null } : null };
 }
 
 function view(s: S, code: string, v: number, me: number) {
@@ -442,7 +449,7 @@ function view(s: S, code: string, v: number, me: number) {
     score: s.score, hist: (s as any).hist ?? [], pen: (s as any).pen ?? null, hand: s.hands[me] ?? [], top: s.disc.length ? s.disc[s.disc.length - 1] : null, discN: s.disc.length, stock: s.stock.length,
     turn: s.turn, order: s.order ?? null, nearMe: s.status === "play" && !!s.near?.[me], told: s.status === "play" ? s.told ?? null : null, phase: s.phase, took: s.turn === me ? s.took : null, msg: s.msg, ev: s.ev, over: s.over,
     chat: chatFor(s, me),
-    nextPicked: s.status === "play" ? s.picked[nextOf(s, me)] ?? [] : [], awayIn: s.status === "play" && s.phase !== "over" && !s.seats[s.turn]?.bot ? Math.max(0, AWAY_MS - (now - s.last)) : null,
+    nextPicked: s.status === "play" ? s.picked[nextOf(s, me)] ?? [] : [], awayIn: s.status === "play" && s.phase !== "over" && !s.seats[s.turn]?.bot ? awayLeft(s, s.turn, now) : null,
   };
 }
 

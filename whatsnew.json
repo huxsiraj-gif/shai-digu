@@ -1,4 +1,10 @@
 {
+ "6.8": {
+  "items": [
+   "Friends tables: your turn is never played for you while your phone is connected, however long you take. Only a phone that has been gone for a whole minute is played for, so the table doesn't stop for good.",
+   "Faster online play: bots move quicker, and nothing happens until the deal is over, so the first player no longer loses time watching the cards dealt, and the first cards played are never hidden."
+  ]
+ },
  "6.7": {
   "items": [
    "Smarter Bondi bots, trained over thousands of games: they remember who ran out of which suit and which cards each player picked up, shed their high cards when it's safe, slip under when a cut is coming, and no longer keep leading a suit only they hold. They now end up as the bondibui about a third as often as before. The same bots play at online tables.",
