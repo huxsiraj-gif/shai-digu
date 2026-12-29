@@ -1,4 +1,9 @@
 {
+ "7.6": {
+  "items": [
+   "Dhivehi: words on the Digu table no longer run into each other, also when the table is turned sideways (player names, the Digu button, the message line, the pile labels and your points)."
+  ]
+ },
  "7.5": {
   "items": [
    "Digu score sheet: a clearer, shorter subtitle (fill in by hand when you play with real cards) that fits on small phones."

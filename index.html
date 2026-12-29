@@ -2290,6 +2290,12 @@ html.lang-dv #diguRoot .sc-suits{direction:ltr}
 .gx-rec>span{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;border-inline-start:1px solid rgba(255,255,255,.07)}.gx-rec>span:first-child{border:0}
 .gx-rec b{font:800 16px/1.1 Outfit,system-ui,sans-serif;color:#f4f1e8}
 .gx-rec small{font:600 10px/1.2 Outfit,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:rgba(244,241,232,.5)}
+/* 7.6: Dhivehi on the table: Thaana marks above and below the letters need taller lines, so words don't run into each other */
+html.lang-dv #diguRoot :is(.dg-msg,.dg-round,.dg-pile small,.dg-digu small,.dg-htot small){line-height:1.75!important}
+html.lang-dv #diguRoot .dg-digu b{line-height:1.35!important}
+html.lang-dv #diguRoot .dg-digu small{display:block;margin-top:2px}
+html.lang-dv #game.dg .dg-opps .dg-seat>b,html.lang-dv #game .dg-area .dg-seat>b,html.lang-dv #diguRoot .dg-seat>b{line-height:1.6!important;padding-block:1px}
+html.lang-dv #diguRoot .dg-info{gap:6px}
 /* THEME-356-END */
 </style>
 </head>
