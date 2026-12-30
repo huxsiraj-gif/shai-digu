@@ -1,4 +1,9 @@
 {
+ "8.1": {
+  "items": [
+   "Dhivehi: Play with bots now reads ބޮޓުންނާއެކު ކުޅުމަށް, and the other with bots and with friends buttons match it."
+  ]
+ },
  "8.0": {
   "items": [
    "Dhivehi in Bondi: player names and card counts no longer crowd each other when the table is turned sideways, Play with bots is translated, and the line under it (you and the bots · rounds) is spaced out properly."
