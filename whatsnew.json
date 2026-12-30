@@ -1,4 +1,9 @@
 {
+ "8.5": {
+  "items": [
+   "Admin: the Bots tab (add, rename, photo, delete) is in Dhivehi too."
+  ]
+ },
  "8.4": {
   "items": [
    "Bots can now have their own photos and names, set by the app's owner, in games with bots and at friends tables."
