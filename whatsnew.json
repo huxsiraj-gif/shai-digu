@@ -1,4 +1,9 @@
 {
+ "9.0": {
+  "items": [
+   "Main page: the version line is now under the name."
+  ]
+ },
  "8.9": {
   "items": [
    "The main page fits the screen without an empty strip at the bottom."
