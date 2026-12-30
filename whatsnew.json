@@ -1,4 +1,9 @@
 {
+ "8.6": {
+  "items": [
+   "Dhivehi: more of the app changes language now: the game's messages (who threw or took which card, who left, who was played for), the End button and its dialog, Search, and the match history lines."
+  ]
+ },
  "8.5": {
   "items": [
    "Admin: the Bots tab (add, rename, photo, delete) is in Dhivehi too."

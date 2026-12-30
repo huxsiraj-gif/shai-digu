@@ -1,7 +1,7 @@
 /* Digu: a small host around the game (lib/digu.js).
    It gives the game a toast, full screen (Android app), sideways play, updates and offline use. */
-const APP_VER = "8.5";
-const GAME = { g: "Digu", src: "lib/digu.js", build: 169 }; // g is the game's global name (window.Digu); build must match lib/digu.js
+const APP_VER = "8.6";
+const GAME = { g: "Digu", src: "lib/digu.js", build: 170 }; // g is the game's global name (window.Digu); build must match lib/digu.js
 // The Digu server (Supabase edge function "digu"). The address and publishable key are public by design:
 // the tables are only read and written by the function itself.
 const SB_URL = "https://kxwuhibzlhdfaytufksu.supabase.co", SB_KEY = "sb_publishable_ac1NB_PiDL6bAqJlCjlyyg_A-ijh2SL";
@@ -224,7 +224,7 @@ async function showWhatsNew(){
   if (!seen || !newerVer(APP_VER, seen)) return false;
   let w = {}; try { w = await (await fetch("whatsnew.json?v=" + APP_VER)).json(); } catch {}
   const items = notesBetween(w, seen, APP_VER); if (!items.length) return false;
-  popup({ kick: "Updated", title: `What's new in Digu ${APP_VER}`, items, goText: "Let's play", later: "" });
+  popup({ kick: "Updated", title: `What's new in Kaadu ${APP_VER}`, items, goText: "Let's play", later: "" });
   return true;
 }
 document.addEventListener("visibilitychange", () => { if (!document.hidden) checkUpdate(); });
