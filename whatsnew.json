@@ -1,4 +1,9 @@
 {
+ "9.3": {
+  "items": [
+   "Digu score sheet: it opens with a clean sheet each time, and earlier sheets are kept under Earlier sheets with their date and time, players and totals. Tap one to see it or carry on with it."
+  ]
+ },
  "9.2": {
   "items": [
    "Digu score sheet: the name boxes start empty, and the names step is tidier in Dhivehi.",
