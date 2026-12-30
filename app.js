@@ -1,7 +1,7 @@
 /* Digu: a small host around the game (lib/digu.js).
    It gives the game a toast, full screen (Android app), sideways play, updates and offline use. */
-const APP_VER = "9.5";
-const GAME = { g: "Digu", src: "lib/digu.js", build: 179 }; // g is the game's global name (window.Digu); build must match lib/digu.js
+const APP_VER = "9.6";
+const GAME = { g: "Digu", src: "lib/digu.js", build: 180 }; // g is the game's global name (window.Digu); build must match lib/digu.js
 // The Digu server (Supabase edge function "digu"). The address and publishable key are public by design:
 // the tables are only read and written by the function itself.
 const SB_URL = "https://kxwuhibzlhdfaytufksu.supabase.co", SB_KEY = "sb_publishable_ac1NB_PiDL6bAqJlCjlyyg_A-ijh2SL";
@@ -15,6 +15,10 @@ let toastT; function toast(msg){ const t = $("#toast"); t.textContent = msg; t.c
 // (Read now, before the game saves a fresh deal.)
 const playedBefore = (() => { try { return !!(localStorage.getItem("ss-digu") || localStorage.getItem("ss-digu-me") || localStorage.getItem("ss-digu-name")); } catch { return false; } })();
 const inAndroidApp = / ShaiDiguApp\//.test(navigator.userAgent);
+// 9.6: iPhone: the App Store app says so in its user agent; Safari can put the website on the Home Screen
+const inIOSApp = (/ KaaduiOS\/([\d.]+)/.exec(navigator.userAgent) || [])[1] || "";
+const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const onHomeScreen = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
 const appBridge = window.ShaiDiguApp;
 
 /* ----- Full screen ----- */
@@ -92,7 +96,9 @@ const opts = {
   canFull: canFullscreen, isFull: () => fsOn, full: () => setFullscreen(!fsOn),
   sb: { url: SB_URL, key: SB_KEY },
   credit: [{ text: "Hussain Siraj" }, { text: "huxsiraj@gmail.com", href: "mailto:huxsiraj@gmail.com" }, { text: "7652298", href: "tel:7652298" }], // the footer under the version
-  about: () => `Version ${APP_VER}` + (inAndroidApp ? ` · Android app ${apkVer() || "1.0"}` : " · website"),
+  about: () => `Version ${APP_VER}` + (inAndroidApp ? ` · Android app ${apkVer() || "1.0"}` : inIOSApp ? ` · iPhone app ${inIOSApp}` : isIOS && onHomeScreen ? " · iPhone" : " · website"),
+  iosInstall: () => isIOS && !onHomeScreen && !inIOSApp && localStorage.getItem("ss-ios-tip") !== "0", // 9.6: show "Install on iPhone"
+  iosInstallDone: () => { try { localStorage.setItem("ss-ios-tip", "0"); } catch {} },
   refresh,
 };
 // The Android app's version (its bridge says, or the app name in its user agent).

@@ -1,0 +1,23 @@
+# Kaadu for iPhone and iPad. Make the Xcode project with XcodeGen (on a Mac):  brew install xcodegen && xcodegen
+name: Kaadu
+options:
+  bundleIdPrefix: mv.shaidigu
+  deploymentTarget:
+    iOS: "15.0"
+targets:
+  Kaadu:
+    type: application
+    platform: iOS
+    sources: [Kaadu]
+    settings:
+      base:
+        PRODUCT_NAME: Kaadu
+        PRODUCT_BUNDLE_IDENTIFIER: mv.shaidigu.app
+        INFOPLIST_FILE: Kaadu/Info.plist
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        SWIFT_VERSION: "5.0"
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: "" # your Apple Developer Team ID (Xcode → Signing & Capabilities)

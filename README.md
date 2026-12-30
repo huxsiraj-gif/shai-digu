@@ -4,6 +4,7 @@ The Maldivian rummy card game. Play against three computer players, or with frie
 
 - Website: https://huxsiraj-gif.github.io/shai-digu/
 - Android app: https://huxsiraj-gif.github.io/shai-digu/shai-digu.apk
+- iPhone: Safari → Share → Add to Home Screen; the App Store app is in `ios/` (see ios/README.md)
 
 ## Files
 - `index.html`, `app.js`: the page and a small host around the game.

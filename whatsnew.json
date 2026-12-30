@@ -1,4 +1,10 @@
 {
+ "9.6": {
+  "items": [
+   "iPhone: Install on iPhone shows how to put Kaadu on the Home Screen (Safari → Share → Add to Home Screen), where it opens full screen and updates by itself.",
+   "Share Kaadu now includes iPhone, and says Kaadu instead of Digu."
+  ]
+ },
  "9.5": {
   "items": [
    "In English, names typed in Dhivehi letters are shown in English letters (for example ސިރާޖް shows as Siraaj). Chat messages stay as they were written."
