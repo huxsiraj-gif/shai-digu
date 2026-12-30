@@ -1,4 +1,9 @@
 {
+ "7.9": {
+  "items": [
+   "The app is now called Kaadu (cards in Dhivehi), home of Digu and Bondi."
+  ]
+ },
  "7.8": {
   "items": [
    "Friends tables no longer seem stuck when a player's phone goes offline: everyone sees \"(name) isn't connected · played for them in …s\", and after 30 seconds with no word from that phone (app closed, screen locked or no network) their turn is played so the table goes on. A player whose phone is connected is never played for, however long they think."
