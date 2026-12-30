@@ -1,0 +1,51 @@
+# Builds the iPhone app (ios/) on a Mac in the cloud whenever it changes, then opens it in a simulated
+# iPhone and keeps a screenshot. No Apple account needed: this only checks that the app builds and runs.
+# Later, the signed App Store build can be added here with the Apple account's details kept in the
+# repository's secrets (Settings → Secrets and variables → Actions), never in the code.
+name: iPhone app
+
+on:
+  push:
+    paths: ["ios/**", ".github/workflows/ios.yml"]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Make the Xcode project
+        run: |
+          brew install xcodegen
+          cd ios && xcodegen
+
+      - name: Build for the iPhone simulator
+        run: |
+          set -o pipefail
+          cd ios
+          xcodebuild -project Kaadu.xcodeproj -target Kaadu -configuration Release \
+            -sdk iphonesimulator CODE_SIGNING_ALLOWED=NO \
+            SYMROOT="$PWD/build" build | tail -40
+          ls -la build/Release-iphonesimulator/Kaadu.app
+
+      - name: Open it in a simulated iPhone
+        run: |
+          DEV=$(xcrun simctl list devices available | grep -m1 -E '^\s+iPhone' | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
+          echo "Simulator: $DEV"
+          xcrun simctl boot "$DEV"
+          xcrun simctl bootstatus "$DEV" -b
+          xcrun simctl install "$DEV" ios/build/Release-iphonesimulator/Kaadu.app
+          xcrun simctl launch "$DEV" mv.shaidigu.app
+          sleep 25
+          xcrun simctl io "$DEV" screenshot kaadu-iphone.png
+
+      - name: Keep the screenshot and the app
+        uses: actions/upload-artifact@v4
+        with:
+          name: kaadu-iphone
+          path: |
+            kaadu-iphone.png
+            ios/build/Release-iphonesimulator/Kaadu.app
+          retention-days: 14
