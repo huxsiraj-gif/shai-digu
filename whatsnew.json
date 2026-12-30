@@ -1,4 +1,9 @@
 {
+ "9.1": {
+  "items": [
+   "Digu score sheet: a new sheet asks first how many players and rounds, then the players' names, then opens the sheet."
+  ]
+ },
  "9.0": {
   "items": [
    "Main page: the version line is now under the name."
