@@ -23,9 +23,8 @@ You need: a Mac with Xcode, and an Apple Developer Program membership (US$99 a y
 3. Try it: pick an iPhone simulator (or your own iPhone) and press ▶︎ Run.
 4. In App Store Connect (https://appstoreconnect.apple.com) make a new app with the same bundle id.
 5. In Xcode: **Product → Archive**, then **Distribute App → App Store Connect → Upload**.
-6. In App Store Connect add the screenshots (the ones in `play-store/` can be a start, but Apple wants iPhone
-   sizes), the description, the privacy policy link (https://huxsiraj-gif.github.io/shai-digu/privacy.html),
-   then **Submit for Review**.
+6. In App Store Connect fill in the listing from `app-store/README.md` (texts, keywords, privacy answers) and
+   upload the iPhone screenshots from `app-store/`, then **Submit for Review**.
 
 Notes:
 - Apple sometimes turns down apps that are mostly a website (guideline 4.2). Kaadu has its own game, friends,

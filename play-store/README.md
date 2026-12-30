@@ -1,8 +1,9 @@
-# Digu on Google Play
+# Kaadu on Google Play
 
-Everything needed to publish Digu on the Google Play Store. Copy the texts below into the Play Console.
+Everything needed to publish Kaadu (Digu and Bondi) on the Google Play Store. Copy the texts below into the Play Console.
 
-- App bundle to upload: `shai-digu-play.aab`, built with `cd android && ./build.sh play`. It's never committed.
+- App bundle to upload: `shai-digu-play.aab`, built with `cd android && KEYSTORE=… KEYSTORE_PASS=… ./build.sh play`. It's never committed.
+- **Before the first upload, build it again:** the app is now called Kaadu (version 3.3, versionCode 24). The `.aab` from December still says Digu. Build the website APK the same way (`./build.sh`) so both match.
 - Package name: `mv.shaidigu.app`. It's the same app as the website APK.
 - The website APK stays as it is (`./build.sh`). Both builds come from the same code.
 
@@ -10,33 +11,33 @@ Everything needed to publish Digu on the Google Play Store. Copy the texts below
 
 **App name** (30 characters max)
 ```
-Digu – Maldivian Card Games
+Kaadu – Maldivian Card Games
 ```
 
 **Short description** (80 characters max)
 ```
-Play Digu and Bondi, the Maldivian card games, with friends or against bots.
+Play Digu and Bondi, the Maldivian card games, with friends or with bots.
 ```
 
 **Full description**
 ```
-Digu is the much-loved Maldivian rummy card game, now on your phone, with Bondi too.
+Kaadu brings the much-loved Maldivian card games Digu and Bondi to your phone.
 
 DIGU
 Ten cards each. Build your hand into groups of 3 · 3 · 4 (runs in one suit, or sets of the same number) and call Digu first! The winner scores 100 plus their cards; everyone else scores their groups plus and their cards left over minus. A Digu all in one suit is worth 1000.
 
 BONDI
-All 52 cards are dealt. Follow suit, get rid of your cards and don't be the last one holding them: the bondibui! Can't follow? Cut, and the highest card picks up the lot. Haha 😜. Play classic or Ranga Bondi.
+All 52 cards are dealt. Follow suit, get rid of your cards and don't be the last one holding them: the bondibui! Can't follow? Cut, and the highest card picks up the lot. Play classic or Ranga Bondi.
 
 PLAY YOUR WAY
-• Against bot players, any time, even offline
 • With friends on their own phones: make a table, share the 6-digit code or invite friends from the app
+• With bots, any time, even offline
 • Table chat with its own English and Dhivehi keyboard, quick replies and emoji
 • Friends list, online status and invites with notifications
-• Match history, round by round, and your wins and Digu calls
+• Your own record for each game, and match history round by round
 
-SCORE SHEET
-Playing with real cards? The Score sheet keeps the points for you: pick the cards from each hand and it counts them with the game's rules, totals every round and shows who's on top.
+DIGU SCORE SHEET
+Playing with real cards? Fill in the score sheet by hand: pick the cards from each hand and it counts them with the game's rules, totals every round and shows who's on top. Earlier sheets are kept with their date and time.
 
 ALSO
 • English and ދިވެހި (Dhivehi)
@@ -51,7 +52,7 @@ Made with love in the Maldives.
 |---|---|
 | App icon (512 × 512) | `app-icon-512.png` |
 | Feature graphic (1024 × 500) | `feature-graphic-1024x500.png` |
-| Phone screenshots (1080 × 1920) | `screenshot-1-home.png` … `screenshot-6-score-sheet.png` |
+| Phone screenshots (1080 × 1920) | `screenshot-1-home.png` … `screenshot-5-score-sheet.png` |
 
 **Category:** Games → Card
 **Tags:** Card, Rummy, Board, Multiplayer, Offline
@@ -103,7 +104,7 @@ Not collected: email, phone number, location, contacts, financial info, health, 
 
 ## 3. App signing (important: read before the first upload)
 
-The website app is signed with Digu's own key (`shai-digu.keystore`, certificate SHA-256 `AF:A8:4C:29…74:2D`).
+The website app is signed with Kaadu's own key (`shai-digu.keystore`, certificate SHA-256 `AF:A8:4C:29…74:2D`).
 
 **Recommended:** when the Play Console asks how to sign, choose **Use a different app signing key → Export and upload a key from Java keystore**, and upload this same key. Then:
 - people who already have the website app can update to the Play version **without uninstalling**, so they keep their profile, friends and games;
@@ -118,12 +119,12 @@ If you let Google make a new key instead, the Play app can't update the website 
 ## 4. Publishing, step by step
 
 1. Make a Google Play developer account: https://play.google.com/console/signup (one-time US$25, personal account, ID check).
-2. **Create app:** name *Digu – Maldivian Card Games*, default language English (United States), **Game**, **Free**.
+2. **Create app:** name *Kaadu – Maldivian Card Games*, default language English (United States), **Game**, **Free**.
 3. Fill in **App content** (section 2) and the **Store listing** (section 1).
 4. **Testing → Internal testing → Create release**: choose app signing (section 3), upload `shai-digu-play.aab`, add yourself as a tester, and check it on your phone.
-5. **New personal accounts must run a closed test first:** at least **12 testers** opted in for **14 days in a row** before you can apply for production. Use *Testing → Closed testing*, add your testers' Google emails (family and friends who play Digu), and share the opt-in link with them.
+5. **New personal accounts must run a closed test first:** at least **12 testers** opted in for **14 days in a row** before you can apply for production. Use *Testing → Closed testing*, add your testers' Google emails (family and friends who play Kaadu), and share the opt-in link with them.
 6. After the 14 days: **Apply for production**, answer the short questions about the test, then roll out to **Production**.
-7. From then on, Google Play updates Digu on everyone's phone by itself.
+7. From then on, Google Play updates Kaadu on everyone's phone by itself.
 
 ## 5. Updates later
 
