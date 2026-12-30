@@ -2326,6 +2326,45 @@ html.lang-dv #diguRoot :is(.dg-mbtn,.bd-tog,.bd-sheet .dm-brand,.dl-head) small[
 #diguRoot .sc-hppl i{font-style:normal;color:rgba(244,241,232,.65)}#diguRoot .sc-hppl .top b,#diguRoot .sc-hppl .top i{color:#7fd39b}
 #diguRoot .sc-hdel{flex:none;width:40px;border-radius:12px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:rgba(244,241,232,.6);cursor:pointer}
 #diguRoot .sc-hdel svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+/* 9.4: Dhivehi: the score table's first column fits "Total" */
+html.lang-dv #diguRoot .sc-table tbody th,html.lang-dv #diguRoot .sc-table thead th:first-child,html.lang-dv #diguRoot .sc-table tfoot th{width:auto;min-width:46px;padding-inline:6px;overflow:visible}
+html.lang-dv #diguRoot .sc-table tfoot th{line-height:1.7!important;font-size:12.5px;letter-spacing:0}
+html.lang-dv #diguRoot .sc-table{min-width:calc(52px + var(--n) * 64px)}
+/* 9.4: score sheet restyle: scoreboard tiles, round progress, a rounds grid that always fits */
+#diguRoot .sc-prog{height:6px;margin:-2px 2px 2px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+#diguRoot .sc-prog i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#c8912d,#f3c95c)}
+#diguRoot .sc-board{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#diguRoot .sc-board.n3>.sc-tile:first-child{grid-column:1/-1}
+#diguRoot .sc-board.n5>.sc-tile:first-child{grid-column:1/-1}
+#diguRoot .sc-tile{position:relative;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;padding:10px 12px;border-radius:16px;border:1px solid rgba(255,255,255,.08);border-inline-start:4px solid var(--c);background:linear-gradient(180deg,#26292d,#1e2023);color:#efede7;text-align:start;cursor:pointer;min-width:0}
+#diguRoot .sc-tile .sc-dot{grid-row:1/3;width:38px;height:38px;font-size:16px}
+#diguRoot .sc-tnm{min-width:0;font:700 14px/1.25 Outfit,system-ui,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#d9d7d0}
+#diguRoot .sc-ttot{font:800 24px/1.1 Outfit,system-ui,sans-serif;font-style:normal;color:#efede7}
+#diguRoot .sc-ttot.up{color:#7fd49a}#diguRoot .sc-ttot.down{color:#ff9488}
+#diguRoot .sc-tadj{grid-column:2;font:500 11px/1.2 Outfit,system-ui,sans-serif;color:#b9a26a}
+#diguRoot .sc-tpl{position:absolute;top:8px;inset-inline-end:10px;font:800 12px/1 Outfit,system-ui,sans-serif;color:rgba(244,241,232,.45)}
+#diguRoot .sc-tile.lead{background:linear-gradient(180deg,rgba(232,182,69,.22),rgba(232,182,69,.06));border-color:rgba(232,182,69,.55)}
+#diguRoot .sc-tile.lead .sc-tpl{color:#f6d77d}#diguRoot .sc-tile.lead .sc-tpl::before{content:"★ "}
+#diguRoot .sc-grid{display:flex;flex-direction:column}
+#diguRoot .sc-gh,#diguRoot .sc-gr,#diguRoot .sc-gf{display:grid;grid-template-columns:44px repeat(var(--n),minmax(0,1fr));align-items:center;text-align:center}
+#diguRoot .sc-gh{padding-bottom:6px}#diguRoot .sc-gh .sc-dot{width:26px;height:26px;font-size:12px;margin:0 auto}
+#diguRoot .sc-gr{padding:9px 0;border-top:1px solid rgba(255,255,255,.06);cursor:pointer;border-radius:8px}
+#diguRoot .sc-gr:active{background:rgba(255,255,255,.05)}
+#diguRoot .sc-gk{font:600 12px/1.4 Outfit,system-ui,sans-serif;color:#8d9196}
+#diguRoot .sc-gv{font:700 14px/1.2 Outfit,system-ui,sans-serif;color:#e9e6de;white-space:nowrap}
+#diguRoot .sc-gv.up{color:#7fd49a}#diguRoot .sc-gv.down{color:#ff9488}
+#diguRoot .sc-gv.win{background:rgba(232,182,69,.12);border-radius:8px;padding:3px 0}#diguRoot .sc-gv i{font-style:normal;color:#f3c95c;font-size:11px;margin-inline-end:2px}
+#diguRoot .sc-gempty .sc-gv{color:#6b6f74}#diguRoot .sc-gadj .sc-gv{color:#b9a26a;font-size:12px}
+#diguRoot .sc-gf{padding-top:10px;margin-top:2px;border-top:2px solid rgba(232,182,69,.45)}
+#diguRoot .sc-gf .sc-gk{color:#f3c95c;font-weight:700}#diguRoot .sc-gf .sc-gv{font-size:16px;font-weight:800}#diguRoot .sc-gf .sc-gv.lead{color:#f6d77d}
+html.lang-dv #diguRoot .sc-gk,html.lang-dv #diguRoot .sc-tnm{line-height:1.7!important}
+#diguRoot .sc-ttot,#diguRoot .sc-gv,#diguRoot .sc-gk{direction:ltr;unicode-bidi:isolate}
+#diguRoot .sc-grid[style*="--n:5"] .sc-gv,#diguRoot .sc-grid[style*="--n:6"] .sc-gv{font-size:12.5px}#diguRoot .sc-grid[style*="--n:5"] .sc-gf .sc-gv,#diguRoot .sc-grid[style*="--n:6"] .sc-gf .sc-gv{font-size:14px}
+#diguRoot .sc-grid[style*="--n:6"] .sc-gv i{display:none}
+/* 9.4: smaller numbers on the score sheet */
+#diguRoot .sc-ttot{font-size:19px}#diguRoot .sc-gv{font-size:13px}#diguRoot .sc-gf .sc-gv{font-size:14px}
+#diguRoot .sc-grid[style*="--n:5"] .sc-gv,#diguRoot .sc-grid[style*="--n:6"] .sc-gv{font-size:12px}#diguRoot .sc-grid[style*="--n:5"] .sc-gf .sc-gv,#diguRoot .sc-grid[style*="--n:6"] .sc-gf .sc-gv{font-size:13px}
+#diguRoot .sc-tile .sc-dot{width:34px;height:34px;font-size:14px}
 /* THEME-356-END */
 </style>
 </head>

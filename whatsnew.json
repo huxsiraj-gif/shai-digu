@@ -1,4 +1,9 @@
 {
+ "9.4": {
+  "items": [
+   "Digu score sheet restyled: a scoreboard with each player's total and place on top, a bar for the rounds played, and a rounds grid that always fits the screen (nothing cut off in Dhivehi)."
+  ]
+ },
  "9.3": {
   "items": [
    "Digu score sheet: it opens with a clean sheet each time, and earlier sheets are kept under Earlier sheets with their date and time, players and totals. Tap one to see it or carry on with it."
