@@ -1,4 +1,11 @@
 {
+ "8.8": {
+  "items": [
+   "Games with bots aren't kept any more: leaving one (Back, the phone's back gesture or Main menu) asks to end it. Only friends tables can be continued while their match isn't over.",
+   "The main page fits on one screen: a little smaller when needed, always the full width.",
+   "Android app: the version line at the foot of the main page stays clear of the phone's navigation buttons."
+  ]
+ },
  "8.7": {
   "items": [
    "The main page fills the screen width again: when it's taller than the screen it scrolls instead of shrinking."
