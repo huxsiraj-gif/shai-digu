@@ -1,4 +1,9 @@
 {
+ "8.3": {
+  "items": [
+   "Dhivehi: every button and line now uses the app's Dhivehi font (Thaana Noor), including the Save button and the score sheet's subtitle."
+  ]
+ },
  "8.2": {
   "items": [
    "Dhivehi: Digu is spelt ޑިގު everywhere, and lines with \"·\" (like your seat, the players line and button subtitles in the friends waiting room) no longer run together."
