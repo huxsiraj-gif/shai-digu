@@ -1,4 +1,9 @@
 {
+ "9.5": {
+  "items": [
+   "In English, names typed in Dhivehi letters are shown in English letters (for example ސިރާޖް shows as Siraaj). Chat messages stay as they were written."
+  ]
+ },
  "9.4": {
   "items": [
    "Digu score sheet restyled: a scoreboard with each player's total and place on top, a bar for the rounds played, and a rounds grid that always fits the screen (nothing cut off in Dhivehi)."
