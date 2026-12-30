@@ -1,4 +1,10 @@
 {
+ "9.2": {
+  "items": [
+   "Digu score sheet: the name boxes start empty, and the names step is tidier in Dhivehi.",
+   "The score sheet and the main page have their own plain background: no game table shows behind them. The main page also fits better on small phones."
+  ]
+ },
  "9.1": {
   "items": [
    "Digu score sheet: a new sheet asks first how many players and rounds, then the players' names, then opens the sheet."
