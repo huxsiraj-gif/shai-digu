@@ -1,4 +1,9 @@
 {
+ "8.9": {
+  "items": [
+   "The main page fits the screen without an empty strip at the bottom."
+  ]
+ },
  "8.8": {
   "items": [
    "Games with bots aren't kept any more: leaving one (Back, the phone's back gesture or Main menu) asks to end it. Only friends tables can be continued while their match isn't over.",

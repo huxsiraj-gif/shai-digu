@@ -1,7 +1,7 @@
 /* Digu: a small host around the game (lib/digu.js).
    It gives the game a toast, full screen (Android app), sideways play, updates and offline use. */
-const APP_VER = "8.8";
-const GAME = { g: "Digu", src: "lib/digu.js", build: 172 }; // g is the game's global name (window.Digu); build must match lib/digu.js
+const APP_VER = "8.9";
+const GAME = { g: "Digu", src: "lib/digu.js", build: 173 }; // g is the game's global name (window.Digu); build must match lib/digu.js
 // The Digu server (Supabase edge function "digu"). The address and publishable key are public by design:
 // the tables are only read and written by the function itself.
 const SB_URL = "https://kxwuhibzlhdfaytufksu.supabase.co", SB_KEY = "sb_publishable_ac1NB_PiDL6bAqJlCjlyyg_A-ijh2SL";
@@ -15,7 +15,6 @@ let toastT; function toast(msg){ const t = $("#toast"); t.textContent = msg; t.c
 // (Read now, before the game saves a fresh deal.)
 const playedBefore = (() => { try { return !!(localStorage.getItem("ss-digu") || localStorage.getItem("ss-digu-me") || localStorage.getItem("ss-digu-name")); } catch { return false; } })();
 const inAndroidApp = / ShaiDiguApp\//.test(navigator.userAgent);
-if (inAndroidApp) document.documentElement.classList.add("in-app"); // 8.8: room for the phone's navigation bar at the foot of the main page
 const appBridge = window.ShaiDiguApp;
 
 /* ----- Full screen ----- */
