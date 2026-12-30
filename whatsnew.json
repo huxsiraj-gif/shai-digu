@@ -1,4 +1,9 @@
 {
+ "8.0": {
+  "items": [
+   "Dhivehi in Bondi: player names and card counts no longer crowd each other when the table is turned sideways, Play with bots is translated, and the line under it (you and the bots · rounds) is spaced out properly."
+  ]
+ },
  "7.9": {
   "items": [
    "The app is now called Kaadu (cards in Dhivehi), home of Digu and Bondi."
