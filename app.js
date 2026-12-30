@@ -1,7 +1,7 @@
 /* Digu: a small host around the game (lib/digu.js).
    It gives the game a toast, full screen (Android app), sideways play, updates and offline use. */
-const APP_VER = "9.8";
-const GAME = { g: "Digu", src: "lib/digu.js", build: 182 }; // g is the game's global name (window.Digu); build must match lib/digu.js
+const APP_VER = "9.9";
+const GAME = { g: "Digu", src: "lib/digu.js", build: 183 }; // g is the game's global name (window.Digu); build must match lib/digu.js
 // The Digu server (Supabase edge function "digu"). The address and publishable key are public by design:
 // the tables are only read and written by the function itself.
 const SB_URL = "https://kxwuhibzlhdfaytufksu.supabase.co", SB_KEY = "sb_publishable_ac1NB_PiDL6bAqJlCjlyyg_A-ijh2SL";
@@ -98,6 +98,7 @@ const opts = {
   credit: [{ text: "Hussain Siraj" }, { text: "huxsiraj@gmail.com", href: "mailto:huxsiraj@gmail.com" }, { text: "7652298", href: "tel:7652298" }], // the footer under the version
   about: () => `Version ${APP_VER}` + (inAndroidApp ? ` · Android app ${apkVer() || "1.0"}` : inIOSApp ? ` · iPhone app ${inIOSApp}` : isIOS && onHomeScreen ? " · iPhone" : " · website"),
   iosInstall: () => isIOS && !onHomeScreen && !inIOSApp && localStorage.getItem("ss-ios-tip") !== "0", // 9.6: show "Install on iPhone"
+  noWebPush: inAndroidApp || !!inIOSApp, // 9.9: the Android app has its own notifications; the App Store app has none yet
   iosInstallDone: () => { try { localStorage.setItem("ss-ios-tip", "0"); } catch {} },
   refresh,
 };

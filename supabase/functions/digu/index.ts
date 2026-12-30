@@ -504,9 +504,51 @@ async function fcmToken(sa: { client_email: string; private_key: string }) {
   fcmAuth = { token: j.access_token, exp: Date.now() + (j.expires_in || 3600) * 1000 };
   return fcmAuth.token;
 }
+// ---------- 9.9: Web Push (the iPhone Home Screen app and browsers): the server's own VAPID key, kept in digu_config ----------
+const b64d = (s: string): Uint8Array<ArrayBuffer> => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((s.length + 3) % 4)), c => c.charCodeAt(0));
+const cat = (...a: Uint8Array[]): Uint8Array<ArrayBuffer> => { const o = new Uint8Array(new ArrayBuffer(a.reduce((n, x) => n + x.length, 0))); let i = 0; for (const x of a) { o.set(x, i); i += x.length; } return o; };
+let vapid: { pub: string; key: CryptoKey } | null = null;
+async function vapidKeys() {
+  if (vapid) return vapid;
+  const { data } = await db.from("digu_config").select("v").eq("k", "vapid").maybeSingle();
+  let jwk = data?.v as JsonWebKey | undefined;
+  if (!jwk) { // the first time: make the key here; it never leaves the server
+    const kp = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]) as CryptoKeyPair;
+    jwk = await crypto.subtle.exportKey("jwk", kp.privateKey);
+    const { error } = await db.from("digu_config").insert({ k: "vapid", v: jwk });
+    if (error) { const r = await db.from("digu_config").select("v").eq("k", "vapid").maybeSingle(); jwk = r.data?.v as JsonWebKey; } // another request made it first
+  }
+  const key = await crypto.subtle.importKey("jwk", { kty: jwk!.kty, crv: jwk!.crv, x: jwk!.x, y: jwk!.y, d: jwk!.d }, { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
+  vapid = { pub: b64u(cat(new Uint8Array([4]), b64d(jwk!.x!), b64d(jwk!.y!))), key };
+  return vapid;
+}
+type WSub = { endpoint: string; keys: { p256dh: string; auth: string } };
+async function webPush(sub: WSub, payload: string) { // RFC 8291 (aes128gcm) and RFC 8292 (VAPID)
+  const { pub, key } = await vapidKeys(), enc = new TextEncoder(), now = Math.floor(Date.now() / 1000);
+  const head = b64u(JSON.stringify({ typ: "JWT", alg: "ES256" }));
+  const claim = b64u(JSON.stringify({ aud: new URL(sub.endpoint).origin, exp: now + 12 * 3600, sub: "https://huxsiraj-gif.github.io/shai-digu/" }));
+  const sig = new Uint8Array(await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, key, enc.encode(head + "." + claim)));
+  const uaPub = b64d(sub.keys.p256dh), auth = b64d(sub.keys.auth);
+  const eph = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, ["deriveBits"]) as CryptoKeyPair;
+  const asPub = new Uint8Array(await crypto.subtle.exportKey("raw", eph.publicKey));
+  const uaKey = await crypto.subtle.importKey("raw", uaPub, { name: "ECDH", namedCurve: "P-256" }, false, []);
+  const shared = new Uint8Array(await crypto.subtle.deriveBits({ name: "ECDH", public: uaKey }, eph.privateKey, 256));
+  const hkdf = async (salt: BufferSource, ikm: BufferSource, info: BufferSource, len: number) =>
+    new Uint8Array(await crypto.subtle.deriveBits({ name: "HKDF", hash: "SHA-256", salt, info }, await crypto.subtle.importKey("raw", ikm, "HKDF", false, ["deriveBits"]), len * 8));
+  const prk = await hkdf(auth, shared, cat(enc.encode("WebPush: info\u0000"), uaPub, asPub), 32);
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const cek = await hkdf(salt, prk, enc.encode("Content-Encoding: aes128gcm\u0000"), 16), nonce = await hkdf(salt, prk, enc.encode("Content-Encoding: nonce\u0000"), 12);
+  const aes = await crypto.subtle.importKey("raw", cek, "AES-GCM", false, ["encrypt"]);
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv: nonce }, aes, cat(enc.encode(payload), new Uint8Array([2]))));
+  const body = cat(salt, new Uint8Array([0, 0, 16, 0]), new Uint8Array([asPub.length]), asPub, ct);
+  return fetch(sub.endpoint, { method: "POST", body, headers: { TTL: "1200", Urgency: "high", "Content-Encoding": "aes128gcm", "Content-Type": "application/octet-stream", Authorization: `vapid t=${head}.${claim}.${b64u(sig)}, k=${pub}` } });
+}
 async function pushInvite(toId: string, data: Record<string, string>) {
+  const { data: p } = await db.from("digu_players").select("push,wpush").eq("id", toId).maybeSingle();
+  if (p?.wpush?.endpoint) { // 9.9: the iPhone Home Screen app (and browsers)
+    try { const r = await webPush(p.wpush as WSub, JSON.stringify(data)); if (r.status === 404 || r.status === 410) await db.from("digu_players").update({ wpush: null }).eq("id", toId); } catch { /* the next invite tries again */ }
+  }
   const raw = Deno.env.get("FCM_SERVICE_ACCOUNT"); if (!raw) return;
-  const { data: p } = await db.from("digu_players").select("push").eq("id", toId).maybeSingle();
   if (!p?.push) return;
   const sa = JSON.parse(raw);
   const r = await fetch(`https://fcm.googleapis.com/v1/projects/${sa.project_id}/messages:send`, {
@@ -602,6 +644,16 @@ async function friendAction(a: string, b: Record<string, unknown>) {
     const token = String(b.token || "").slice(0, 400); if (!/^[\w:.\-]{20,}$/.test(token)) throw new Oops("Bad push token");
     await db.from("digu_players").update({ push: null }).eq("push", token).neq("id", me.id); // one phone, one player
     await db.from("digu_players").update({ push: token }).eq("id", me.id);
+    return { ok: true };
+  }
+  if (a === "wpush") { // 9.9: this phone's Web Push address (iPhone Home Screen app, browsers), or null to stop
+    const sb = b.sub as WSub | null;
+    if (sb == null) { await db.from("digu_players").update({ wpush: null }).eq("id", me.id); return { ok: true }; }
+    const ok = sb && typeof sb.endpoint === "string" && /^https:\/\/[^\s]{10,900}$/.test(sb.endpoint) && typeof sb.keys?.p256dh === "string" && typeof sb.keys?.auth === "string" && sb.keys.p256dh.length < 200 && sb.keys.auth.length < 60;
+    if (!ok) throw new Oops("Bad push address");
+    const clean = { endpoint: sb.endpoint, keys: { p256dh: sb.keys.p256dh, auth: sb.keys.auth } };
+    await db.from("digu_players").update({ wpush: null }).eq("wpush->>endpoint", clean.endpoint).neq("id", me.id); // one phone, one player
+    await db.from("digu_players").update({ wpush: clean }).eq("id", me.id);
     return { ok: true };
   }
   if (a === "photo") { // a profile photo, cropped and made small on the phone (a fresh image: no location or other hidden data)
@@ -808,8 +860,9 @@ Deno.serve(async req => {
   try { b = await req.json(); } catch { return json({ error: "Bad request" }, 400); }
   const a = String(b.a || "");
   try {
+    if (a === "vapid") return json({ key: (await vapidKeys()).pub }); // 9.9: the public key phones subscribe with
     if (a === "bots") return json({ bots: (await botList()).map(x => ({ name: x.name, look: x.look, photo: x.photo })) }); // 8.4: the phones' bots (games against bots)
-    if (["profile", "me", "add", "answer", "unfriend", "invite", "dismiss", "invites", "push", "photo", "history", "hclear", "deleteme", "admin", "aplayer", "atable", "abots", "abot"].includes(a)) return json(await friendAction(a, b));
+    if (["profile", "me", "add", "answer", "unfriend", "invite", "dismiss", "invites", "push", "photo", "history", "hclear", "deleteme", "admin", "aplayer", "atable", "abots", "abot", "wpush"].includes(a)) return json(await friendAction(a, b));
     if (a === "create") {
       const name = clean(b.name); if (!name) throw new Oops("Type your name first");
       const n = [2, 3, 4].includes(Number(b.n)) ? Number(b.n) : 4, rounds = [3, 5, 7, 10, 0].includes(Number(b.rounds)) ? Number(b.rounds) : 5;
