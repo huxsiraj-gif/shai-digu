@@ -1,4 +1,9 @@
 {
+ "8.4": {
+  "items": [
+   "Bots can now have their own photos and names, set by the app's owner, in games with bots and at friends tables."
+  ]
+ },
  "8.3": {
   "items": [
    "Dhivehi: every button and line now uses the app's Dhivehi font (Thaana Noor), including the Save button and the score sheet's subtitle."

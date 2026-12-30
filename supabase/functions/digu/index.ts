@@ -41,6 +41,15 @@ const goneFor = (s: S, p: number, now: number) => { const x = s.seats[p]; return
 // the countdown every phone shows for whoever's turn it is: 25 seconds a move, for show only (nothing happens at 0 while they're connected)
 const awayLeft = (s: S, p: number, now: number) => { const g = goneFor(s, p, now); return g >= ONLINE_MS ? Math.max(0, GONE_MS - g) : Math.min(AWAY_MS, Math.max(0, AWAY_MS - (now - s.last))); };
 const BOT_NAMES = ["Maain", "Humaid", "Layaan", "Nanna", "Onbe", "Shai", "Sahaa"];
+// 8.4: the bots are a list the owner manages (digu_bots): a name, and a drawn face (look) or a photo
+type Bot = { id?: string; name: string; look: string | null; photo: string | null };
+let botCache: { at: number; list: Bot[] } | null = null;
+async function botList(fresh = false): Promise<Bot[]> {
+  if (!fresh && botCache && Date.now() - botCache.at < 30000) return botCache.list;
+  const { data, error } = await db.from("digu_bots").select("id,name,look,photo").order("sort").order("created_at");
+  const list = !error && data && data.length ? data as Bot[] : BOT_NAMES.map(n => ({ name: n, look: n, photo: null }));
+  botCache = { at: Date.now(), list }; return list;
+}
 const SUITS = ["♠", "♥", "♦", "♣"], RANKS = ["", "A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
 
 // ---------- Cards and groups (the same rules as the phone game) ----------
@@ -112,7 +121,7 @@ function bestThrow(hand11: number[], keep: number | null, avoid: number[], late 
 }
 
 // ---------- Table state ----------
-type Seat = { name: string; h: string; bot: boolean; ready: boolean; seen: number; left?: boolean; pid?: string; av?: number; ph?: string } | null;
+type Seat = { name: string; h: string; bot: boolean; ready: boolean; seen: number; left?: boolean; pid?: string; av?: number; ph?: string; lk?: string } | null;
 type S = {
   n: number; rounds: number; round: number; status: "lobby" | "play" | "closed"; created: number;
   seats: Seat[]; score: number[]; hands: number[][]; disc: number[]; stock: number[];
@@ -136,7 +145,7 @@ const sides = (s: S) => s.n;
 const clean = (v: unknown) => String(v ?? "").replace(/[\u0000-\u001f<>]/g, "").replace(/\s+/g, " ").trim().slice(0, 16);
 // The picture a player picked on their phone (a number; the phones draw the faces)
 const avOf = (v: unknown) => { const n = Number(v); return Number.isInteger(n) && n >= 0 && n < 32 ? { av: n } : {}; };
-const seatAv = (x: NonNullable<Seat>) => x.bot ? null : x.ph ? "ph:" + x.ph : x.av ?? null; // an uploaded photo, else the drawn face picked
+const seatAv = (x: NonNullable<Seat>) => x.bot ? (x.ph ? "ph:" + x.ph : null) : x.ph ? "ph:" + x.ph : x.av ?? null; // 8.4: a bot can have a photo too // an uploaded photo, else the drawn face picked
 const rowAv = (x: { av?: number | null; photo?: string | null }) => x.photo ? "ph:" + x.photo : x.av ?? null;
 const rnd = (n: number) => crypto.getRandomValues(new Uint32Array(1))[0] % n;
 async function sha(t: string) { const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)); return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, "0")).join(""); }
@@ -442,7 +451,7 @@ function bAdvance(s: S) { // moves that happen on their own
 function bView(s: S, code: string, v: number, me: number) {
   const now = Date.now(), b = s.b;
   return { game: "bondi", code, v, n: s.n, rounds: s.rounds, round: s.round, status: s.status, you: me, host: hostOf(s), ranga: !!s.ranga,
-    seats: s.seats.map((x, i) => x ? { name: x.name, av: seatAv(x), bot: x.bot, ready: x.bot || x.ready || i === hostOf(s), online: x.bot || now - x.seen < ONLINE_MS, left: !!x.left } : null),
+    seats: s.seats.map((x, i) => x ? { name: x.name, av: seatAv(x), ...(x.bot && x.lk ? { lk: x.lk } : {}), bot: x.bot, ready: x.bot || x.ready || i === hostOf(s), online: x.bot || now - x.seen < ONLINE_MS, left: !!x.left } : null),
     score: s.score, chat: chatFor(s, me), ev: s.ev,
     b: b ? { hand: b.hands[me] ?? [], counts: b.hands.map(h => h.length), trick: b.trick, led: b.led, seq: b.seq, turn: b.turn, out: b.out, gone: b.gone,
       last: b.last, offer: b.offer ? { kind: b.offer.kind, from: b.offer.from, to: b.offer.to, left: Math.max(0, B_OFFER_MS - (now - b.offer.at)) } : null,
@@ -456,7 +465,7 @@ function view(s: S, code: string, v: number, me: number) {
   // nearMe is private: each phone is told only whether its own hand is one card from Digu
   return {
     code, v, n: s.n, rounds: s.rounds, round: s.round, status: s.status, you: me, host: hostOf(s),
-    seats: s.seats.map((x, i) => x ? { name: x.name, av: seatAv(x), bot: x.bot, ready: x.bot || x.ready || i === hostOf(s), online: x.bot || now - x.seen < ONLINE_MS, left: !!x.left, count: s.hands[i]?.length ?? 0, side: side(s, i) } : null),
+    seats: s.seats.map((x, i) => x ? { name: x.name, av: seatAv(x), ...(x.bot && x.lk ? { lk: x.lk } : {}), bot: x.bot, ready: x.bot || x.ready || i === hostOf(s), online: x.bot || now - x.seen < ONLINE_MS, left: !!x.left, count: s.hands[i]?.length ?? 0, side: side(s, i) } : null),
     score: s.score, hist: (s as any).hist ?? [], pen: (s as any).pen ?? null, hand: s.hands[me] ?? [], top: s.disc.length ? s.disc[s.disc.length - 1] : null, discN: s.disc.length, stock: s.stock.length,
     turn: s.turn, order: s.order ?? null, nearMe: s.status === "play" && !!s.near?.[me], told: s.status === "play" ? s.told ?? null : null, phase: s.phase, took: s.turn === me ? s.took : null, msg: s.msg, ev: s.ev, over: s.over,
     chat: chatFor(s, me),
@@ -611,8 +620,34 @@ async function friendAction(a: string, b: Record<string, unknown>) {
     if (me.photo) await db.storage.from(PHOTOS).remove([me.photo + ".jpg"]).catch(() => {});
     return { ok: true };
   }
-  if (a === "admin" || a === "aplayer" || a === "atable") {
+  if (a === "admin" || a === "aplayer" || a === "atable" || a === "abots" || a === "abot") {
     if (!isAdmin(me)) throw new Oops("Only the app's owner can do that");
+    if (a === "abots") return { bots: await botList(true) };
+    if (a === "abot") { // 8.4: the owner manages the bots: add, rename, delete, photo
+      const act = String(b.do || ""), id = String(b.id || "");
+      if (act === "add") {
+        const name = clean(b.name); if (!name) throw new Oops("Type a name");
+        const all = await botList(true); if (all.some(x => x.name.toLowerCase() === name.toLowerCase())) throw new Oops("There's already a bot called " + name);
+        const { error } = await db.from("digu_bots").insert({ name, sort: all.length + 1 }); if (error) throw new Oops("Couldn't add the bot");
+      } else {
+        if (!/^[0-9a-f-]{36}$/.test(id)) throw new Oops("Unknown bot");
+        const { data: bt } = await db.from("digu_bots").select("id,name,photo").eq("id", id).maybeSingle(); if (!bt) throw new Oops("That bot wasn't found");
+        if (act === "rename") { const name = clean(b.name); if (!name) throw new Oops("Type a name"); const { error } = await db.from("digu_bots").update({ name }).eq("id", id); if (error) throw new Oops("There's already a bot with that name"); }
+        else if (act === "delete") { const all = await botList(true); if (all.length <= 6) throw new Oops("Keep at least 6 bots: a table can need up to 6"); await db.from("digu_bots").delete().eq("id", id); if (bt.photo) await db.storage.from(PHOTOS).remove([bt.photo + ".jpg"]).catch(() => {}); }
+        else if (act === "photo" || act === "nophoto") {
+          let name: string | null = null;
+          if (act === "photo") {
+            const m = /^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/.exec(String(b.img || "")); if (!m) throw new Oops("That picture couldn't be used");
+            const bytes = Uint8Array.from(atob(m[1]), c => c.charCodeAt(0)); if (bytes.length > 60000 || bytes[0] !== 0xff || bytes[1] !== 0xd8) throw new Oops("That picture couldn't be used");
+            name = "bot-" + newKey().slice(0, 20);
+            const { error } = await db.storage.from(PHOTOS).upload(name + ".jpg", bytes, { contentType: "image/jpeg", cacheControl: "31536000", upsert: false }); if (error) throw new Error("Couldn't save the photo, try again");
+          }
+          await db.from("digu_bots").update({ photo: name }).eq("id", id);
+          if (bt.photo) await db.storage.from(PHOTOS).remove([bt.photo + ".jpg"]).catch(() => {});
+        } else throw new Oops("Unknown action");
+      }
+      return { bots: await botList(true) };
+    }
     if (a === "admin") {
       const now = Date.now(), day = new Date(now - 86400000).toISOString(), week = new Date(now - 7 * 86400000).toISOString();
       const cnt = async (f: (q: any) => any) => (await f(db.from("digu_players").select("id", { count: "exact", head: true }))).count || 0;
@@ -773,7 +808,8 @@ Deno.serve(async req => {
   try { b = await req.json(); } catch { return json({ error: "Bad request" }, 400); }
   const a = String(b.a || "");
   try {
-    if (["profile", "me", "add", "answer", "unfriend", "invite", "dismiss", "invites", "push", "photo", "history", "hclear", "deleteme", "admin", "aplayer", "atable"].includes(a)) return json(await friendAction(a, b));
+    if (a === "bots") return json({ bots: (await botList()).map(x => ({ name: x.name, look: x.look, photo: x.photo })) }); // 8.4: the phones' bots (games against bots)
+    if (["profile", "me", "add", "answer", "unfriend", "invite", "dismiss", "invites", "push", "photo", "history", "hclear", "deleteme", "admin", "aplayer", "atable", "abots", "abot"].includes(a)) return json(await friendAction(a, b));
     if (a === "create") {
       const name = clean(b.name); if (!name) throw new Oops("Type your name first");
       const n = [2, 3, 4].includes(Number(b.n)) ? Number(b.n) : 4, rounds = [3, 5, 7, 10, 0].includes(Number(b.rounds)) ? Number(b.rounds) : 5;
@@ -836,8 +872,9 @@ Deno.serve(async req => {
         if (!host) throw new Oops("Only the table's host can start");
         if (s.status !== "lobby") throw new Oops("Already started");
         if (s.seats.some((x, i) => x && !x.bot && i && !x.ready)) throw new Oops("Wait until everyone is ready");
-        const used = new Set(s.seats.filter(Boolean).map(x => x!.name)); let k = 0; const pool = BOT_NAMES.slice().sort(() => Math.random() - .5);
-        s.seats = s.seats.map(x => { if (x) return x; while (used.has(pool[k])) k++; const nm = pool[k++] || "Bot"; used.add(nm); return { name: nm, h: "", bot: true, ready: true, seen: now }; });
+        const used = new Set(s.seats.filter(Boolean).map(x => x!.name)); let k = 0; const pool = (await botList()).slice().sort(() => Math.random() - .5);
+        s.seats = s.seats.map(x => { if (x) return x; while (pool[k] && used.has(pool[k].name)) k++; const bt = pool[k++]; const nm = bt?.name || "Bot " + (used.size + 1); used.add(nm);
+          return { name: nm, h: "", bot: true, ready: true, seen: now, ...(bt?.look ? { lk: bt.look } : {}), ...(bt?.photo ? { ph: bt.photo } : {}) }; });
         s.status = "play"; (s as any).first = rnd(s.n); if (s.game === "bondi") bDeal(s); else deal(s); changed = true;
       }
       else if (a === "chat") {
