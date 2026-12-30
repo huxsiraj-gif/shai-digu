@@ -1,16 +1,16 @@
 {
- "version": "9.5",
+ "version": "9.6",
  "apk": 23,
  "minApk": 1,
  "apkUrl": "https://huxsiraj-gif.github.io/shai-digu/shai-digu.apk?v=23",
  "files": {
   "index.html": {
-   "sha256": "6f37360e7bcb2522913187b388cc0a3a74ee464fa0149ff8f328b7b253ae4085",
-   "size": 280953
+   "sha256": "36c1a2ea7762af77cca801288ea90dcf44ee1cadd9419309f9eb3be21a23b82c",
+   "size": 281178
   },
   "app.js": {
-   "sha256": "9264e1c6864ab52f50f097e4ff9682ea7436ac7165b0440f4dc8016a873119d5",
-   "size": 18189
+   "sha256": "d76b5e002d6657970550b00bde66f037cc441a92548b30edf1c807821158ee90",
+   "size": 18918
   },
   "manifest.webmanifest": {
    "sha256": "ebe0eccc61da37fdc4ecfb99f81f6f4dcbcd06003699119a8cb42f5cb15fbc07",
@@ -33,20 +33,20 @@
    "size": 32137
   },
   "whatsnew.json": {
-   "sha256": "e6ca184f0926ce36a1998502c8a5c37219fee062303713672a4ca0af1929f97a",
-   "size": 39253
+   "sha256": "39d415259012f0b6bf01dc8bc5256ae464639245939cbb2ac7afcd4d2f04dfe0",
+   "size": 39521
   },
   "lib/bondi.js": {
    "sha256": "64f5c4dd682aac437420d309f74be00f67162e851b505823666aaa885a4d8b80",
    "size": 66573
   },
   "lib/digu.js": {
-   "sha256": "989365269210082800cb1eba24cf3ad249e32004411e73d45788464e320e0c88",
-   "size": 194551
+   "sha256": "6c1ee8176544ca982f7d51b32e6369c679515c3d3d66dd36498ffe32ed1b9236",
+   "size": 195627
   },
   "lib/lang-dv.js": {
-   "sha256": "ce033817d3b265d32fa2ef909ee94529c5ba4eed33428b48f3fb8b0ed21c82b2",
-   "size": 134575
+   "sha256": "92d41e9152992e64792f3ab8baf32846cb88aaaccdd21bf1180f2f64c5b4ecd2",
+   "size": 136146
   },
   "lib/lang.js": {
    "sha256": "4d8e0700ea82c3f0f36bb791d92cc5d0fa3254604d1af7efe3cedb2024e1fa7d",
