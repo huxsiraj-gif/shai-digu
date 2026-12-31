@@ -1,4 +1,9 @@
 {
+ "10.1": {
+  "items": [
+   "Share Kaadu: a new iPhone users choice sends a message with the steps to put Kaadu on the Home Screen (open the link in Safari, tap Share, then Add to Home Screen)."
+  ]
+ },
  "10.0": {
   "items": [
    "Get Kaadu on iPhone: the share link now opens a page with the install steps (an iPhone can't install the Android file), and tells you to open it in Safari if it opened inside WhatsApp or Viber. The welcome screen says Kaadu."
