@@ -1,4 +1,9 @@
 {
+ "10.3": {
+  "items": [
+   "Dhivehi: more words translated (the invite's rounds, Bondi's picks up, the chat's people count, the start button and the owner's pages)."
+  ]
+ },
  "10.2": {
   "items": [
    "Fixed: in Dhivehi, tapping Share froze the app."
