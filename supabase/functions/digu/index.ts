@@ -861,6 +861,14 @@ Deno.serve(async req => {
   const a = String(b.a || "");
   try {
     if (a === "vapid") return json({ key: (await vapidKeys()).pub }); // 9.9: the public key phones subscribe with
+    if (a === "elog") { // 10.5: an app error or freeze, reported by a phone: no names or ids, only what went wrong (kept for 14 days)
+      const t = (v: unknown, n: number) => String(v ?? "").replace(/[\u0000-\u001f]/g, " ").slice(0, n);
+      const list = (Array.isArray(b.e) ? b.e : []).slice(0, 5).map((x: any) => ({ ver: t(x?.ver, 12), app: t(x?.app, 40), screen: t(x?.screen, 40), msg: t(x?.msg, 400) })).filter(x => x.msg);
+      const { count } = await db.from("digu_errors").select("id", { count: "exact", head: true }).gt("at", new Date(Date.now() - 3600000).toISOString());
+      if (list.length && (count || 0) < 2000) await db.from("digu_errors").insert(list);
+      if (Math.random() < 0.02) await db.from("digu_errors").delete().lt("at", new Date(Date.now() - 14 * 86400000).toISOString());
+      return json({ ok: true });
+    }
     if (a === "bots") return json({ bots: (await botList()).map(x => ({ name: x.name, look: x.look, photo: x.photo })) }); // 8.4: the phones' bots (games against bots)
     if (["profile", "me", "add", "answer", "unfriend", "invite", "dismiss", "invites", "push", "photo", "history", "hclear", "deleteme", "admin", "aplayer", "atable", "abots", "abot", "wpush"].includes(a)) return json(await friendAction(a, b));
     if (a === "create") {

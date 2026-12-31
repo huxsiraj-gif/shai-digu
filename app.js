@@ -1,7 +1,7 @@
 /* Digu: a small host around the game (lib/digu.js).
    It gives the game a toast, full screen (Android app), sideways play, updates and offline use. */
-const APP_VER = "10.4";
-const GAME = { g: "Digu", src: "lib/digu.js", build: 188 }; // g is the game's global name (window.Digu); build must match lib/digu.js
+const APP_VER = "10.5";
+const GAME = { g: "Digu", src: "lib/digu.js", build: 189 }; // g is the game's global name (window.Digu); build must match lib/digu.js
 // The Digu server (Supabase edge function "digu"). The address and publishable key are public by design:
 // the tables are only read and written by the function itself.
 const SB_URL = "https://kxwuhibzlhdfaytufksu.supabase.co", SB_KEY = "sb_publishable_ac1NB_PiDL6bAqJlCjlyyg_A-ijh2SL";
@@ -95,6 +95,7 @@ const opts = {
   turn: () => setGameTurn(!gameWantTurn()), wantTurn: gameWantTurn, turned: gameTurned,
   canFull: canFullscreen, isFull: () => fsOn, full: () => setFullscreen(!fsOn),
   sb: { url: SB_URL, key: SB_KEY },
+  report: (e, where) => ELOG?.((where ? where + ": " : "") + (e?.stack || e?.message || e)),
   credit: [{ text: "Hussain Siraj" }, { text: "huxsiraj@gmail.com", href: "mailto:huxsiraj@gmail.com" }, { text: "7652298", href: "tel:7652298" }], // the footer under the version
   about: () => `Version ${APP_VER}` + (inAndroidApp ? ` · Android app ${apkVer() || "1.0"}` : inIOSApp ? ` · iPhone app ${inIOSApp}` : isIOS && onHomeScreen ? " · iPhone" : " · website"),
   iosInstall: () => isIOS && !onHomeScreen && !inIOSApp && localStorage.getItem("ss-ios-tip") !== "0", // 9.6: show "Install on iPhone"
@@ -259,4 +260,26 @@ window.shaiBack = () => {
 };
 // 4.1: the phone's (or computer's) clock on the game tables, for when the table is turned or full screen and the phone's own clock is hidden
 function tickClock(){ const t = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }).replace(/\s?[AaPp]\.?\s?[Mm]\.?$/, "").replace(/^[AaPp]\.?[Mm]\.?\s?/, ""); /* short: no AM/PM */ document.querySelectorAll(".sd-clock").forEach(e => { if (e.textContent !== t) e.textContent = t; }); }
+// 10.5: problem reports. An error, a frozen screen, or a session that ended while frozen is sent to the server
+// (the version, the kind of app, the screen and what went wrong: no names, no ids), so it can be found and fixed.
+const ELOG = (() => {
+  const q = [], app = inAndroidApp ? "android " + (apkVer() || "") : inIOSApp ? "iphone app" : isIOS ? (onHomeScreen ? "iphone home" : "iphone web") : "web";
+  const screen = () => { try { const v = s => { const e = document.querySelector(s); return e && !e.classList.contains("hidden") && e.offsetParent !== null; };
+    return (v(".bd-screen") ? "bondi" : v(".dg-online") ? "online" : v(".dg-menu") ? "menu" : v(".sc-pg") ? "sheet" : "digu") + (localStorage.getItem("ss-lang") === "dv" ? " dv" : ""); } catch { return "?"; } };
+  let sent = 0, t = null;
+  const flush = () => { t = null; if (!q.length || sent >= 12) return; const e = q.splice(0, 5); sent += e.length;
+    fetch(SB_URL + "/functions/v1/digu", { method: "POST", headers: { "content-type": "application/json", apikey: SB_KEY }, body: JSON.stringify({ a: "elog", e }), keepalive: true }).catch(() => {}); };
+  const add = (msg, scr) => { msg = String(msg || "").slice(0, 400); if (!msg || q.some(x => x.msg === msg)) return; q.push({ ver: APP_VER, app, screen: scr || screen(), msg }); if (!t) t = setTimeout(flush, 3000); };
+  window.addEventListener("error", e => add((e.message || "error") + (e.filename ? " @ " + e.filename.split("/").pop() + ":" + e.lineno : "")));
+  window.addEventListener("unhandledrejection", e => add("promise: " + (e.reason?.message || e.reason)));
+  // a frozen screen: the clock below stops while the app is on screen
+  let last = Date.now(), vis = document.visibilityState === "visible";
+  document.addEventListener("visibilitychange", () => { vis = document.visibilityState === "visible"; last = Date.now(); try { localStorage.setItem("ss-hb", JSON.stringify({ s: vis ? "on" : "off", at: Date.now(), sc: screen() })); } catch {} });
+  setInterval(() => { const now = Date.now(), gap = now - last; last = now;
+    if (vis && document.visibilityState === "visible" && gap > 6000) add(`froze ${Math.round(gap / 1000)}s`);
+    try { if (vis) localStorage.setItem("ss-hb", JSON.stringify({ s: "on", at: now, sc: screen() })); } catch {} }, 1000);
+  // the last session ended while it was on screen and its clock had stopped: it was most likely frozen (closing the app normally sends it to the background first)
+  try { const h = JSON.parse(localStorage.getItem("ss-hb") || "null"); if (h && h.s === "on" && Date.now() - h.at > 4000) add(`last session ended frozen (${Math.round((Date.now() - h.at) / 1000)}s ago)`, h.sc); } catch {}
+  return add;
+})();
 setInterval(tickClock, 5000); new MutationObserver(() => { if (document.querySelector(".sd-clock:empty")) tickClock(); }).observe(document.body, { childList: true, subtree: true });

@@ -1,4 +1,10 @@
 {
+ "10.5": {
+  "items": [
+   "English: names written in Dhivehi letters are spelt in English letters without changing the words around them (no more Everyone Followed — Trick Set Aside).",
+   "If the app freezes or hits an error, it now tells us (only the version, the screen and the error: no names), so problems players see can be found and fixed."
+  ]
+ },
  "10.4": {
   "items": [
    "Dhivehi: game messages with a name written in Dhivehi (like Waiting for ސަފާ…) are now translated too, and a few more Bondi messages. Chat messages always stay exactly as typed."
