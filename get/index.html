@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Get Kaadu</title>
+<link rel="icon" href="../icon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+@font-face{font-family:"Thaana Noor";src:url(../fonts/ThaanaNoor-Regular.woff2) format("woff2");unicode-range:U+0780-07BF}
+body{margin:0;background:#072a33;color:#f3efe6;font:16px/1.5 "Thaana Noor",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;justify-content:center}
+main{max-width:440px;width:100%;padding:28px 20px 40px;box-sizing:border-box}
+.top{display:flex;align-items:center;gap:14px;margin-bottom:22px}.top img{width:64px;height:64px;border-radius:16px}
+h1{margin:0;font-size:26px}.top small{color:#c9c2b2}
+.card{background:#10363f;border:1px solid #1d4a54;border-radius:16px;padding:18px;margin-bottom:14px}
+.card h2{margin:0 0 10px;font-size:18px}
+ol{margin:0;padding-left:22px}li{margin:6px 0}
+.note{color:#e9c46a;font-size:14px;margin-top:12px}
+.btn{display:block;text-align:center;background:linear-gradient(#f6d77e,#d9a53a);color:#1b1405;font-weight:700;text-decoration:none;border-radius:14px;padding:14px;margin-top:14px;border:0;width:100%;font-size:16px;cursor:pointer}
+.sec{background:none;border:1px solid #3a6a74;color:#f3efe6}
+.dv{direction:rtl;text-align:right;color:#c9c2b2;font-size:15px;margin-top:10px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><img src="../apple-touch-icon.png" alt=""><div><h1>Kaadu</h1><small>Digu and Bondi · Maldivian card games</small></div></div>
+
+  <div class="card hidden" id="ios">
+    <h2>Install on iPhone</h2>
+    <p class="note hidden" id="inapp">You opened this link inside another app. First open it in Safari: tap <b>•••</b> or the compass button, then <b>Open in Safari</b>. Or copy the link below and paste it in Safari.</p>
+    <ol>
+      <li>Open this page in <b>Safari</b></li>
+      <li>Tap the <b>Share</b> button (the square with an arrow)</li>
+      <li>Tap <b>Add to Home Screen</b>, then <b>Add</b></li>
+    </ol>
+    <p>Kaadu then opens from its own icon, full screen, and updates by itself. iPhones can't install app files from a link: apps come from the App Store or the Home Screen like this.</p>
+    <p class="dv">ސަފާރީގައި މި ޕޭޖް ހުޅުވާ ← ޝެއާ ބަޓަން ފިތާ ← Add to Home Screen ← Add</p>
+    <button class="btn sec" id="copy">Copy the link</button>
+    <a class="btn" href="../">Play now in the browser</a>
+  </div>
+
+  <div class="card hidden" id="android">
+    <h2>Android app</h2>
+    <p>The download starts by itself. If it doesn't, tap the button. When it's done, open the file and allow installing from this source if your phone asks.</p>
+    <p class="dv">ޑައުންލޯޑް ފަށާނީ އަމިއްލައަށް. ނުފެށިއްޖެނަމަ ތިރީގައިވާ ބަޓަން ފިތާ.</p>
+    <a class="btn" href="../shai-digu.apk" id="apk">Download the Android app</a>
+    <a class="btn sec" href="../">Or play in the browser</a>
+  </div>
+
+  <div class="card hidden" id="other">
+    <h2>Get Kaadu</h2>
+    <p>Open this link on your phone. Android phones get the app; iPhones put Kaadu on the Home Screen. You can also play right here in the browser.</p>
+    <a class="btn" href="../">Play in the browser</a>
+    <a class="btn sec" href="../shai-digu.apk">Android app file</a>
+  </div>
+</main>
+<script>
+const ua = navigator.userAgent, isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1), isAndroid = /Android/.test(ua);
+const inApp = /FBAN|FBAV|FB_IAB|Instagram|Line\/|WhatsApp|Viber|MicroMessenger|Snapchat|TikTok|Telegram|GSA\//.test(ua);
+const show = id => document.getElementById(id).classList.remove("hidden");
+if (isIOS) { show("ios"); if (inApp) show("inapp"); }
+else if (isAndroid) { show("android"); setTimeout(() => { location.href = "../shai-digu.apk"; }, 600); }
+else show("other");
+const SITE = "https://huxsiraj-gif.github.io/shai-digu/";
+document.getElementById("copy").onclick = async e => { try { await navigator.clipboard.writeText(SITE); e.target.textContent = "Link copied — paste it in Safari"; } catch { prompt("Copy this link:", SITE); } };
+</script>
+</body>
+</html>

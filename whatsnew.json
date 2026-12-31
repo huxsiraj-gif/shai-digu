@@ -1,4 +1,9 @@
 {
+ "10.0": {
+  "items": [
+   "Get Kaadu on iPhone: the share link now opens a page with the install steps (an iPhone can't install the Android file), and tells you to open it in Safari if it opened inside WhatsApp or Viber. The welcome screen says Kaadu."
+  ]
+ },
  "9.9": {
   "items": [
    "iPhone: invite notifications. On the Home Screen app, tap Get invite notifications and allow them: you get a notification when a friend invites you to a table, even with Kaadu closed."
