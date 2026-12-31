@@ -1,4 +1,9 @@
 {
+ "10.7": {
+  "items": [
+   "Names: 2 to 12 letters or numbers (English or Dhivehi), with spaces and . - ' _ allowed. The app says what to fix if a name doesn't fit. Names saved before keep working."
+  ]
+ },
  "10.6": {
   "items": [
    "Bondi results: a long name (like Rainbowsncupcake) no longer runs over the Won, Points and Bondibui numbers."
