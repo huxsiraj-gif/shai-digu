@@ -1533,6 +1533,18 @@ button.dg-near{border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #game.dg .dg-digu.ready small{letter-spacing:.1em!important;white-space:nowrap}
 @keyframes dgShine{0%{left:-60%}55%,100%{left:130%}}
 #game.dg .dg-area.diguok .dg-hand .sol-card.in{box-shadow:0 0 0 2px rgba(232,182,69,.9),0 0 16px rgba(232,182,69,.45),0 6px 14px rgba(0,0,0,.4)!important}
+/* 11.3: short sideways screens: the right-hand buttons shrink until all of them fit above the points */
+#game.dg .dg-area.wide.rt1 .dg-ctrl .dg-onecard{width:100%;height:38px;margin:0;border-radius:999px;flex-direction:row;gap:7px}
+#game.dg .dg-area.wide.rt1 .dg-ctrl .dg-onecard small{display:none}
+#game.dg .dg-area.wide.rt1 .dg-ctrl .dg-onecard .oc-ico{position:static;transform:none}
+#game.dg .dg-area.wide.rt1 .dg-ctrl .dg-onecard b{margin:0;font-size:20px}
+#game.dg .dg-area.wide.rt1 .dg-ctrl .dg-onecard::after{border-radius:999px}
+#game.dg .dg-area.wide.rt2 .dg-ctrl{gap:5px!important}
+#game.dg .dg-area.wide.rt2 .dg-ctrl .dg-digu{min-height:42px!important;border-radius:14px!important}
+#game.dg .dg-area.wide.rt2 .dg-ctrl .dg-digu small{display:none}
+#game.dg .dg-area.wide.rt2 .dg-ctrl .dg-btn{min-height:32px!important}
+#game.dg .dg-area.wide.rt3 .dg-ctrl{top:44px!important;gap:4px!important}
+#game.dg .dg-area.wide.rt3 .dg-htot{display:none!important}
 @media (prefers-reduced-motion:reduce){#game.dg .dg-ctrl .dg-onecard::after,#game.dg .dg-digu.ready::after{animation:none;display:none}}
 /* 3.59: main page in the dark style */
 #game.dg .dg-menubox{background:linear-gradient(180deg,#212428,#16181b)!important;border:1px solid rgba(255,255,255,.1)!important}
@@ -2232,7 +2244,7 @@ html.lang-dv #diguRoot .sc-suits{direction:ltr}
 @media (prefers-reduced-motion:reduce){#diguRoot .dg-netnote i{animation:none}}
 /* 5.9 dragging cards: on a turned table the hand runs up the screen, so the phone must not take that drag for scrolling */
 #game.turned .dg-hand,#game.turned .dg-hand .dg-c{touch-action:none}
-#game .dg-hand .dg-c{touch-action:pan-y}
+#game .dg-hand,#game .dg-hand .dg-c{touch-action:none} /* 11.3: the phone never takes a card drag for itself (a slightly slanted drag used to be lost) */
 /* 5.9 dealing, and smooth arranging */
 #diguRoot .dg-hand .sol-card.dealt{animation:dgDeal .5s cubic-bezier(.25,.8,.25,1) var(--dd,0ms) backwards!important}
 @keyframes dgDeal{0%{transform:translate(var(--fx,0px),var(--fy,0px)) scale(.62) rotate(0deg);opacity:0}2%{opacity:1}74%{transform:translateY(var(--y,0px)) rotate(var(--r,0deg)) scaleX(1)}87%{transform:translateY(var(--y,0px)) rotate(var(--r,0deg)) scaleX(.12)}100%{transform:translateY(var(--y,0px)) rotate(var(--r,0deg)) scaleX(1)}}

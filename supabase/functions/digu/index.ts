@@ -225,10 +225,11 @@ function autoStep(s: S, p: number, away: boolean) {
   if (b.digu) { endRound(s, p, b.id); return; }
   throwCard(s, p, b.id); if (away) s.msg = `${nm} is away — played for them`;
 }
-// Out of time: the turn is missed. A card just taken goes straight back to the discard pile, and play moves on.
+// Out of time: the turn is missed. If they had taken a card, another card is thrown for them (never the one they took), and play moves on.
 function missTurn(s: S, p: number) {
   const nm = s.seats[p]!.name;
-  if (s.phase === "throw") { const h = s.hands[p]; throwCard(s, p, s.took ?? h[h.length - 1]); }
+  // 11.3: a card taken from the discard pile is never thrown straight back: the best other card is thrown for them
+  if (s.phase === "throw") { const h = s.hands[p]; throwCard(s, p, bestThrow(h, s.took, [], Math.min(1, ((s as any).tn || 0) / 28.36)).id); }
   else { s.took = null; s.phase = "draw"; s.turn = nextOf(s, p); s.last = Date.now(); s.ev++; }
   s.msg = `${nm} ran out of time — turn missed`;
 }
@@ -961,10 +962,15 @@ Deno.serve(async req => {
         const id = Number(b.card);
         if (s.status !== "play" || s.turn !== me || s.phase !== "throw") throw new Oops("Not your turn to throw");
         if (!s.hands[me].includes(id)) throw new Oops("That card isn't in your hand");
-        if (id === s.took) throw new Oops("You can't throw away the card you just took");
+        if (id === s.took) { // 11.3: taken from the discard pile by mistake: it goes back, and they take again (the turn's clock keeps running)
+          if (a === "digu") throw new Oops("You can't throw away the card you just took");
+          s.hands[me].splice(s.hands[me].indexOf(id), 1); s.disc.push(id); s.picked?.[me]?.pop(); s.took = null; s.phase = "draw"; s.ev++;
+          s.msg = `${seat.name} put ${cname(id)} back on the discard pile`; changed = true;
+        } else {
         if (a === "digu") { if (!isDigu(s.hands[me].filter(x => x !== id))) throw new Oops("Not yet — your 10 cards must make groups of 3 · 3 · 4"); endRound(s, me, id); }
         else throwCard(s, me, id);
         changed = true;
+        }
       }
       else if (a === "next") {
         if (s.game === "bondi") { if (s.b?.over && !s.b.over.final) { bDeal(s); changed = true; } }
