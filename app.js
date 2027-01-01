@@ -1,7 +1,7 @@
 /* Digu: a small host around the game (lib/digu.js).
    It gives the game a toast, full screen (Android app), sideways play, updates and offline use. */
-const APP_VER = "11.4";
-const GAME = { g: "Digu", src: "lib/digu.js", build: 198 }; // g is the game's global name (window.Digu); build must match lib/digu.js
+const APP_VER = "11.5";
+const GAME = { g: "Digu", src: "lib/digu.js", build: 199 }; // g is the game's global name (window.Digu); build must match lib/digu.js
 // The Digu server (Supabase edge function "digu"). The address and publishable key are public by design:
 // the tables are only read and written by the function itself.
 const SB_URL = "https://kxwuhibzlhdfaytufksu.supabase.co", SB_KEY = "sb_publishable_ac1NB_PiDL6bAqJlCjlyyg_A-ijh2SL";
@@ -283,3 +283,24 @@ const ELOG = (() => {
   return add;
 })();
 setInterval(tickClock, 5000); new MutationObserver(() => { if (document.querySelector(".sd-clock:empty")) tickClock(); }).observe(document.body, { childList: true, subtree: true });
+// 11.5: while you play, the phone's screen stays on (it used to go dark and lock mid-game). The screen wake lock where the phone
+// has it; otherwise (the Android app, older iPhones) a tiny silent video plays out of sight, which also keeps the screen on.
+(() => {
+  let lock = null, vid = null, asking = false;
+  const want = () => document.visibilityState === "visible" && !uprightNow();
+  const video = () => { if (vid) return vid; vid = document.createElement("video"); vid.src = "lib/awake.mp4"; vid.muted = true; vid.loop = true; vid.playsInline = true;
+    vid.setAttribute("playsinline", ""); vid.setAttribute("aria-hidden", "true"); vid.style.cssText = "position:fixed;left:-10px;top:-10px;width:1px;height:1px;opacity:0;pointer-events:none"; document.body.append(vid); return vid; };
+  async function sync() {
+    if (want()) {
+      if (lock || asking) return;
+      if (navigator.wakeLock?.request) { asking = true; try { lock = await navigator.wakeLock.request("screen"); lock.addEventListener("release", () => { lock = null; }); asking = false; return; } catch { asking = false; } }
+      const v = video(); if (v.paused) v.play().catch(() => {});
+    } else {
+      if (lock) { const l = lock; lock = null; l.release().catch(() => {}); }
+      if (vid && !vid.paused) vid.pause();
+    }
+  }
+  document.addEventListener("visibilitychange", sync);
+  addEventListener("pointerdown", () => setTimeout(sync, 0), true); // a tap lets the video start where it needs one
+  setInterval(sync, 3000);
+})();
