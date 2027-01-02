@@ -1,4 +1,9 @@
 {
+ "12.5": {
+  "items": [
+   "Dhonthi Job Seeker: search by job title as you type: matching job titles show as suggestions you can tap, jobs whose title matches come first, the typed part is lit up, and it says how many jobs were found."
+  ]
+ },
  "12.4": {
   "items": [
    "Dhonthi Job Seeker: search keeps what you type while new posts load, and the keyboard stays open."
