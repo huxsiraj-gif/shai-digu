@@ -23,7 +23,23 @@ for d in ("lib", "fonts"):
 
 js = open(os.path.join(ROOT, "app.js"), encoding="utf-8").read()
 version = re.search(r'const APP_VER = "([\d.]+)"', js).group(1)
-apk = int(re.search(r"versionCode (\d+)", open(os.path.join(ROOT, "android/build.gradle")).read()).group(1))
+# 12.2: the versionCode of the APK actually published (shai-digu.apk), not build.gradle's: a build.gradle raised ahead of a new
+# APK made every phone offer the same old APK again and again
+def published_apk_code(path):
+    import struct, zipfile
+    d = zipfile.ZipFile(path).read("AndroidManifest.xml")
+    ids, off = [], 8
+    while off < len(d):
+        typ, hsize, size = struct.unpack_from("<HHI", d, off)
+        if typ == 0x0180: ids = list(struct.unpack_from("<%dI" % ((size - 8) // 4), d, off + 8))
+        if typ == 0x0102 and ids:  # a start tag: look for android:versionCode (0x0101021b)
+            count = struct.unpack_from("<H", d, off + 28)[0]
+            for k in range(count):
+                _ns, name, _raw, _sz, _r0, vtype, data = struct.unpack_from("<IIIHBBI", d, off + 36 + 20 * k)
+                if name < len(ids) and ids[name] == 0x0101021B and vtype == 0x10: return data
+        off += size
+    raise SystemExit("no versionCode in " + path)
+apk = published_apk_code(os.path.join(ROOT, "shai-digu.apk"))
 
 files = {}
 for f in FILES:

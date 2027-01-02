@@ -1,4 +1,9 @@
 {
+ "12.2": {
+  "items": [
+   "No more update popups: a new version installs quietly when you're at the menu, and What's new shows once afterwards."
+  ]
+ },
  "12.1": {
   "items": [
    "Updates now install by themselves: when a new version is out, the app updates as soon as you're at the menu (never in the middle of a game)."

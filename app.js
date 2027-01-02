@@ -1,7 +1,7 @@
 /* Digu: a small host around the game (lib/digu.js).
    It gives the game a toast, full screen (Android app), sideways play, updates and offline use. */
-const APP_VER = "12.1";
-const GAME = { g: "Digu", src: "lib/digu.js", build: 205 }; // g is the game's global name (window.Digu); build must match lib/digu.js
+const APP_VER = "12.2";
+const GAME = { g: "Digu", src: "lib/digu.js", build: 206 }; // g is the game's global name (window.Digu); build must match lib/digu.js
 // The Digu server (Supabase edge function "digu"). The address and publishable key are public by design:
 // the tables are only read and written by the function itself.
 const SB_URL = "https://kxwuhibzlhdfaytufksu.supabase.co", SB_KEY = "sb_publishable_ac1NB_PiDL6bAqJlCjlyyg_A-ijh2SL";
@@ -204,7 +204,7 @@ async function checkUpdate(force){
     upShown = j.version;
     const items = notesBetween(w, APP_VER, j.version);
     // 12.1: at the menu (not in a game), the update installs by itself; in a game it waits for the menu
-    if (!(inAndroidApp && j.minApk > apkCode())) { autoUpd = j.version; if (atMenu()) { toast(`Updating to ${j.version}…`); updateNow(j.version); return; } }
+    if (!(inAndroidApp && j.minApk > apkCode())) { autoUpd = j.version; if (atMenu()) { toast(`Updating to ${j.version}…`); updateNow(j.version); } return; } // 12.1: no popup: it installs at the menu
     // An app older than this release's minApk can't run it: only a new Android app helps.
     const needApk = inAndroidApp && j.minApk > apkCode();
     popup(needApk
@@ -216,16 +216,15 @@ async function checkUpdate(force){
 function apkCode(){ const v = apkVer(); return { "1.0": 1, "1.1": 2, "1.2": 3 }[v] || (v ? 3 + Math.round((parseFloat(v) - 1.2) * 10) : 0); }
 function downloadApk(url){ const a = document.createElement("a"); a.href = url; a.target = "_blank"; a.rel = "noopener"; document.body.appendChild(a); a.click(); a.remove(); }
 // Called by the Android app once it has downloaded a new version by itself.
-window.__appUpdated = v => { upShown = v; if (atMenu()) { toast(`Updating to ${v}…`); setTimeout(() => location.reload(), 600); return; } autoUpd = v; // 12.1: at the menu it restarts by itself
- fetch("whatsnew.json?t=" + Date.now()).then(r => r.json()).catch(() => ({})).then(w =>
-  popup({ kick: "Update ready", title: `Digu ${v} is ready`, items: notesBetween(w, APP_VER, v), goText: "Restart now", go: () => location.reload() })); };
+window.__appUpdated = v => { upShown = v; autoUpd = v; }; // 12.1: no popup: it restarts into the new version at the menu (What's new then shows once)
 // Called by the Android app when a newer APK exists: shown once per APK, and only if a release since this app needs it.
 window.__apkUpdate = async (url, v) => {
-  if (pref("apkNotice", "") === v) return;
+  const key = String(url).replace(/.*[?&]v=/, "apk"); // 12.2: once per Android app (its versionCode), not once per web version
+  if (pref("apkNotice", "") === key || pref("apkNotice", "") === v) return;
   let w = {}; try { w = await (await fetch(SITE + "whatsnew.json?t=" + Date.now(), { cache: "no-store" })).json(); } catch {}
   const since = Object.keys(w).filter(x => newerVer(x, apkVer() || "1.0") && w[x].apk);
   if (!since.length) return; // nothing in the Android app itself has changed for this phone
-  setPref("apkNotice", v);
+  setPref("apkNotice", key);
   popup({ kick: "New Android app", title: "Install the new Android app", items: since.sort((x, y) => newerVer(x, y) ? -1 : 1).flatMap(x => w[x].items).slice(0, 4),
     goText: "Download", go: () => downloadApk(url) });
 };
