@@ -1,7 +1,7 @@
 /* Digu: a small host around the game (lib/digu.js).
    It gives the game a toast, full screen (Android app), sideways play, updates and offline use. */
-const APP_VER = "12.0";
-const GAME = { g: "Digu", src: "lib/digu.js", build: 204 }; // g is the game's global name (window.Digu); build must match lib/digu.js
+const APP_VER = "12.1";
+const GAME = { g: "Digu", src: "lib/digu.js", build: 205 }; // g is the game's global name (window.Digu); build must match lib/digu.js
 // The Digu server (Supabase edge function "digu"). The address and publishable key are public by design:
 // the tables are only read and written by the function itself.
 const SB_URL = "https://kxwuhibzlhdfaytufksu.supabase.co", SB_KEY = "sb_publishable_ac1NB_PiDL6bAqJlCjlyyg_A-ijh2SL";
@@ -142,7 +142,7 @@ async function start(){
   }
   window.Digu.show(root, opts);
   hideSplash();
-  setTimeout(async () => { if (!(await showWhatsNew())) checkUpdate(true); }, 3200); // after the load screen
+  setTimeout(async () => { if (!(await showWhatsNew())) checkUpdate(true); else setTimeout(() => checkUpdate(true), 20000); }, 3200); // after the load screen (12.1: after What's new too)
 }
 // Remember full screen as the player leaves it.
 root.addEventListener("click", e => { if (e.target.closest("[data-dg=full]")) setTimeout(() => setPref("full", fsOn ? "on" : "off"), 0); }, true);
@@ -186,7 +186,10 @@ function updateNow(target){
   if (appBridge?.refresh) { try { appBridge.refresh(); return; } catch {} }
   navigator.serviceWorker?.getRegistration().then(r => r?.update()).catch(() => {}).finally(() => setTimeout(() => location.reload(), 400));
 }
-let upAt = 0, upShown = "";
+let upAt = 0, upShown = "", autoUpd = "";
+// 12.1: the player is at the menu (or the load screen), not playing or at a table: a safe moment to update
+const atMenu = () => !!root.querySelector(".dg-menu:not(.hidden)") && !root.querySelector(".dg-online:not(.hidden), .bd-screen:not(.hidden)") && !window.Digu?.busy?.();
+setInterval(() => { if (autoUpd && atMenu() && document.visibilityState === "visible" && $("#pop").classList.contains("hidden")) { const v = autoUpd; autoUpd = ""; toast(`Updating to ${v}…`); updateNow(v); } }, 4000);
 async function checkUpdate(force){
   if (!navigator.onLine || (!force && Date.now() - upAt < 2 * 60 * 1000)) return;
   upAt = Date.now();
@@ -200,6 +203,8 @@ async function checkUpdate(force){
     if (tried?.v === j.version && Date.now() - tried.at < 3 * 60 * 1000) { upShown = j.version; setPref("updTry", null); toast("The update isn't ready yet. Try again in a few minutes."); setTimeout(() => { upShown = ""; }, 3 * 60 * 1000); return; }
     upShown = j.version;
     const items = notesBetween(w, APP_VER, j.version);
+    // 12.1: at the menu (not in a game), the update installs by itself; in a game it waits for the menu
+    if (!(inAndroidApp && j.minApk > apkCode())) { autoUpd = j.version; if (atMenu()) { toast(`Updating to ${j.version}…`); updateNow(j.version); return; } }
     // An app older than this release's minApk can't run it: only a new Android app helps.
     const needApk = inAndroidApp && j.minApk > apkCode();
     popup(needApk
@@ -211,7 +216,8 @@ async function checkUpdate(force){
 function apkCode(){ const v = apkVer(); return { "1.0": 1, "1.1": 2, "1.2": 3 }[v] || (v ? 3 + Math.round((parseFloat(v) - 1.2) * 10) : 0); }
 function downloadApk(url){ const a = document.createElement("a"); a.href = url; a.target = "_blank"; a.rel = "noopener"; document.body.appendChild(a); a.click(); a.remove(); }
 // Called by the Android app once it has downloaded a new version by itself.
-window.__appUpdated = v => { upShown = v; fetch("whatsnew.json?t=" + Date.now()).then(r => r.json()).catch(() => ({})).then(w =>
+window.__appUpdated = v => { upShown = v; if (atMenu()) { toast(`Updating to ${v}…`); setTimeout(() => location.reload(), 600); return; } autoUpd = v; // 12.1: at the menu it restarts by itself
+ fetch("whatsnew.json?t=" + Date.now()).then(r => r.json()).catch(() => ({})).then(w =>
   popup({ kick: "Update ready", title: `Digu ${v} is ready`, items: notesBetween(w, APP_VER, v), goText: "Restart now", go: () => location.reload() })); };
 // Called by the Android app when a newer APK exists: shown once per APK, and only if a release since this app needs it.
 window.__apkUpdate = async (url, v) => {
@@ -236,6 +242,7 @@ async function showWhatsNew(){
   return true;
 }
 document.addEventListener("visibilitychange", () => { if (!document.hidden) checkUpdate(); });
+setInterval(() => { if (!document.hidden) checkUpdate(true); }, 10 * 60 * 1000); // 12.1: an app left open for hours still finds new versions
 
 // Android app 1.3+: give it your friends profile so it can check for invites while the game is closed.
 let profSent = null;

@@ -1,4 +1,9 @@
 {
+ "12.1": {
+  "items": [
+   "Updates now install by themselves: when a new version is out, the app updates as soon as you're at the menu (never in the middle of a game)."
+  ]
+ },
  "12.0": {
   "items": [
    "Dhonthi Job Seeker: top matches in this order: ticketing and reservation agents, airport jobs in that field (check-in, passenger service, counters) at Velana International Airport, admin jobs in government offices, then HR assistants.",
