@@ -46,7 +46,11 @@ for f in FILES:
     data = open(os.path.join(ROOT, f), "rb").read()
     files[f] = {"sha256": hashlib.sha256(data).hexdigest(), "size": len(data)}
 
-out = {"version": version, "apk": apk, "minApk": MIN_APK,
+# 12.5: "apk" tells phones with an older Android app to download the new one. Older apps asked again with every web release
+# (so players downloaded the same file again and again), and web releases never need a new APK (minApk stays 1): so it is 0,
+# and no phone is asked. Set OFFER_APK = True for a release whose Android code really changed (and raise MIN_APK then too).
+OFFER_APK = False
+out = {"version": version, "apk": apk if OFFER_APK else 0, "minApk": MIN_APK,
        "apkUrl": f"https://huxsiraj-gif.github.io/shai-digu/shai-digu.apk?v={apk}", "files": files}  # ?v= so phones never reopen an older download
 with open(os.path.join(ROOT, "version.json"), "w") as fh:
     json.dump(out, fh, indent=1)
