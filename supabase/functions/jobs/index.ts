@@ -150,7 +150,7 @@ async function xRefresh(until: number) {
   if (!mc.length && !js.length) return;
   const list: XJob[] = found.map(j => { const o = old.get(j.u); return o && (o.dl != null || o.at != null) ? { ...o, t: j.t, o: j.o, st: j.st ?? o.st } : j; });
   const todo = list.map((j, i) => [j, i] as const).filter(([j]) => j.dl == null && j.at == null);
-  const save = async (done: boolean) => { xmem = { at: done ? Date.now() : Date.now() - 540000, list }; xmemAt = Date.now(); await db.from("digu_config").upsert({ k: "xjobs", v: xmem }); }; // not done: the next look carries on within a minute or so
+  const save = async (done: boolean) => { const now = Date.now(); xmem = { at: done ? now : now - 2700000 + 60000, list: list.filter(j => j.dl == null || j.dl > now) }; xmemAt = now; await db.from("digu_config").upsert({ k: "xjobs", v: xmem }); }; // 12.0: past their deadline: deleted // not done: the next look carries on within a minute or so
   await save(!todo.length);
   for (let i = 0; i < todo.length && Date.now() < until; i += 6) { // saved as it goes: a server can stop at any time
     await Promise.all(todo.slice(i, i + 6).map(async ([j, k]) => { list[k] = await xDetail(j).catch(() => j); }));
@@ -158,15 +158,15 @@ async function xRefresh(until: number) {
   }
 }
 async function xJobs(fresh: boolean) {
-  if (!xmem || Date.now() - xmemAt > 300000) { const { data } = await db.from("digu_config").select("v").eq("k", "xjobs").maybeSingle(); if (data?.v) { xmem = data.v as typeof xmem; xmemAt = Date.now(); } }
-  if (!xbusy && (!xmem || Date.now() - xmem.at > (fresh ? 600000 : 2700000))) { // every 45 minutes, or 10 when someone opens the card
+  if (!xmem || Date.now() - xmemAt > (fresh ? 30000 : 300000)) { const { data } = await db.from("digu_config").select("v").eq("k", "xjobs").maybeSingle(); if (data?.v) { xmem = data.v as typeof xmem; xmemAt = Date.now(); } }
+  if (!xbusy && (!xmem || Date.now() - xmem.at > (fresh ? 120000 : 2700000))) { // every 45 minutes, and each time someone opens the card (at most every 2 minutes)
     xbusy = true;
-    if (xmem) await db.from("digu_config").upsert({ k: "xjobs", v: { ...xmem, at: Date.now() - (fresh ? 600000 : 2700000) + 120000 } }); // other servers wait 2 minutes meanwhile
+    if (xmem) await db.from("digu_config").upsert({ k: "xjobs", v: { ...xmem, at: Date.now() - (fresh ? 120000 : 2700000) + 90000 } }); // other servers wait a moment meanwhile
     const run = xRefresh(Date.now() + (xmem ? 40000 : 14000)).catch(() => {}).finally(() => { xbusy = false; });
-    if (!xmem) await run; else (globalThis as any).EdgeRuntime?.waitUntil?.(run);
+    if (!xmem) await run; else { (globalThis as any).EdgeRuntime?.waitUntil?.(run); if (fresh) await Promise.race([run, new Promise(r => setTimeout(r, 8000))]); } // opened: new posts show now (up to 8 s), the rest right after
   }
   const now = Date.now();
-  return (xmem?.list || []).filter(j => j.dl != null ? j.dl > now : j.at != null ? now - j.at < 30 * 86400000 : false).map(({ pl: _pl, ...j }) => j);
+  return (xmem?.list || []).filter(j => j.dl != null ? j.dl > now : j.at != null ? now - j.at < 30 * 86400000 : false).map(({ pl, ...j }) => /hulhul/i.test(pl || "") ? { ...j, pl: "Hulhule" } : j); // 11.9: Hulhulé, the airport island, is told (a top match)
 }
 let det: Record<string, Det> = {}, detAt = 0;
 let mem: { at: number; list: Job[] } | null = null, memAt = 0, busy = false;
@@ -188,12 +188,12 @@ async function jobs(fresh = false) {
   if (fresh && mem?.list.length && !busy && Date.now() - quickAt > 120000) {
     quickAt = Date.now();
     try {
-      const now = Date.now(), known = new Set(mem.list.map(j => j.u));
+      const now = Date.now(), live = mem.list.filter(j => gzOpen(j, now)), known = new Set(mem.list.map(j => j.u));
       const add = (await Promise.all([1, 2].map(p => gzFetch(p).catch(() => [] as Job[])))).flat().filter(j => !known.has(j.u) && gzOpen(j, now));
-      if (add.length) {
-        const seen = new Set<string>(); mem = { at: mem.at, list: [...add, ...mem.list].filter(j => !seen.has(j.u) && !!seen.add(j.u)) }; memAt = Date.now();
+      if (add.length || live.length < mem.list.length) { // 12.0: new posts are added, and posts past their deadline are deleted (with what was read from them)
+        const seen = new Set<string>(); mem = { at: mem.at, list: [...add, ...live].filter(j => !seen.has(j.u) && !!seen.add(j.u)) }; memAt = Date.now();
         await db.from("digu_config").upsert({ k: "jobs", v: mem });
-        busy = true; try { det = await gzDetails(mem.list, det, Date.now() + 10000); detAt = Date.now(); } finally { busy = false; }
+        busy = true; try { det = await gzDetails(mem.list, det, Date.now() + (add.length ? 10000 : 0)); detAt = Date.now(); } finally { busy = false; }
       }
     } catch { /* the 3-hourly refresh still runs */ }
   }
