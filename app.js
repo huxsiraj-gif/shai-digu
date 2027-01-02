@@ -1,7 +1,7 @@
 /* Digu: a small host around the game (lib/digu.js).
    It gives the game a toast, full screen (Android app), sideways play, updates and offline use. */
-const APP_VER = "12.5";
-const GAME = { g: "Digu", src: "lib/digu.js", build: 209 }; // g is the game's global name (window.Digu); build must match lib/digu.js
+const APP_VER = "12.6";
+const GAME = { g: "Digu", src: "lib/digu.js", build: 210 }; // g is the game's global name (window.Digu); build must match lib/digu.js
 // The Digu server (Supabase edge function "digu"). The address and publishable key are public by design:
 // the tables are only read and written by the function itself.
 const SB_URL = "https://kxwuhibzlhdfaytufksu.supabase.co", SB_KEY = "sb_publishable_ac1NB_PiDL6bAqJlCjlyyg_A-ijh2SL";
@@ -204,9 +204,9 @@ async function checkUpdate(force){
     upShown = j.version;
     const items = notesBetween(w, APP_VER, j.version);
     // 12.1: at the menu (not in a game), the update installs by itself; in a game it waits for the menu
-    if (!(inAndroidApp && j.minApk > apkCode())) { autoUpd = j.version; if (atMenu()) { toast(`Updating to ${j.version}…`); updateNow(j.version); } return; } // 12.1: no popup: it installs at the menu
+    const needApk = inAndroidApp && j.minApk > 1 && apkCode() > 0 && j.minApk > apkCode(); // 12.6: never when the app's version can't be read
+    if (!needApk) { autoUpd = j.version; if (atMenu()) { toast(`Updating to ${j.version}…`); updateNow(j.version); } return; } // 12.1: no popup: it installs at the menu
     // An app older than this release's minApk can't run it: only a new Android app helps.
-    const needApk = inAndroidApp && j.minApk > apkCode();
     popup(needApk
       ? { kick: "Update available", title: `Digu ${j.version} needs the new Android app`, items, goText: "Download", go: () => downloadApk(j.apkUrl) }
       : { kick: "Update available", title: `Digu ${j.version} is ready`, items, goText: "Update now", go: () => updateNow(j.version) });
