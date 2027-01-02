@@ -1,4 +1,12 @@
 {
+ "11.6": {
+  "items": [
+   "Digu is easier to play: throw a card by tapping it twice, or by pushing it up towards the table.",
+   "Digu: tap any card to pick it, then move it left or right with the arrows above it, at any time, even while others play.",
+   "Digu follows your pattern: a card you take goes beside the cards it fits with (the same number, or the same suit in a row). Groups also puts your almost-groups together.",
+   "Digu with friends: taking from the discard pile and throwing show at once, and a tap is never lost while the table updates. Tapping again and again does no harm."
+  ]
+ },
  "11.5": {
   "items": [
    "Digu: moving cards in your hand is easier: a card now lands exactly where you drop it, right to the first or last place, and a short move of one place works too.",

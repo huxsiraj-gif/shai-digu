@@ -2254,6 +2254,19 @@ html.lang-dv #diguRoot .sc-suits{direction:ltr}
 #diguRoot .dg-fly{position:absolute;z-index:1700;width:30px;height:42px;border-radius:5px;background:repeating-linear-gradient(135deg,#1f5e3f 0 4px,#184c33 4px 8px);border:1.5px solid #e3b24c;box-shadow:0 2px 5px rgba(0,0,0,.35);pointer-events:none}
 #diguRoot .dg-hand.dragging .sol-card:not(.drag){transition:margin-left .17s cubic-bezier(.2,.8,.2,1)!important}
 #diguRoot .dg-hand .sol-card.drag{transform:translate(var(--dx,0px),calc(-24px + var(--dy,0px))) scale(1.07) rotate(0deg)!important}
+/* 11.6: the pack and the discard pile give way under your finger, so a tap is felt at once */
+#diguRoot .dg-slot{transition:transform .08s ease}#diguRoot .dg-slot.can:active{transform:scale(.94)}
+#diguRoot .dg-ctrl .dg-btn:not(:disabled):active{transform:scale(.96)}
+#diguRoot .dg-slot.taking{animation:dgTaking .5s ease-in-out infinite alternate}
+@keyframes dgTaking{from{transform:scale(.95)}to{transform:scale(1.02) translateY(-3px)}}
+/* 11.6: arrows above the picked card move it one place left or right */
+#diguRoot .dg-hand{position:relative}
+#diguRoot .dg-mvbar{position:absolute;z-index:40;display:flex;gap:10px;transform:translate(-50%,calc(-100% - 34px));pointer-events:none}
+#diguRoot .dg-mvbar button{pointer-events:auto;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;padding:0;border:1.5px solid rgba(243,201,92,.7);background:rgba(20,22,26,.92);color:#f6d77d;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.45)}
+#diguRoot .dg-mvbar button svg{width:22px;height:22px}
+#diguRoot .dg-mvbar button:disabled{opacity:.3}
+#diguRoot .dg-mvbar button:active{background:#f3c95c;color:#2b1d12}
+#diguRoot .dg-hand .sol-card.drag.throwgo{box-shadow:0 0 0 3px #f3c95c,0 0 30px rgba(243,201,92,.8),0 18px 30px rgba(0,0,0,.5)!important} /* 11.6: let go now and it is thrown */
 @media (prefers-reduced-motion:reduce){#diguRoot .dg-hand .sol-card.dealt{animation:none!important}}
 /* 6.0 the Bondi deal */
 #game .bd-hand .sol-card.dealt{animation:dgDeal .5s cubic-bezier(.25,.8,.25,1) var(--dd,0ms) backwards!important}
