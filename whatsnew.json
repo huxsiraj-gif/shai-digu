@@ -1,4 +1,11 @@
 {
+ "11.7": {
+  "items": [
+   "Dhonthi Job Seeker: To read, Read and All, with counts (like 5 of 116 read). A job you read moves to Read, and Done moves it there without opening it.",
+   "Dhonthi Job Seeker: opening the card checks the gazette for new posts at once, and says when the list was last updated.",
+   "Dhonthi Job Seeker: posts whose deadline has passed are taken off the list by themselves, pinned ones too."
+  ]
+ },
  "11.6": {
   "items": [
    "Digu is easier to play: throw a card by tapping it twice, or by pushing it up towards the table.",

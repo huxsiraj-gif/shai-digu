@@ -1,7 +1,7 @@
 // Kaadu: open job vacancies from the Maldives Government Gazette (gazette.gov.mv).
 // The gazette's public list of job announcements is read at most every 3 hours (newest first, until the pages hold no open jobs)
 // and kept in digu_config (k = "jobs"); phones get only the jobs whose deadline hasn't passed, each linking to its page on the gazette.
-//   POST {} → { at, pending, jobs: [{ t: title, o: office, u: link, dl: deadline ms | null, at: posted ms | null, a: [[file name, file link]] }] }
+//   POST { fresh? } → { at, checked, pending, jobs: [{ t: title, o: office, u: link, dl: deadline ms | null, at: posted ms | null, a: [[file name, file link]] }] }
 // Only jobs in the Malé area are sent (Malé, Hulhumalé, Villimalé, Hulhulé, Thilafushi, Gulhifalhu): each notice is read once for its
 // place of work ("ވަޒީފާ އަދާކުރަން ޖެހޭ ތަން", or the notice's own words) and its attachments; pending counts notices not read yet.
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -104,8 +104,9 @@ async function gzRefresh() {
 }
 let det: Record<string, Det> = {}, detAt = 0;
 let mem: { at: number; list: Job[] } | null = null, memAt = 0, busy = false;
-async function jobs() {
-  if (!mem || Date.now() - memAt > 300000) {
+let quickAt = 0;
+async function jobs(fresh = false) {
+  if (!mem || Date.now() - memAt > (fresh ? 60000 : 300000)) {
     const [{ data }, { data: dd }] = await Promise.all([db.from("digu_config").select("v").eq("k", "jobs").maybeSingle(), db.from("digu_config").select("v").eq("k", "jobd").maybeSingle()]);
     if (data?.v) { mem = data.v as { at: number; list: Job[] }; memAt = Date.now(); } if (dd?.v) det = dd.v as Record<string, Det>;
   }
@@ -117,6 +118,19 @@ async function jobs() {
     busy = true; detAt = Date.now(); const run = gzDetails(mem.list, det, Date.now() + (none ? 12000 : 45000)).then(d => { det = d; detAt = Date.now(); }).catch(() => {}).finally(() => { busy = false; });
     if (none) await run; else (globalThis as any).EdgeRuntime?.waitUntil?.(run);
   }
+  // 11.7: the card was just opened: look at the gazette's first pages for posts that are new since the last look (at most every 2 minutes)
+  if (fresh && mem?.list.length && !busy && Date.now() - quickAt > 120000) {
+    quickAt = Date.now();
+    try {
+      const now = Date.now(), known = new Set(mem.list.map(j => j.u));
+      const add = (await Promise.all([1, 2].map(p => gzFetch(p).catch(() => [] as Job[])))).flat().filter(j => !known.has(j.u) && gzOpen(j, now));
+      if (add.length) {
+        const seen = new Set<string>(); mem = { at: mem.at, list: [...add, ...mem.list].filter(j => !seen.has(j.u) && !!seen.add(j.u)) }; memAt = Date.now();
+        await db.from("digu_config").upsert({ k: "jobs", v: mem });
+        busy = true; try { det = await gzDetails(mem.list, det, Date.now() + 10000); detAt = Date.now(); } finally { busy = false; }
+      }
+    } catch { /* the 3-hourly refresh still runs */ }
+  }
   if ((!mem || Date.now() - mem.at > GZ_EVERY) && !busy) {
     busy = true;
     if (mem?.list.length) await db.from("digu_config").upsert({ k: "jobs", v: { at: Date.now() - GZ_EVERY + 300000, list: mem.list } }); // other servers wait 5 minutes meanwhile
@@ -125,11 +139,12 @@ async function jobs() {
   }
   const now = Date.now();
   const open = (mem?.list || []).filter(j => gzOpen(j, now));
-  return { at: mem?.at || now, pending: open.filter(j => !ok(jobId(j.u))).length,
+  return { at: mem?.at || now, checked: Math.max(quickAt, mem?.at || 0), pending: open.filter(j => !ok(jobId(j.u))).length,
     jobs: open.filter(j => ok(jobId(j.u)) && det[jobId(j.u)].m === 1).map(j => { const x = det[jobId(j.u)]; const d = x.d ? cleanPost(x.d) : ""; return { ...j, a: x.a, ...(d ? { d } : {}), ...(x.s ? { s: x.s } : {}) }; }).sort((a, b) => (b.at ?? 0) - (a.at ?? 0) || +jobId(b.u) - +jobId(a.u)) }; // newest posts first
 }
 
 Deno.serve(async req => {
   if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
-  try { return json(await jobs()); } catch (e) { return json({ error: e instanceof Error ? e.message : "Something went wrong" }, 500); }
+  let fresh = false; try { fresh = !!(await req.json())?.fresh; } catch { /* no body */ }
+  try { return json(await jobs(fresh)); } catch (e) { return json({ error: e instanceof Error ? e.message : "Something went wrong" }, 500); }
 });
