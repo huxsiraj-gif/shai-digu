@@ -1,4 +1,9 @@
 {
+ "12.7": {
+  "items": [
+   "Dhonthi Job Seeker syncs with the job sites every 2 hours instead of each time you open it: opening it in between shows your list at once."
+  ]
+ },
  "12.6": {
   "items": [
    "The Android app never asks to download itself again, and Dhonthi Job Seeker's search starts empty each time you open it."

@@ -1,5 +1,5 @@
 // Kaadu: open job vacancies from the Maldives Government Gazette (gazette.gov.mv), and (11.8) MyCareer and Jobsicle.
-// The gazette's public list of job announcements is read at most every 3 hours (newest first, until the pages hold no open jobs)
+// The gazette's public list of job announcements is read at most every 2 hours (newest first, until the pages hold no open jobs)
 // and kept in digu_config (k = "jobs"); phones get only the jobs whose deadline hasn't passed, each linking to its page on the gazette.
 //   POST { fresh? } → { at, checked, pending, jobs: [{ t: title, o: office, u: link, dl: deadline ms | null, at: posted ms | null, a: [[file name, file link]] }] }
 // Only jobs in the Malé area are sent (Malé, Hulhumalé, Villimalé, Hulhulé, Thilafushi, Gulhifalhu): each notice is read once for its
@@ -11,7 +11,7 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 
 type Job = { t: string; o: string; u: string; dl: number | null; at: number | null };
-const GZ_LIST = "https://www.gazette.gov.mv/iulaan?type=vazeefaa", GZ_EVERY = 3 * 3600000, MV = 5 * 3600000; // Maldives time: UTC+5
+const GZ_LIST = "https://www.gazette.gov.mv/iulaan?type=vazeefaa", GZ_EVERY = 2 * 3600000, MV = 5 * 3600000; // Maldives time: UTC+5
 const GZ_MON: Record<string, number> = { "ޖަނ": 0, "ފެބ": 1, "މާރ": 2, "މާޗ": 2, "އެޕ": 3, "އޭޕ": 3, "މެއ": 4, "ޖޫނ": 5, "ޖުލ": 6, "އޮގ": 7, "ސެޕ": 8, "އޮކ": 9, "ނޮވ": 10, "ޑިސ": 11 };
 function gzDate(s: string | undefined) { // "07 ޖަނަވަރީ 2027 14:00" (Maldives time) → ms, or null
   const m = /(\d{1,2})\s+(\S+)\s+(\d{4})(?:\s+(\d{1,2}):(\d{2}))?/.exec(s || ""); if (!m) return null;
@@ -150,7 +150,7 @@ async function xRefresh(until: number) {
   if (!mc.length && !js.length) return;
   const list: XJob[] = found.map(j => { const o = old.get(j.u); return o && (o.dl != null || o.at != null) ? { ...o, t: j.t, o: j.o, st: j.st ?? o.st } : j; });
   const todo = list.map((j, i) => [j, i] as const).filter(([j]) => j.dl == null && j.at == null);
-  const save = async (done: boolean) => { const now = Date.now(); xmem = { at: done ? now : now - 2700000 + 60000, list: list.filter(j => j.dl == null || j.dl > now) }; xmemAt = now; await db.from("digu_config").upsert({ k: "xjobs", v: xmem }); }; // 12.0: past their deadline: deleted // not done: the next look carries on within a minute or so
+  const save = async (done: boolean) => { const now = Date.now(); xmem = { at: done ? now : now - 7200000 + 60000, list: list.filter(j => j.dl == null || j.dl > now) }; xmemAt = now; await db.from("digu_config").upsert({ k: "xjobs", v: xmem }); }; // 12.0: past their deadline: deleted // not done: the next look carries on within a minute or so
   await save(!todo.length);
   for (let i = 0; i < todo.length && Date.now() < until; i += 6) { // saved as it goes: a server can stop at any time
     await Promise.all(todo.slice(i, i + 6).map(async ([j, k]) => { list[k] = await xDetail(j).catch(() => j); }));
@@ -159,9 +159,9 @@ async function xRefresh(until: number) {
 }
 async function xJobs(fresh: boolean) {
   if (!xmem || Date.now() - xmemAt > (fresh ? 30000 : 300000)) { const { data } = await db.from("digu_config").select("v").eq("k", "xjobs").maybeSingle(); if (data?.v) { xmem = data.v as typeof xmem; xmemAt = Date.now(); } }
-  if (!xbusy && (!xmem || Date.now() - xmem.at > (fresh ? 120000 : 2700000))) { // every 45 minutes, and each time someone opens the card (at most every 2 minutes)
+  if (!xbusy && (!xmem || Date.now() - xmem.at > (fresh ? 120000 : 7200000))) { // every 2 hours (12.7), and when a phone asks for a sync (each phone at most every 2 hours)
     xbusy = true;
-    if (xmem) await db.from("digu_config").upsert({ k: "xjobs", v: { ...xmem, at: Date.now() - (fresh ? 120000 : 2700000) + 90000 } }); // other servers wait a moment meanwhile
+    if (xmem) await db.from("digu_config").upsert({ k: "xjobs", v: { ...xmem, at: Date.now() - (fresh ? 120000 : 7200000) + 90000 } }); // other servers wait a moment meanwhile
     const run = xRefresh(Date.now() + (xmem ? 40000 : 14000)).catch(() => {}).finally(() => { xbusy = false; });
     if (!xmem) await run; else { (globalThis as any).EdgeRuntime?.waitUntil?.(run); if (fresh) await Promise.race([run, new Promise(r => setTimeout(r, 8000))]); } // opened: new posts show now (up to 8 s), the rest right after
   }
