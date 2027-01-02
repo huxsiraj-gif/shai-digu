@@ -1,4 +1,4 @@
-// Kaadu: open job vacancies from the Maldives Government Gazette (gazette.gov.mv).
+// Kaadu: open job vacancies from the Maldives Government Gazette (gazette.gov.mv), and (11.8) MyCareer and Jobsicle.
 // The gazette's public list of job announcements is read at most every 3 hours (newest first, until the pages hold no open jobs)
 // and kept in digu_config (k = "jobs"); phones get only the jobs whose deadline hasn't passed, each linking to its page on the gazette.
 //   POST { fresh? } → { at, checked, pending, jobs: [{ t: title, o: office, u: link, dl: deadline ms | null, at: posted ms | null, a: [[file name, file link]] }] }
@@ -102,6 +102,72 @@ async function gzRefresh() {
   det = await gzDetails(list, (data?.v || {}) as Record<string, Det>, now + 45000); detAt = Date.now();
   return list;
 }
+// ---- 11.8: more open jobs in the Malé area from MyCareer (mycareer.gov.mv, the government's National Careers Service) and Jobsicle (jobsicle.mv) ----
+// Only what a search listing shows: the title, employer, salary, place and dates, each linking to the job's own page there. Kept in digu_config k = "xjobs".
+type XJob = Job & { src: "mycareer" | "jobsicle"; st?: string; pl?: string };
+const HDR = { "User-Agent": "Mozilla/5.0 (compatible; KaaduApp/1.0; +https://huxsiraj-gif.github.io/shai-digu/)", "Accept-Language": "en" };
+const EN_MON: Record<string, number> = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
+const enDate = (s: string | undefined) => { const m = /(\d{1,2})\s+([A-Za-z]{3})[a-z]*\.?\s+(\d{4})/.exec(s || ""); const mon = m ? EN_MON[m[2].toLowerCase()] : undefined; return m && mon != null ? Date.UTC(+m[3], mon, +m[1], 23, 59) - MV : null; };
+// the Malé area, as these sites write it: "Male' City, Hulhumale'", "Male'", "Hulhumale", "Vilimale" (never "Male' Atoll", an atoll of resorts and islands)
+const maleX = (p: string) => !/atoll/i.test(p) && (/\b(Male'?\s*City|Hulhumal[eé]|Vilimal[eé]|Villimal[eé]|Villingili|Hulhul[eé]|Thilafushi|Gulhifalhu)\b/i.test(p) || /^\s*Mal[eé]'?\s*$/i.test(p));
+const getText = async (u: string) => { const r = await fetch(u, { headers: HDR, signal: AbortSignal.timeout(15000) }); if (!r.ok) throw new Error(u + " " + r.status); return await r.text(); };
+function mcCards(h: string): XJob[] {
+  return [...h.matchAll(/<a href="(https:\/\/mycareer\.gov\.mv\/en\/jobs\/[^"]+)" class="text-decoration-none custom-card-link">([\s\S]*?)<\/a>/g)].map(([, u, c]) => {
+    const t = /<h5 class="mb-0">([\s\S]*?)<\/h5>/.exec(c), o = /<small class="text-muted text-uppercase">([\s\S]*?)<\/small>/.exec(c);
+    const sal = /<p class="mb-1 fw-medium">([\s\S]*?)<\/p>/.exec(c), pl = /fa-location-dot"><\/i>\s*([\s\S]*?)\s*<\/div>/.exec(c);
+    return { src: "mycareer" as const, t: unEnt(t?.[1] || "").slice(0, 160), o: unEnt(o?.[1] || "").slice(0, 120), u, dl: null, at: null, st: sal ? unEnt(sal[1]).slice(0, 60) : undefined, pl: pl ? unEnt(pl[1]) : "" };
+  }).filter(j => j.t);
+}
+function jsCards(h: string): XJob[] {
+  return [...h.matchAll(/<a\s+href="(https:\/\/jobsicle\.mv\/job\/[^"]+)"\s+wire:navigate\s+wire:key="job-card-[^"]*"([\s\S]*?)<\/a>/g)].map(([, u, c]) => {
+    const t = /<div class="truncate[^"]*">\s*([\s\S]*?)\s*<\/div>/.exec(c), o = /<span class="text-public-ink-soft">([\s\S]*?)<\/span>/.exec(c);
+    const pl = /<circle cx="12" cy="10" r="3"\/>\s*<\/svg>\s*([^<]+?)\s*<\/span>/.exec(c);
+    return { src: "jobsicle" as const, t: unEnt(t?.[1] || "").slice(0, 160), o: unEnt(o?.[1] || "").slice(0, 120), u, dl: null, at: null, pl: pl ? unEnt(pl[1]) : "" };
+  }).filter(j => j.t);
+}
+async function pages(url: (p: number) => string, parse: (h: string) => XJob[], max: number) { // four pages at a time, until a page is empty
+  const out: XJob[] = [];
+  for (let p = 1; p <= max; p += 4) {
+    const got = await Promise.all([p, p + 1, p + 2, p + 3].filter(q => q <= max).map(q => getText(url(q)).then(parse).catch(() => null)));
+    let end = false; for (const l of got) { if (l == null) continue; if (!l.length) { end = true; break; } out.push(...l); } if (end) break;
+  }
+  const seen = new Set<string>(); return out.filter(j => !seen.has(j.u) && !!seen.add(j.u));
+}
+async function xDetail(j: XJob): Promise<XJob> { // the closing date (and for Jobsicle the salary and when it was posted) from the job's own page
+  const t = txt(await getText(j.u));
+  if (j.src === "mycareer") return { ...j, dl: enDate(/Expiry Date\s+(\d{1,2}\s+\w+\s+\d{4})/.exec(t)?.[1]), at: enDate(/Published Date\s+(\d{1,2}\s+\w+\s+\d{4})/.exec(t)?.[1]) };
+  const ago = /Posted\s+(\d+|an?)\s+(minute|hour|day|week|month)s?\s+ago/i.exec(t), n = ago ? (/^\d/.test(ago[1]) ? +ago[1] : 1) : 0;
+  const unit: Record<string, number> = { minute: 60000, hour: 3600000, day: 86400000, week: 7 * 86400000, month: 30 * 86400000 };
+  const sal = /Salary\s+(.{2,60}?)\s+Per\s+month/i.exec(t)?.[1];
+  return { ...j, dl: enDate(/Closing On\s+(\d{1,2}\s+\w+\.?\s+\d{4})/i.exec(t)?.[1]), at: ago ? Date.now() - n * unit[ago[2].toLowerCase()] : /Posted\s+(today|just now)/i.test(t) ? Date.now() : null, st: sal && !/not\s*stated/i.test(sal) ? sal : undefined };
+}
+let xmem: { at: number; list: XJob[] } | null = null, xmemAt = 0, xbusy = false;
+async function xRefresh(until: number) {
+  const [mc, js] = await Promise.all([
+    pages(p => "https://mycareer.gov.mv/en/jobs?filter%5Bactive%5D=1" + (p > 1 ? "&page=" + p : ""), mcCards, 24),
+    pages(p => "https://jobsicle.mv/" + (p > 1 ? "?page=" + p : ""), jsCards, 24)]);
+  const found = [...mc, ...js].filter(j => maleX(j.pl || "")), old = new Map((xmem?.list || []).map(j => [j.u, j]));
+  if (!mc.length && !js.length) return;
+  const list: XJob[] = found.map(j => { const o = old.get(j.u); return o && (o.dl != null || o.at != null) ? { ...o, t: j.t, o: j.o, st: j.st ?? o.st } : j; });
+  const todo = list.map((j, i) => [j, i] as const).filter(([j]) => j.dl == null && j.at == null);
+  const save = async (done: boolean) => { xmem = { at: done ? Date.now() : Date.now() - 540000, list }; xmemAt = Date.now(); await db.from("digu_config").upsert({ k: "xjobs", v: xmem }); }; // not done: the next look carries on within a minute or so
+  await save(!todo.length);
+  for (let i = 0; i < todo.length && Date.now() < until; i += 6) { // saved as it goes: a server can stop at any time
+    await Promise.all(todo.slice(i, i + 6).map(async ([j, k]) => { list[k] = await xDetail(j).catch(() => j); }));
+    await save(i + 6 >= todo.length);
+  }
+}
+async function xJobs(fresh: boolean) {
+  if (!xmem || Date.now() - xmemAt > 300000) { const { data } = await db.from("digu_config").select("v").eq("k", "xjobs").maybeSingle(); if (data?.v) { xmem = data.v as typeof xmem; xmemAt = Date.now(); } }
+  if (!xbusy && (!xmem || Date.now() - xmem.at > (fresh ? 600000 : 2700000))) { // every 45 minutes, or 10 when someone opens the card
+    xbusy = true;
+    if (xmem) await db.from("digu_config").upsert({ k: "xjobs", v: { ...xmem, at: Date.now() - (fresh ? 600000 : 2700000) + 120000 } }); // other servers wait 2 minutes meanwhile
+    const run = xRefresh(Date.now() + (xmem ? 40000 : 14000)).catch(() => {}).finally(() => { xbusy = false; });
+    if (!xmem) await run; else (globalThis as any).EdgeRuntime?.waitUntil?.(run);
+  }
+  const now = Date.now();
+  return (xmem?.list || []).filter(j => j.dl != null ? j.dl > now : j.at != null ? now - j.at < 30 * 86400000 : false).map(({ pl: _pl, ...j }) => j);
+}
 let det: Record<string, Det> = {}, detAt = 0;
 let mem: { at: number; list: Job[] } | null = null, memAt = 0, busy = false;
 let quickAt = 0;
@@ -137,10 +203,12 @@ async function jobs(fresh = false) {
     const run = gzRefresh().then(list => { if (list.length) { mem = { at: Date.now(), list }; memAt = Date.now(); } }).catch(() => {}).finally(() => { busy = false; });
     if (!mem?.list.length) await run; else (globalThis as any).EdgeRuntime?.waitUntil?.(run);
   }
+  const extra = await xJobs(fresh).catch(() => [] as XJob[]); // 11.8: MyCareer and Jobsicle
   const now = Date.now();
   const open = (mem?.list || []).filter(j => gzOpen(j, now));
-  return { at: mem?.at || now, checked: Math.max(quickAt, mem?.at || 0), pending: open.filter(j => !ok(jobId(j.u))).length,
-    jobs: open.filter(j => ok(jobId(j.u)) && det[jobId(j.u)].m === 1).map(j => { const x = det[jobId(j.u)]; const d = x.d ? cleanPost(x.d) : ""; return { ...j, a: x.a, ...(d ? { d } : {}), ...(x.s ? { s: x.s } : {}) }; }).sort((a, b) => (b.at ?? 0) - (a.at ?? 0) || +jobId(b.u) - +jobId(a.u)) }; // newest posts first
+  const gz = open.filter(j => ok(jobId(j.u)) && det[jobId(j.u)].m === 1).map(j => { const x = det[jobId(j.u)]; const d = x.d ? cleanPost(x.d) : ""; return { ...j, a: x.a, ...(d ? { d } : {}), ...(x.s ? { s: x.s } : {}) }; });
+  return { at: mem?.at || now, checked: Math.max(quickAt, mem?.at || 0, xmem?.at || 0), pending: open.filter(j => !ok(jobId(j.u))).length,
+    jobs: [...gz, ...extra].sort((a, b) => (b.at ?? 0) - (a.at ?? 0) || b.u.localeCompare(a.u)) }; // newest posts first
 }
 
 Deno.serve(async req => {
