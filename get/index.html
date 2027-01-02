@@ -42,8 +42,10 @@ ol{margin:0;padding-left:22px}li{margin:6px 0}
 
   <div class="card hidden" id="android">
     <h2>Android app</h2>
-    <p>The download starts by itself. If it doesn't, tap the button. When it's done, open the file and allow installing from this source if your phone asks.</p>
-    <p class="dv">ޑައުންލޯޑް ފަށާނީ އަމިއްލައަށް. ނުފެށިއްޖެނަމަ ތިރީގައިވާ ބަޓަން ފިތާ.</p>
+    <p id="got" class="hidden"><b>Already have Kaadu?</b> Just open it from your phone's home screen: it updates itself, so there's no need to download it again.</p>
+    <p class="dv hidden" id="gotdv"><b>ކާޑު އެޕް ހުރިތަ؟</b> ފޯނުގެ ހޯމް ސްކްރީނުން ހުޅުވާލާ. އެޕް އަމިއްލައަށް އަޕްޑޭޓްވާނެ، އަލުން ޑައުންލޯޑް ކުރާކަށް ނުޖެހޭނެ.</p>
+    <p>Tap the button to download, then open the file and allow installing from this source if your phone asks. You only install it once: new versions arrive inside the app by themselves.</p>
+    <p class="dv">ބަޓަނަށް ފިތާ ޑައުންލޯޑް ކުރޭ، ދެން ފައިލް ހުޅުވާ. އެއްފަހަރު އިންސްޓޯލްކުރީމާ ފުދޭނެ: އާ ވަރޝަންތައް އެޕްގެ ތެރެއަށް އަމިއްލައަށް ލިބޭނެ.</p>
     <a class="btn" href="../shai-digu.apk" id="apk">Download the Android app</a>
     <a class="btn sec" href="../">Or play in the browser</a>
   </div>
@@ -60,7 +62,12 @@ const ua = navigator.userAgent, isIOS = /iPhone|iPad|iPod/.test(ua) || (navigato
 const inApp = /FBAN|FBAV|FB_IAB|Instagram|Line\/|WhatsApp|Viber|MicroMessenger|Snapchat|TikTok|Telegram|GSA\//.test(ua);
 const show = id => document.getElementById(id).classList.remove("hidden");
 if (isIOS) { show("ios"); if (inApp) show("inapp"); }
-else if (isAndroid) { show("android"); setTimeout(() => { location.href = "../shai-digu.apk"; }, 600); }
+else if (isAndroid) { // 12.2: the download starts only when tapped (it used to start on every visit, so players downloaded it again and again)
+  show("android");
+  let got = false; try { got = !!localStorage.getItem("kaadu-apk-got"); } catch {}
+  if (got) { document.getElementById("got").classList.remove("hidden"); document.getElementById("gotdv").classList.remove("hidden"); document.getElementById("apk").textContent = "Download the Android app again"; }
+  document.getElementById("apk").addEventListener("click", () => { try { localStorage.setItem("kaadu-apk-got", "1"); } catch {} });
+}
 else show("other");
 const SITE = "https://huxsiraj-gif.github.io/shai-digu/";
 document.getElementById("copy").onclick = async e => { try { await navigator.clipboard.writeText(SITE); e.target.textContent = "Link copied — paste it in Safari"; } catch { prompt("Copy this link:", SITE); } };

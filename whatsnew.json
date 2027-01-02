@@ -1,4 +1,9 @@
 {
+ "12.3": {
+  "items": [
+   "The Android app is downloaded only once: the download page no longer starts a download by itself on every visit, and tells you the app updates itself. The Android app button is hidden inside the app."
+  ]
+ },
  "12.2": {
   "items": [
    "No more update popups: a new version installs quietly when you're at the menu, and What's new shows once afterwards."
